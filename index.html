@@ -23,7 +23,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 #time,h1,#panel p{text-shadow:2px 0 var(--ink),-2px 0 var(--ink),0 2px var(--ink),0 -2px var(--ink),2px 2px var(--ink),-2px 2px var(--ink),2px -2px var(--ink),-2px -2px var(--ink),0 5px var(--ink)}
 #panel{position:fixed;inset:14% 16px auto;text-align:center;pointer-events:none}
 h1{font-weight:700;font-size:clamp(42px,10vmin,84px);line-height:1;margin:0 0 12px}
-#panel p{margin:0 0 8px;font-size:clamp(20px,3.6vmin,28px)}
+#panel p{text-wrap:balance;margin:0 0 8px;font-size:clamp(20px,3.6vmin,28px)}
 #go{background:var(--sun);font-size:20px;font-weight:700;height:52px;padding:0 24px;margin-top:10px}
 [hidden]{display:none!important}
 @media(max-height:460px){#panel{top:9%}h1{font-size:38px;margin-bottom:6px}#panel p{margin-bottom:2px}}
@@ -52,16 +52,19 @@ const $ = id => document.getElementById(id);
 const cv = $('c'), g = cv.getContext('2d');
 const rnd = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-let W = 400, H = 216, oy = 0;
+const TOUCH = matchMedia('(pointer: coarse)').matches;
+let W = 400, H = 216, oy = 0, small = false;
 
 function resize() {
   const d = devicePixelRatio || 1, w = innerWidth * d, h = innerHeight * d;
-  const k = Math.max(1, Math.floor(Math.min(h / 190, w / 256)));
+  // En el móvil la cámara se acerca: se ve menos mundo, pero más grande.
+  small = innerWidth < 500 || (TOUCH && innerHeight < 500);
+  const k = Math.max(1, small ? Math.round(Math.min(h / 150, w / 172)) : Math.floor(Math.min(h / 190, w / 256)));
   W = Math.ceil(w / k); H = Math.ceil(h / k); oy = Math.floor((H - 216) * .7);
   cv.width = W; cv.height = H;
   cv.style.width = W * k / d + 'px'; cv.style.height = H * k / d + 'px';
 }
-addEventListener('resize', resize); resize();
+resize();
 
 /* ---------- Johnny ---------- */
 const INK = '#1d1b3a';
@@ -119,8 +122,11 @@ function island(len) {
 
 /* ---------- Estado ---------- */
 let best = 0; try { best = +localStorage.getItem('rjr-best') || 0; } catch {}
-const S = {mode:'menu', t:0, hard:0, lives:LIVES, cam:0, px:80, y:0, vy:0, ground:true, air:0, buf:0, hold:false, plats:[], bits:[], iris:0, wait:0, clock:0, step:0, squash:0};
-const speed = () => SPEED_MIN + (SPEED_MAX - SPEED_MIN) * (1 - Math.exp(-S.hard / RAMP));
+const S = {mode:'menu', t:0, hard:0, lives:LIVES, cam:0, px:80, y:0, vy:0, ground:true, air:0, buf:0, hold:false, plats:[], bits:[], iris:0, wait:0, zoom:1, ref:150, clock:0, step:0, squash:0};
+const effort = () => 1 - Math.exp(-S.hard / RAMP); // de 0 a 1
+const speed = () => (SPEED_MIN + (SPEED_MAX - SPEED_MIN) * effort()) * S.zoom;
+const column = () => Math.round(clamp(W * .24, 36, 110)); // posición de Johnny en pantalla
+addEventListener('resize', () => { resize(); const x = column(); S.cam += S.px - x; S.px = x; });
 
 function add(x, len, y) { S.plats.push({x:Math.round(x), len:Math.round(len), y:Math.round(y), img:island(Math.round(len))}); }
 // Cada isla nueva se coloca siempre dentro del alcance de un salto desde la anterior.
@@ -134,14 +140,16 @@ function grow() {
     // A veces hay una segunda ruta por arriba, que también llega a la isla siguiente.
     if (m.y > 134 && m !== S.first && Math.random() < .6) {
       const hy = m.y - 46, t = (JUMP + Math.sqrt(JUMP * JUMP - 2 * GRAVITY * (hy - y))) / GRAVITY;
-      const hx = m.x + 22, end = Math.min(x - v * t * .6, m.x + m.len + v * .2);
-      if (end - hx > 44) add(hx, end - hx, hy);
+      const hx = m.x + 22 * S.zoom, end = Math.min(x - v * t * .6, m.x + m.len + v * .2);
+      if (end - hx > 44 * S.zoom) add(hx, end - hx, hy);
     }
   }
   S.plats = S.plats.filter(p => p.x + p.len > S.cam - 40);
 }
 function place() {
-  S.px = Math.round(clamp(W * .24, 50, 110));
+  S.px = column(); S.ref = 150;
+  // Con poca anchura por delante, todo va más despacio para que dé tiempo a reaccionar.
+  S.zoom = small ? clamp((W - S.px) / 230, .55, 1) : 1;
   S.plats = []; add(S.cam - 30, Math.max(W * .85, S.px + 190), 150); S.main = S.first = S.plats[0];
   S.y = 150; S.vy = 0; S.ground = true; S.air = S.buf = 0; S.bits = []; grow();
 }
@@ -222,7 +230,7 @@ function music() {
     if (!band.out) { band.out = ac.createGain(); band.out.gain.value = MUSIC; band.out.connect(ac.destination); band.next = ac.currentTime + .05; }
     if (band.next < ac.currentTime) band.next = ac.currentTime + .02;
     while (band.next < ac.currentTime + .2) {
-      const d = 30 / (150 + 30 * (speed() - SPEED_MIN) / (SPEED_MAX - SPEED_MIN)); // se anima al ganar velocidad
+      const d = 30 / (150 + 30 * effort()); // se anima al ganar velocidad
       tune(SONG[band.i], band.next, d); band.next += d; band.i = (band.i + 1) % SONG.length;
     }
   } catch {}
@@ -233,6 +241,8 @@ function puff(x, y, n, col, vx, vy) { for (let i = 0; i < n; i++) S.bits.push({x
 const under = (p, x) => x + 4 > p.x && x - 4 < p.x + p.len;
 function tick(dt) {
   S.clock += dt;
+  // Si el mundo no cabe a lo alto, la cámara sigue a la última isla pisada.
+  if (S.ground) S.ref += (S.y - S.ref) * Math.min(1, dt * 7);
   for (const b of S.bits) { b.x += b.vx * dt; b.y += b.vy * dt; b.vy += 420 * dt; b.life -= dt; }
   S.bits = S.bits.filter(b => b.life > 0);
   if (S.mode === 'menu') {
@@ -299,6 +309,7 @@ const HILLS = Array.from({length:6}, (_, i) => ({x:i * 130 + rnd(0, 50), w:rnd(5
 const mod = (a, n) => ((a % n) + n) % n;
 
 function draw() {
+  if (small && H < 216) oy = Math.round(clamp(H * .64 - S.ref, H - 216, 0));
   const ph = (S.t / 38) % 4, i = Math.floor(ph), f = clamp((ph - i - .55) / .45, 0, 1), A = SKY[i], B = SKY[(i + 1) % 4];
   const [top, low, far, sea, wave, cloud] = [0, 1, 2, 3, 4, 5].map(k => mix(A[k], B[k], f)), stars = A[6] + (B[6] - A[6]) * f;
   const hz = 160 + oy, cam = Math.floor(S.cam), n = 14, bh = Math.ceil(hz / n);
@@ -370,6 +381,7 @@ function ui() {
     pause:['Pausa', '', '', 'Espacio para seguir'],
     over:[S.record ? '¡Nuevo récord!' : 'Fin de la partida', `Has aguantado ${fmt(S.t)}`, S.record ? '' : rec, 'Espacio para repetir']
   }[m];
+  if (T && TOUCH) T[3] = T[3].replace('Espacio', 'Toca');
   if (T) { ['title', 'msg', 'msg2', 'go'].forEach((id, i) => { $(id).textContent = T[i]; }); }
   $('mute').setAttribute('aria-pressed', on);
   $('mute').innerHTML = `<svg viewBox="0 0 12 10" shape-rendering="crispEdges" fill="#1d1b3a"><path d="M0 3h2V2h1V1h1V0h1v10H4V9H3V8H2V7H0z"/><path d="${on ? 'M7 3h1v4H7zM9 1h1v8H9z' : 'M7 3h1v1h1v1h1V4h1V3h1v1h-1v1h-1v1h1v1h1v1h-1V7h-1V6H9v1H8v1H7V7h1V6h1V5H8V4H7z'}"/></svg>`;
