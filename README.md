@@ -1,6 +1,6 @@
 # Run Johnny Run
 
-Versión 1.0
+Versión 1.1
 
 Juego de plataformas infinito en pixel art para el navegador. Las islas avanzan de derecha a izquierda y Johnny tiene que saltar de una a otra sin caer al mar. Hay 3 vidas y gana quien más tiempo aguanta.
 
@@ -18,11 +18,20 @@ Abre `index.html` en el navegador. No hay que instalar ni compilar nada: todo el
 
 ## Ajustar la dificultad
 
-Los valores están al principio del script de `index.html`: vidas (`LIVES`), velocidad (`SPEED_MIN`, `SPEED_MAX`), ritmo al que acelera (`RAMP`) y salto (`GRAVITY`, `JUMP`).
+Los valores están al principio del script de `index.html`: vidas (`LIVES`), velocidad inicial (`SPEED`), lo que suma cada acelerón (`FASTER`), cuántos hay como máximo (`STEPS`), cada cuántos segundos llegan (`SPEED_EVERY`) y salto (`GRAVITY`, `JUMP`). Al caer se pierde un acelerón.
+
+## Mundos
+
+Cada 40 segundos (`WORLD_EVERY`) las islas cambian de diseño al azar, sin repetir hasta haberlos visto todos. Cada mundo es una entrada de `WORLDS` con su forma, sus colores y sus adornos, así que para añadir otro basta con una entrada más.
 
 ## Música
 
 La melodía es original y suena con Web Audio, sin archivos de sonido. Las notas están en `TUNE`, los acordes en `CHORDS` y el volumen en `MUSIC`.
+
+## Versiones
+
+- **1.1:** un acelerón cada 20 segundos y siete mundos que cambian cada 40.
+- **1.0:** marcador compartido con 3 letras.
 
 ## Marcador
 
