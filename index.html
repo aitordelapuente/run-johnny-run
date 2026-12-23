@@ -67,7 +67,7 @@ h1{font-weight:700;font-size:clamp(42px,10vmin,84px);line-height:1;margin:0 0 12
 <script>
 {
 const VERSION = '1.3';                   // se muestra en la bienvenida y se guarda con cada registro
-const GAME = 'runjohnnyrun', API = '/api/scores';
+const GAME = 'runjohnnyrun', API = '/api/scores', PLAYS = '/api/plays';
 /* ---------- Ajustes del juego: toca aquí para cambiar la dificultad ---------- */
 const LIVES = 3;
 const SPEED = 100, FASTER = 14, STEPS = 10; // velocidad inicial, lo que suma cada acelerón y cuántos hay como máximo
@@ -303,7 +303,9 @@ function second(n) {
   say([fast && '¡Más rápido!', world && 'Mundo: ' + S.world.name].filter(Boolean).join('\n'));
   (world ? [523, 659, 784, 1047] : [440, 587, 880]).forEach((f, i) => beep(f, f, .09, 'square', .045, i * .07));
 }
-function start() { S.t = S.steps = S.pace = S.toast = 0; S.world = WORLDS[0]; S.bag = []; S.box = null; S.boxes = 0; S.boxAt = rnd(3, 10); S.gifts = []; S.santa = 0; S.lives = LIVES; S.mode = 'play'; band.i = 0; R.board = false; place(); ui(); if (!R.online) load(); }
+function start() { S.t = S.steps = S.pace = S.toast = 0; S.world = WORLDS[0]; S.bag = []; S.box = null; S.boxes = 0; S.boxAt = rnd(3, 10); S.gifts = []; S.santa = 0; S.lives = LIVES; S.mode = 'play'; band.i = 0; R.board = false;
+  R.run = crypto.randomUUID?.() ?? '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (c ^ Math.random() * 16 >> c / 4).toString(16));
+  track('start'); place(); ui(); if (!R.online) load(); }
 
 /* ---------- Marcador compartido ---------- */
 const R = {online:false, top:[], step:'done', name:['A', 'A', 'A'], at:0, rank:0, run:'', note:'', board:false};
@@ -317,6 +319,15 @@ async function api(body) {
   R.online = true; R.top = d.scores.slice(0, 10); return d;
 }
 async function load() { try { await api(); } catch { R.online = false; } if (S.mode === 'menu' || S.mode === 'over') ui(); }
+// Registro anónimo de cada partida: empieza ('start'), termina ('end') o se queda a medias ('leave').
+// Sin datos del jugador, y si falla no pasa nada: el juego no espera la respuesta.
+function track(state) {
+  try {
+    const body = JSON.stringify({game:GAME, run_id:R.run, state, version:VERSION, device:TOUCH ? 'mobile' : 'desktop', time_ms:Math.round(S.t * 1000)});
+    if (state === 'leave' && navigator.sendBeacon?.(PLAYS, new Blob([body], {type:'application/json'}))) return;
+    fetch(PLAYS, {method:'POST', headers:{'Content-Type':'application/json'}, body, keepalive:true}).catch(() => {});
+  } catch {}
+}
 async function save() {
   if (R.step !== 'entry') return;
   const name = R.name.join('');
@@ -490,8 +501,8 @@ function tick(dt) {
 function over() {
   S.mode = 'over'; S.wait = performance.now();
   S.record = S.t > best; if (S.record) { best = S.t; try { localStorage.setItem('rjr-best', best); } catch {} }
+  track('end');
   R.step = R.online ? 'entry' : 'done'; R.at = 0; R.rank = 0; R.note = '';
-  R.run = crypto.randomUUID?.() ?? '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (c ^ Math.random() * 16 >> c / 4).toString(16));
   (S.record ? [523, 659, 784, 1047] : [392, 330, 262, 196]).forEach((f, i) => beep(f, f, .2, 'square', .05, i * .14));
   ui();
 }
@@ -678,7 +689,14 @@ $('alt').onclick = e => { e.currentTarget.blur(); if (S.mode === 'menu') { R.boa
 $('pause').onclick = e => { e.currentTarget.blur(); pause(); };
 $('mute').onclick = e => { e.currentTarget.blur(); mute(); };
 addEventListener('blur', pause);
-document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+// Al ocultar o cerrar la página se avisa una vez por cada momento de la partida; si luego sigue jugando, contará el final.
+let leftAt = '';
+function left() {
+  const at = R.run + S.t;
+  if (['play', 'sunk', 'pause'].includes(S.mode) && at !== leftAt) { leftAt = at; track('leave'); }
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); left(); } });
+addEventListener('pagehide', left);
 
 /* ---------- Bucle ---------- */
 const STEP = 1 / 120; let last = 0, acc = 0;

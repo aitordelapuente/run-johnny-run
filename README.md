@@ -56,4 +56,6 @@ Al terminar la partida se firma el tiempo con 3 letras, como en las recreativas.
 - `GET /api/scores?game=runjohnnyrun` devuelve los 10 mejores tiempos.
 - `POST /api/scores` guarda `initials`, `time_ms`, `version` y `run_id`. La fecha la pone el servidor.
 
+Además, cada partida se registra de forma anónima con `POST /api/plays`: cuándo empieza y acaba, cuánto dura, la versión y si es móvil u ordenador, también si se deja a medias. El juego no guarda ni envía ningún identificador del jugador.
+
 Si el servicio no responde, el juego funciona igual, pero sin tabla. La versión está en `VERSION`, al principio del script.
