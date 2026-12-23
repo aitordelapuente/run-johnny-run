@@ -1,6 +1,6 @@
 # Run Johnny Run
 
-Versión 1.1
+Versión 1.2
 
 Juego de plataformas infinito en pixel art para el navegador. Las islas avanzan de derecha a izquierda y Johnny tiene que saltar de una a otra sin caer al mar. Hay 3 vidas y gana quien más tiempo aguanta.
 
@@ -28,8 +28,22 @@ Cada 40 segundos (`WORLD_EVERY`) las islas cambian de diseño al azar, sin repet
 
 La melodía es original y suena con Web Audio, sin archivos de sonido. Las notas están en `TUNE`, los acordes en `CHORDS` y el volumen en `MUSIC`.
 
+## Cajas sorpresa
+
+En cada mundo aparece una caja flotando sobre una isla. Cogerla es opcional y da uno de estos efectos al azar durante 25 segundos (`POWER_TIME`):
+
+- **Papá Noel:** Johnny va disfrazado y nieva.
+- **Volar:** cada pulsación es un aleteo. Al acabar, las alas aguantan hasta que hay una isla donde caer.
+- **Doble velocidad:** corre al doble de la velocidad de ese momento.
+- **Supersalto:** el salto es el doble de alto y de largo.
+- **Doble salto:** se puede volver a saltar en el aire.
+- **Vida extra:** es inmediata y solo sale si falta alguna; nunca hay más de 3.
+
+Con la doble velocidad y el supersalto, las islas se recolocan para que siempre haya un salto posible.
+
 ## Versiones
 
+- **1.2:** cajas sorpresa.
 - **1.1:** un acelerón cada 20 segundos y siete mundos que cambian cada 40.
 - **1.0:** marcador compartido con 3 letras.
 
