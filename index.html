@@ -19,9 +19,9 @@ header{position:fixed;inset:0 0 auto;padding:14px 16px;display:flex;align-items:
 #hearts .off path{fill:#1d1b3a88}
 #time{font-size:24px;line-height:1}
 #tools{flex:1;display:flex;justify-content:flex-end;gap:8px}
-button{font:inherit;color:var(--ink);background:var(--paper);border:3px solid var(--ink);min-width:44px;height:44px;padding:0 12px;cursor:pointer;pointer-events:auto;box-shadow:0 4px 0 var(--ink)}
-button:active{transform:translateY(4px);box-shadow:none}
-button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+button,#home{font:inherit;color:var(--ink);background:var(--paper);border:3px solid var(--ink);min-width:44px;height:44px;padding:0 12px;cursor:pointer;pointer-events:auto;box-shadow:0 4px 0 var(--ink)}
+button:active,#home:active{transform:translateY(4px);box-shadow:none}
+button:focus-visible,#home:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 #tools svg{display:block;width:20px;height:20px}
 #time,#toast,h1,#panel p{text-shadow:2px 0 var(--ink),-2px 0 var(--ink),0 2px var(--ink),0 -2px var(--ink),2px 2px var(--ink),-2px 2px var(--ink),2px -2px var(--ink),-2px -2px var(--ink),0 5px var(--ink)}
 #panel{position:fixed;inset:14% 16px auto;text-align:center;pointer-events:none}
@@ -32,7 +32,8 @@ h1{font-weight:700;font-size:clamp(42px,10vmin,84px);line-height:1;margin:0 0 12
 #acts{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:14px}
 #alt{height:52px}
 #foot{position:fixed;inset:auto 16px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;pointer-events:none}
-#foot button{font-size:17px}
+#foot button,#home{font-size:17px}
+#home{display:flex;align-items:center;text-decoration:none}
 #info{margin:0 auto;padding:12px 18px;width:min(100%,620px);max-height:calc(100dvh - 270px);min-height:120px;overflow-y:auto;text-align:left;background:#1d1b3af2;border:3px solid #fff;pointer-events:auto;font-size:18px;line-height:1.35}
 #info div{margin:0 0 10px}#info div:last-child{margin:0}
 #ver{margin-left:auto;font-size:16px;text-shadow:0 2px var(--ink),0 -2px var(--ink),2px 0 var(--ink),-2px 0 var(--ink)}
@@ -72,7 +73,7 @@ h1{font-weight:700;font-size:clamp(42px,10vmin,84px);line-height:1;margin:0 0 12
 <div>Si guardas un tiempo, tus 3 letras se ven en la tabla. Tu récord, tus letras y el silencio se recuerdan solo en este navegador.</div>
 </div><p id="msg2" role="status"></p><div id="acts"><button id="go">Espacio para jugar</button><button id="alt">Mejores tiempos</button></div></div>
 <div id="toast" hidden></div>
-<div id="foot"><button id="what" hidden>Privacidad</button><div id="ver">v1.3</div></div>
+<div id="foot"><a id="home" href="https://play.mcbridge.pro/" hidden>Volver a Play</a><button id="what" hidden>Privacidad</button><div id="ver">v1.3</div></div>
 <script>
 {
 const VERSION = '1.3';                   // se muestra en la bienvenida y se guarda con cada registro
@@ -658,6 +659,7 @@ function ui() {
     : m === 'over' ? [R.rank ? `Puesto ${R.rank}` : S.record ? '¡Nuevo récord!' : 'Fin de la partida', held, table || S.record ? '' : rec, 'Espacio para repetir', ''] : null;
   $('panel').classList.toggle('full', table || entry || info);
   $('ver').textContent = 'v' + VERSION; $('ver').hidden = m !== 'menu';
+  $('home').hidden = info || !(m === 'menu' || (m === 'over' && R.step === 'done'));
   $('what').hidden = m !== 'menu' || info; $('info').hidden = !info;
   if (T) {
     if (TOUCH) T[3] = T[3].replace('Espacio', 'Toca');
@@ -706,6 +708,8 @@ cv.addEventListener('pointerdown', e => { e.preventDefault(); window.focus(); pr
 addEventListener('pointerup', release); addEventListener('pointercancel', release);
 $('go').onclick = e => { e.currentTarget.blur(); if (S.mode === 'over' && performance.now() - S.wait < 600) return; if (S.mode === 'over' && R.step === 'entry') save(); else press(); };
 $('alt').onclick = e => { e.currentTarget.blur(); if (S.mode === 'menu') { R.board = R.board ? false : 'top'; ui(); if (R.board) load(); } else if (performance.now() - S.wait > 600) skip(); };
+// Un toque de más al caer no debe sacar a nadie del juego.
+$('home').onclick = e => { if (S.mode === 'over' && performance.now() - S.wait < 1000) e.preventDefault(); };
 $('what').onclick = e => { e.currentTarget.blur(); R.board = 'info'; ui(); };
 $('pause').onclick = e => { e.currentTarget.blur(); pause(); };
 $('mute').onclick = e => { e.currentTarget.blur(); mute(); };
