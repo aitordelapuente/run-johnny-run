@@ -1,0 +1,4 @@
+# Claves y configuración local
+.env
+.env.*
+.vercel
