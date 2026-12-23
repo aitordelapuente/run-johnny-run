@@ -1,5 +1,7 @@
 # Run Johnny Run
 
+Versión 1.0
+
 Juego de plataformas infinito en pixel art para el navegador. Las islas avanzan de derecha a izquierda y Johnny tiene que saltar de una a otra sin caer al mar. Hay 3 vidas y gana quien más tiempo aguanta.
 
 ## Controles
@@ -21,3 +23,12 @@ Los valores están al principio del script de `index.html`: vidas (`LIVES`), vel
 ## Música
 
 La melodía es original y suena con Web Audio, sin archivos de sonido. Las notas están en `TUNE`, los acordes en `CHORDS` y el volumen en `MUSIC`.
+
+## Marcador
+
+Al terminar la partida se firma el tiempo con 3 letras, como en las recreativas. La tabla es compartida y la sirve `/api/scores` en el mismo dominio:
+
+- `GET /api/scores?game=runjohnnyrun` devuelve los 10 mejores tiempos.
+- `POST /api/scores` guarda `initials`, `time_ms`, `version` y `run_id`. La fecha la pone el servidor.
+
+Si el servicio no responde, el juego funciona igual, pero sin tabla. La versión está en `VERSION`, al principio del script.

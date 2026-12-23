@@ -2,8 +2,8 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Run Johnny Run</title>
-<meta name="claude:search" content="Juego de plataformas infinito en pixel art para el navegador. Johnny corre sobre islas flotantes que avanzan de derecha a izquierda; se salta con la barra espaciadora o tocando la pantalla, sin caer al mar. Tres vidas, cronómetro, récord y música chiptune. Endless runner, arcade retro.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap">
+<meta name="claude:search" content="Juego de plataformas infinito en pixel art para el navegador. Johnny corre sobre islas flotantes que avanzan de derecha a izquierda; se salta con la barra espaciadora o tocando la pantalla, sin caer al mar. Tres vidas, cronómetro, récord, música chiptune y tabla compartida de mejores tiempos firmada con tres letras. Endless runner, arcade retro.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Press+Start+2P&display=swap">
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:light;--ink:#1d1b3a;--paper:#fff;--sun:#ffd23f}
@@ -11,10 +11,12 @@ html,body{height:100%;margin:0}
 body{background:#5cc3f2;color:var(--paper);font:500 18px/1.4 "Pixelify Sans",ui-monospace,monospace;overflow:hidden;user-select:none;-webkit-user-select:none}
 canvas{position:fixed;left:0;top:0;image-rendering:pixelated;touch-action:none;display:block}
 header{position:fixed;inset:0 0 auto;padding:14px 16px;display:flex;align-items:center;gap:10px;pointer-events:none}
+/* Cifras y siglas: en Pixelify Sans el 5 y la S, o la Z y el 2, se confunden */
+#time,#panel p,#board,#ver,#entry .ch{font-family:"Press Start 2P",ui-monospace,monospace;font-weight:400}
 #hearts{display:flex;gap:5px;flex:1}
 #hearts svg{width:30px;height:27px}
 #hearts .off path{fill:#1d1b3a88}
-#time{font-weight:700;font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+#time{font-size:24px;line-height:1}
 #tools{flex:1;display:flex;justify-content:flex-end;gap:8px}
 button{font:inherit;color:var(--ink);background:var(--paper);border:3px solid var(--ink);min-width:44px;height:44px;padding:0 12px;cursor:pointer;pointer-events:auto;box-shadow:0 4px 0 var(--ink)}
 button:active{transform:translateY(4px);box-shadow:none}
@@ -23,10 +25,31 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 #time,h1,#panel p{text-shadow:2px 0 var(--ink),-2px 0 var(--ink),0 2px var(--ink),0 -2px var(--ink),2px 2px var(--ink),-2px 2px var(--ink),2px -2px var(--ink),-2px -2px var(--ink),0 5px var(--ink)}
 #panel{position:fixed;inset:14% 16px auto;text-align:center;pointer-events:none}
 h1{font-weight:700;font-size:clamp(42px,10vmin,84px);line-height:1;margin:0 0 12px}
-#panel p{text-wrap:balance;margin:0 0 8px;font-size:clamp(20px,3.6vmin,28px)}
-#go{background:var(--sun);font-size:20px;font-weight:700;height:52px;padding:0 24px;margin-top:10px}
+#panel p{text-wrap:balance;margin:0 0 8px;font-size:clamp(14px,2.2vmin,18px);line-height:1.7}
+#go{background:var(--sun);font-size:20px;font-weight:700;height:52px;padding:0 24px}
+#go:disabled{opacity:.6;cursor:default}
+#acts{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:14px}
+#alt{height:52px}
+#ver{position:fixed;right:16px;bottom:14px;font-size:16px;text-shadow:0 2px var(--ink),0 -2px var(--ink),2px 0 var(--ink),-2px 0 var(--ink)}
+#entry{display:flex;justify-content:center;gap:12px;margin:12px 0;pointer-events:auto}
+#entry div{display:flex;flex-direction:column;gap:8px}
+#entry button{width:64px;padding:0;font-size:20px}
+#entry .ch{height:68px;font-size:36px;line-height:1;color:#fff;background:var(--ink);border-color:#fff;box-shadow:none}
+#entry .on{color:var(--ink);background:var(--sun);border-color:var(--ink)}
+#board{list-style:none;margin:0 auto;padding:10px 16px;width:min(100%,470px);background:#1d1b3ae0;border:3px solid #fff;text-align:left;font-size:15px;line-height:1.9}
+#board li{display:grid;grid-template-columns:3em 3em 1fr auto;gap:12px}
+#board li.me{background:var(--sun);color:var(--ink);box-shadow:4px 0 var(--sun),-4px 0 var(--sun)}
+#board b{font-weight:400;text-align:right}#board .d{min-width:6em;text-align:right}
+#board li.none{display:block;text-align:center}
+#panel.full{top:max(72px,9%)}#panel.full h1{font-size:clamp(34px,7vmin,60px)}
 [hidden]{display:none!important}
-@media(max-height:460px){#panel{top:9%}h1{font-size:38px;margin-bottom:6px}#panel p{margin-bottom:2px}}
+@media(max-height:460px){#panel{top:9%}h1{font-size:38px;margin-bottom:6px}#panel p{margin-bottom:2px}
+#panel.full{top:8px}#panel.full h1{font-size:28px;margin-bottom:4px}#panel.full p{font-size:13px}
+#acts{margin-top:8px}#acts button{height:44px}
+#entry{margin:4px 0;gap:20px}#entry div{flex-direction:row;gap:4px}#entry button{width:44px;height:50px}#entry .ch{font-size:26px}
+#board{width:min(100%,560px);display:grid;grid-template-rows:repeat(5,auto);grid-auto-flow:column;grid-auto-columns:1fr;gap:0 24px;font-size:14px;padding:6px 14px}#board .d{display:none}#board li{grid-template-columns:3em 3em 1fr}}
+@media(max-width:500px){#time{font-size:18px}#board{font-size:13px;padding:10px}}
+@media(max-width:400px){#board .d{display:none}#board li{grid-template-columns:3em 3em 1fr}}
 </style></head><body>
 <canvas id="c" aria-label="Johnny corre y salta entre islas flotantes sobre el mar"></canvas>
 <header>
@@ -37,9 +60,12 @@ h1{font-weight:700;font-size:clamp(42px,10vmin,84px);line-height:1;margin:0 0 12
     <button id="mute" aria-label="Sonido (M)" title="Sonido (M)" aria-pressed="true"></button>
   </div>
 </header>
-<div id="panel"><h1 id="title">Run Johnny Run</h1><p id="msg">Salta de isla en isla y aguanta sin caer al mar.</p><p id="msg2"></p><button id="go">Espacio para jugar</button></div>
+<div id="panel"><h1 id="title">Run Johnny Run</h1><p id="msg">Salta de isla en isla y aguanta sin caer al mar.</p><div id="entry" role="group" aria-label="Tus tres letras" hidden></div><ol id="board" hidden></ol><p id="msg2" role="status"></p><div id="acts"><button id="go">Espacio para jugar</button><button id="alt">Mejores tiempos</button></div></div>
+<div id="ver">v1.0</div>
 <script>
 {
+const VERSION = '1.0';                   // se muestra en la bienvenida y se guarda con cada registro
+const GAME = 'runjohnnyrun', API = '/api/scores';
 /* ---------- Ajustes del juego: toca aquí para cambiar la dificultad ---------- */
 const LIVES = 3;
 const SPEED_MIN = 100, SPEED_MAX = 210;  // píxeles por segundo
@@ -153,7 +179,34 @@ function place() {
   S.plats = []; add(S.cam - 30, Math.max(W * .85, S.px + 190), 150); S.main = S.first = S.plats[0];
   S.y = 150; S.vy = 0; S.ground = true; S.air = S.buf = 0; S.bits = []; grow();
 }
-function start() { S.t = S.hard = 0; S.lives = LIVES; S.mode = 'play'; band.i = 0; place(); ui(); }
+function start() { S.t = S.hard = 0; S.lives = LIVES; S.mode = 'play'; band.i = 0; R.board = false; place(); ui(); if (!R.online) load(); }
+
+/* ---------- Marcador compartido ---------- */
+const R = {online:false, top:[], step:'done', name:['A', 'A', 'A'], at:0, rank:0, run:'', note:'', board:false};
+try { const n = localStorage.getItem('rjr-name'); if (/^[A-Z]{3}$/.test(n)) R.name = [...n]; } catch {}
+const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+async function api(body) {
+  const q = body ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)} : {cache:'no-store'};
+  const a = await fetch(API + (body ? '' : '?game=' + GAME), {...q, signal:AbortSignal.timeout(9000)});
+  if (!a.ok) throw new Error(a.status);
+  const d = await a.json(); if (!Array.isArray(d.scores)) throw new Error('formato');
+  R.online = true; R.top = d.scores.slice(0, 10); return d;
+}
+async function load() { try { await api(); } catch { R.online = false; } if (S.mode === 'menu' || S.mode === 'over') ui(); }
+async function save() {
+  if (R.step !== 'entry') return;
+  const name = R.name.join('');
+  R.step = 'saving'; R.note = 'Guardando…'; ui();
+  try { localStorage.setItem('rjr-name', name); } catch {}
+  try {
+    const d = await api({game:GAME, initials:name, time_ms:Math.round(S.t * 1000), version:VERSION, run_id:R.run});
+    R.rank = +d.rank || 0; R.step = 'done'; R.note = ''; beep(660, 1320, .2);
+  } catch { R.step = 'entry'; R.note = 'No se ha podido guardar. Prueba otra vez.'; }
+  ui();
+}
+function skip() { if (R.step === 'entry') { R.step = 'done'; R.rank = 0; R.note = ''; ui(); } }
+function letter(i, d) { R.at = i; R.name[i] = ABC[(ABC.indexOf(R.name[i]) + d + 26) % 26]; beep(440, 440, .04); ui(); }
+function nextLetter() { if (R.at < 2) { R.at++; beep(520, 520, .05); ui(); } else save(); }
 
 /* ---------- Sonido ---------- */
 let ac, on = true;
@@ -289,6 +342,8 @@ function tick(dt) {
 function over() {
   S.mode = 'over'; S.wait = performance.now();
   S.record = S.t > best; if (S.record) { best = S.t; try { localStorage.setItem('rjr-best', best); } catch {} }
+  R.step = R.online ? 'entry' : 'done'; R.at = 0; R.rank = 0; R.note = '';
+  R.run = crypto.randomUUID?.() ?? '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (c ^ Math.random() * 16 >> c / 4).toString(16));
   (S.record ? [523, 659, 784, 1047] : [392, 330, 262, 196]).forEach((f, i) => beep(f, f, .2, 'square', .05, i * .14));
   ui();
 }
@@ -368,6 +423,25 @@ function draw() {
 /* ---------- Interfaz ---------- */
 const fmt = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}.${Math.floor(t * 10 % 10)}`;
 const HEART = '<path fill="#1d1b3a" d="M1 0h4v1h1V0h4v1h1v4h-1v1H9v1H8v1H7v1H4V8H3V7H2V6H1V5H0V1h1z"/><path fill="#ff4d6d" d="M1 1h4v1h1V1h4v4H9v1H8v1H7v1H4V7H3V6H2V5H1z"/><path fill="#fff" d="M2 2h2v1H2z"/>';
+// Los datos del servidor son texto ajeno: se limpian y se escriben con textContent.
+const row = s => ({name:String(s.initials).replace(/[^A-Z]/g, '').slice(0, 3), time:fmt((+s.time_ms || 0) / 1000)});
+function board() {
+  const li = (cls, cells) => { const e = document.createElement('li'); e.className = cls; for (const [tag, c, t] of cells) { const x = document.createElement(tag); x.className = c; x.textContent = t; e.append(x); } return e; };
+  $('board').replaceChildren(...(R.top.length ? R.top.map((s, i) => {
+    const {name, time} = row(s), d = new Date(s.date);
+    return li(S.mode === 'over' && i + 1 === R.rank ? 'me' : '', [['span', '', i + 1 + '.'], ['span', '', name], ['b', '', time], ['span', 'd', isNaN(d) ? '' : d.toLocaleDateString('es', {day:'numeric', month:'short'})]]);
+  }) : [li('none', [['span', '', R.online ? 'Aún no hay tiempos. ¡Estrena la tabla!' : 'La tabla no está disponible ahora.']])]));
+}
+['Primera', 'Segunda', 'Tercera'].forEach((n, i) => {
+  const d = document.createElement('div');
+  [['▲', 1, 'siguiente'], ['A', 0, ''], ['▼', -1, 'anterior']].forEach(([t, k, w]) => {
+    const b = document.createElement('button'); b.textContent = t;
+    if (k) b.setAttribute('aria-label', `${n} letra: ${w}`);
+    b.onclick = () => { if (R.step !== 'entry') return; if (k) letter(i, k); else { R.at = i; ui(); } };
+    d.append(b);
+  });
+  $('entry').append(d);
+});
 function ui() {
   const m = S.mode, live = m === 'play' || m === 'sunk';
   $('hearts').innerHTML = Array.from({length:LIVES}, (_, i) => i < S.lives ? `<svg viewBox="0 0 11 9" shape-rendering="crispEdges">${HEART}</svg>` : '<svg class="off" viewBox="0 0 11 9" shape-rendering="crispEdges"><path d="M1 0h4v1h1V0h4v1h1v4h-1v1H9v1H8v1H7v1H4V8H3V7H2V6H1V5H0V1h1z"/></svg>').join('');
@@ -376,26 +450,53 @@ function ui() {
   $('time').hidden = !live && m !== 'pause'; $('pause').hidden = !live;
   $('panel').hidden = live;
   const rec = best ? `Récord: ${fmt(best)}` : '';
-  const T = {
-    menu:['Run Johnny Run', 'Salta de isla en isla y aguanta sin caer al mar.', rec || 'Mantén pulsado para saltar más alto.', 'Espacio para jugar'],
-    pause:['Pausa', '', '', 'Espacio para seguir'],
-    over:[S.record ? '¡Nuevo récord!' : 'Fin de la partida', `Has aguantado ${fmt(S.t)}`, S.record ? '' : rec, 'Espacio para repetir']
-  }[m];
-  if (T && TOUCH) T[3] = T[3].replace('Espacio', 'Toca');
-  if (T) { ['title', 'msg', 'msg2', 'go'].forEach((id, i) => { $(id).textContent = T[i]; }); }
+  const entry = m === 'over' && R.step !== 'done', table = (m === 'menu' && R.board) || (m === 'over' && !entry && R.online);
+  const first = R.top[0] && `Mejor tiempo: ${row(R.top[0]).name} ${row(R.top[0]).time}`, held = `Has aguantado ${fmt(S.t)}`;
+  // título, texto, segundo texto, botón principal, botón secundario
+  const T = m === 'menu' ? (R.board ? ['Mejores tiempos', '', '', 'Espacio para jugar', 'Volver']
+      : ['Run Johnny Run', 'Salta de isla en isla y aguanta sin caer al mar.', first || rec || 'Mantén pulsado para saltar más alto.', 'Espacio para jugar', 'Mejores tiempos'])
+    : m === 'pause' ? ['Pausa', '', '', 'Espacio para seguir', '']
+    : entry ? [S.record ? '¡Nuevo récord!' : 'Fin de la partida', held, R.note || (TOUCH ? 'Pon tus 3 letras' : 'Escribe tus 3 letras y pulsa Intro'), 'Guardar', 'No guardar']
+    : m === 'over' ? [R.rank ? `Puesto ${R.rank}` : S.record ? '¡Nuevo récord!' : 'Fin de la partida', held, table || S.record ? '' : rec, 'Espacio para repetir', ''] : null;
+  $('panel').classList.toggle('full', table || entry);
+  $('ver').textContent = 'v' + VERSION; $('ver').hidden = m !== 'menu';
+  if (T) {
+    if (TOUCH) T[3] = T[3].replace('Espacio', 'Toca');
+    ['title', 'msg', 'msg2', 'go', 'alt'].forEach((id, i) => { if ($(id).textContent !== T[i]) $(id).textContent = T[i]; $(id).hidden = !T[i]; });
+    $('go').disabled = R.step === 'saving' && m === 'over';
+    $('entry').hidden = !entry; $('board').hidden = !table;
+    if (entry) R.name.forEach((c, i) => { const b = $('entry').children[i].children[1]; b.textContent = c; b.className = 'ch' + (i === R.at ? ' on' : ''); b.setAttribute('aria-label', `Letra ${i + 1}: ${c}`); });
+    if (table) board();
+  }
   $('mute').setAttribute('aria-pressed', on);
   $('mute').innerHTML = `<svg viewBox="0 0 12 10" shape-rendering="crispEdges" fill="#1d1b3a"><path d="M0 3h2V2h1V1h1V0h1v10H4V9H3V8H2V7H0z"/><path d="${on ? 'M7 3h1v4H7zM9 1h1v8H9z' : 'M7 3h1v1h1v1h1V4h1V3h1v1h-1v1h-1v1h1v1h1v1h-1V7h-1V6H9v1H8v1H7V7h1V6h1V5H8V4H7z'}"/></svg>`;
 }
 function press() {
   if (S.mode === 'play' || S.mode === 'sunk') { S.hold = true; S.buf = BUFFER; }
   else if (S.mode === 'pause') { S.mode = S.back; ui(); }
-  else if (S.mode === 'menu' || performance.now() - S.wait > 600) start();
+  else if (S.mode === 'menu') start();
+  else if (performance.now() - S.wait > 600 && R.step === 'done') start();
+}
+// Teclas mientras se ponen las letras; el espacio confirma cada una, como el botón de la recreativa.
+function typing(e) {
+  const k = e.key.toUpperCase();
+  if (e.code === 'Space') { if (!e.repeat && performance.now() - S.wait > 600) nextLetter(); }
+  else if (/^[A-Z]$/.test(k)) { if (e.repeat) return true; R.name[R.at] = k; R.at = Math.min(2, R.at + 1); beep(520, 520, .05); ui(); }
+  else if (e.key === 'ArrowUp') letter(R.at, 1);
+  else if (e.key === 'ArrowDown') letter(R.at, -1);
+  else if (e.key === 'ArrowLeft' || e.key === 'Backspace') { R.at = Math.max(0, R.at - 1); ui(); }
+  else if (e.key === 'ArrowRight') { R.at = Math.min(2, R.at + 1); ui(); }
+  else if (e.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON') { if (!e.repeat) save(); }
+  else if (e.key === 'Escape') skip();
+  else return false;
+  return true;
 }
 function release() { S.hold = false; if (S.mode === 'play' && !S.ground && S.vy < -130) S.vy = Math.max(S.vy * .45, -JUMP * .6); }
 function pause() { if (S.mode === 'play' || S.mode === 'sunk') { S.back = S.mode; S.mode = 'pause'; S.hold = false; ui(); } }
 function mute() { on = !on; try { localStorage.setItem('rjr-mute', on ? '0' : '1'); } catch {} ui(); }
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (S.mode === 'over' && R.step === 'entry') { if (typing(e)) e.preventDefault(); return; }
   if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) press(); }
   else if (e.repeat) return;
   else if (e.code === 'KeyP' || e.code === 'Escape') { if (S.mode === 'pause') press(); else pause(); }
@@ -404,7 +505,8 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { if (e.code === 'Space') { e.preventDefault(); release(); } });
 cv.addEventListener('pointerdown', e => { e.preventDefault(); window.focus(); press(); });
 addEventListener('pointerup', release); addEventListener('pointercancel', release);
-$('go').onclick = e => { e.currentTarget.blur(); press(); };
+$('go').onclick = e => { e.currentTarget.blur(); if (S.mode === 'over' && performance.now() - S.wait < 600) return; if (S.mode === 'over' && R.step === 'entry') save(); else press(); };
+$('alt').onclick = e => { e.currentTarget.blur(); if (S.mode === 'menu') { R.board = !R.board; ui(); if (R.board) load(); } else if (performance.now() - S.wait > 600) skip(); };
 $('pause').onclick = e => { e.currentTarget.blur(); pause(); };
 $('mute').onclick = e => { e.currentTarget.blur(); mute(); };
 addEventListener('blur', pause);
@@ -419,6 +521,6 @@ function frame(now) {
   if (!$('time').hidden) $('time').textContent = fmt(S.t);
   requestAnimationFrame(frame);
 }
-place(); S.plats = S.plats.slice(0, 1); S.main = S.plats[0]; ui(); requestAnimationFrame(frame);
+place(); S.plats = S.plats.slice(0, 1); S.main = S.plats[0]; ui(); load(); requestAnimationFrame(frame);
 }
 </script></body></html>
