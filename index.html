@@ -88,10 +88,10 @@ h1{font-weight:700;font-size:clamp(42px,10vmin,84px);line-height:1;margin:0 0 12
 <div>Si guardas un tiempo, tus 3 letras se ven en la tabla. Tu récord, tus letras y el silencio se recuerdan solo en este navegador.</div>
 </div><p id="msg2" role="status"></p><div id="acts"><button id="go">Espacio para jugar</button><button id="alt">Mejores tiempos</button></div></div>
 <div id="toast" hidden></div>
-<div id="foot"><a id="home" href="https://play.mcbridge.pro/" hidden>Volver a Play</a><button id="what" hidden>Privacidad</button><div id="ver">v1.11</div></div>
+<div id="foot"><a id="home" href="https://play.mcbridge.pro/" hidden>Volver a Play</a><button id="what" hidden>Privacidad</button><div id="ver">v1.12</div></div>
 <script>
 {
-const VERSION = '1.11';                  // se muestra en la bienvenida y se guarda con cada registro
+const VERSION = '1.12';                  // se muestra en la bienvenida y se guarda con cada registro
 const GAME = 'runjohnnyrun', API = '/api/scores', PLAYS = '/api/plays';
 /* ---------- Ajustes del juego: toca aquí para cambiar la dificultad ---------- */
 const LIVES = 3;
@@ -187,7 +187,7 @@ const WORLDS = [
   {id:'fabrica', name:'fábrica', back:'mill', depth:(x, e) => e < 4 ? 8 : 15,
     pixel:(x, y) => y < 1 ? '#f2f7ff' : y < 3 ? (x % 9 === 4 && y === 2 ? '#74819a' : '#b7c3d4') : y < 7 ? ((x + y) >> 2 & 1 ? '#ffd23f' : '#2a2745') : y < 8 || y > 13 ? '#74819a' : Math.abs(x % 12 - (y - 7) * 1) < 1.1 || Math.abs(12 - x % 12 - (y - 7)) < 1.1 ? '#b7c3d4' : '#424c69',
     deco:[['.rr.', 'rwrr', 'rrrr', 'SSSS'], ['SSSSS', '.sSS.', '.rrr.', '.sSS.', '.www.', '.sSS.', '.rrr.', '.sSS.', '.sSS.'], ['...s.s...', '..sssss..', '.sssSsss.', '..sSkSs..', '.sssSsss.', '..sssss..', '...s.s...'], ['yyyyyyy', 'yYyyyYy', 'yyYyYyy', 'yyyYyyy', 'yyYyYyy', 'yYyyyYy', 'yyyyyyy']]},
-  {id:'egipto', name:'antiguo Egipto', depth:(x, e) => 6 + Math.min(Math.floor(e / 6), 3) * 4,
+  {id:'egipto', name:'antiguo Egipto', back:'desert', depth:(x, e) => 6 + Math.min(Math.floor(e / 6), 3) * 4,
     pixel:(x, y) => { if (y < 1) return '#fff3c9'; if (y < 5) return y > 1 && y < 4 && x % 10 > 2 && x % 10 < 6 ? ['#2f7fbf', '#d9483b', '#2f9e7b'][(x / 10 | 0) % 3] : y === 4 ? '#b17a3a' : '#f2d08a'; const k = (y - 5) / 5 | 0; return (y - 5) % 5 === 4 || (x + k * 7) % 14 === 0 ? '#b17a3a' : '#e3b86c'; },
     deco:[['.....t.....', '....ttT....', '...tttTT...', '..ttttTTT..', '.tttttTTTT.', 'ttttttTTTTT'], ['..y..', '.yyY.', '.ttT.', '.tbT.', '.ttT.', '.trT.', '.ttT.', '.tbT.', '.ttT.', 'ttttT'], ['...gG..', 'g..gG..', 'g..gG.g', 'gggGG.g', '...gGgg', '...gG..', '...gG..'], ['.bbbb.', '..tT..', '.tttT.', 'rtrtrT', 'ttttTT', '.ttTT.']]},
   {id:'nubes', name:'nubes', depth:(x, e) => Math.min(3 + e * 1.1, 8 + 6 * Math.abs(Math.sin(x / 8)) + 2 * Math.sin(x / 19)),
@@ -659,6 +659,7 @@ const RAIN = Array.from({length:16}, (_, i) => {
   }
   return c;
 });
+const CAMEL = ['...........##', '....##.....##', '...####...##.', '..##########.', '.#########...', '.#.######....'];
 const BACK = {
   code(hz) {
     g.fillStyle = '#17123fc8'; g.fillRect(0, 0, W, hz);
@@ -693,6 +694,41 @@ const BACK = {
       g.globalAlpha = a; g.fillStyle = '#45f585'; g.fillRect(0, y, W, 1);
     }
     g.globalAlpha = 1; g.fillStyle = '#b4ffce'; g.fillRect(0, hy, W, 1);
+    return true;
+  },
+  desert(hz, top, low, stars) { // pirámides, dunas y una caravana; la arena ocupa también el sitio del mar
+    const tone = (c, haze) => css(mix(mix(c, low, haze), [26, 26, 78], stars * .62));
+    // Pirámides a lo lejos, con una cara al sol y otra en sombra
+    const P = 380, span = Math.ceil((W + P) / P) * P, lit = tone([240, 200, 138], .28), dark = tone([196, 138, 98], .28), step = tone([214, 164, 112], .28);
+    for (let k = 0; k * P < span; k++) {
+      const X = Math.floor(mod(k * P - S.cam * .06, span)) - P + 60;
+      for (const [a, h] of [[150, 34], [0, 62], [84, 46]]) for (let y = 0; y < h; y++) {
+        const x = X + a + h - y, yy = hz - 8 - h + y, w = y * 2 + 1, cut = Math.round(w * .62);
+        g.fillStyle = y % 6 === 5 ? step : lit; g.fillRect(x, yy, cut, 1); g.fillStyle = dark; g.fillRect(x + cut, yy, w - cut, 1);
+      }
+    }
+    // Dunas: suben despacio y caen en sombra por el otro lado
+    const dune = (u, len, a) => { const f = mod(u, len) / len; return a * (f < .68 ? Math.sin(f / .68 * Math.PI / 2) ** 1.5 : Math.cos((f - .68) / .32 * Math.PI / 2) ** 1.3); };
+    const LAYERS = [[hz - 10, 170, 16, .1, [238, 184, 122], .3], [hz + 2, 230, 22, .2, [222, 150, 92], .14], [hz + 22, 300, 24, .34, [198, 114, 70], .04]];
+    LAYERS.forEach(([base, len, a, p, c, haze], i) => {
+      const off = Math.floor(S.cam * p) + i * 77, sun = tone(c, haze), shade = tone(mix(c, [112, 52, 58], .38), haze), crest = tone(mix(c, [255, 236, 190], .5), haze);
+      const top = u => Math.round(base - dune(u, len, a) - dune(u + 60, len * .57, a * .3));
+      for (let x = 0; x < W; x++) {
+        const u = x + off, y = top(u), f = mod(u, len) / len;
+        g.fillStyle = sun; g.fillRect(x, y, 1, H - y);
+        if (f > .68) { g.fillStyle = shade; g.fillRect(x, y, 1, Math.round(a * 1.5 * Math.min(1, (f - .68) / .09) * (1 - f) / .32)); }
+        g.fillStyle = crest; g.fillRect(x, y, 1, 1);
+        if (i && u % 3) { g.fillStyle = shade; g.globalAlpha = .35; for (let q = 1; q < 4; q++) { const v = y + 5 + q * 7 + Math.round(1.5 * Math.sin(u * .09 + q * 2)); if ((u + q * 23) % 46 < 24) g.fillRect(x, v, 1, 1); } g.globalAlpha = 1; }
+      }
+      if (i === 1) { // caravana por la cresta de la duna del medio
+        g.fillStyle = tone([92, 48, 52], .05); const w = Math.ceil((W + 120) / len) * len;
+        for (let k = 0; k * len < w; k += 2) for (let n = 0; n < 3; n++) {
+          const x = Math.floor(mod(k * len + 70 + n * 19 - off + S.clock * 3, w)) - 60, y = top(x + 6 + off) + 1, leg = Math.floor(S.clock * 3 + n) % 2;
+          CAMEL.forEach((row, q) => [...row].forEach((v, z) => { if (v === '#') g.fillRect(x + z, y - 9 + q, 1, 1); }));
+          for (const z of leg ? [2, 4, 7, 9] : [3, 3, 8, 8]) g.fillRect(x + z, y - 3, 1, 4);
+        }
+      }
+    });
     return true;
   },
   mill(hz, top, low) { // acería: ventanales, hornos, y cucharas que vuelcan el acero fundido
@@ -779,9 +815,9 @@ function draw() {
   }
   g.fillStyle = css(far);
   const sp2 = Math.max(W + 240, 800);
-  for (const h of HILLS) { const x = Math.floor(mod(h.x - S.cam * .22, sp2)) - 120; for (let k = 0; k < h.w; k += 2) { const e = Math.sin(k / h.w * Math.PI); const t = Math.round(h.h * Math.sqrt(e) + Math.sin(k * .5) * 1.5 * e); g.fillRect(x + k, hz - t, 2, t); } }
+  if (S.world.back !== 'desert') for (const h of HILLS) { const x = Math.floor(mod(h.x - S.cam * .22, sp2)) - 120; for (let k = 0; k < h.w; k += 2) { const e = Math.sin(k / h.w * Math.PI); const t = Math.round(h.h * Math.sqrt(e) + Math.sin(k * .5) * 1.5 * e); g.fillRect(x + k, hz - t, 2, t); } }
   // Si el fondo ya cubre el mar del horizonte, no se pinta.
-  if (!(S.world.back && BACK[S.world.back](hz, top, low))) {
+  if (!(S.world.back && BACK[S.world.back](hz, top, low, stars))) {
     g.fillStyle = css(sea); g.fillRect(0, hz, W, H - hz);
     g.fillStyle = css(mix(sea, low, .5)); g.fillRect(0, hz, W, 1);
     for (let k = 0; k < 26; k++) { const d = k % 6; g.fillRect(Math.floor(mod(k * 83 - S.cam * (.3 + d * .07), W + 40)) - 20, hz + 4 + d * 5, 5 + d * 3, 1); }
