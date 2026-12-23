@@ -197,7 +197,7 @@ const WORLDS = [
     pixel:(x, y, d) => y < 1 ? '#d9c6d4' : y < 3 ? '#9c859c' : Math.abs((x + Math.round(3 * Math.sin(y * .8 + (x / 19 | 0)))) % 19 - 9) < 1.2 ? (y < 8 ? '#ffc23d' : '#ff7a2e') : y > d - 2 ? '#ff7a2e' : y > d - 6 ? '#54425c' : '#6f5a75',
     deco:[['..ee..', '.eeEE.', 'eeEEEE'], ['....oyo....', '....ror....', '...eroeE...', '..eeerEEE..', '.eeeeoEEEE.', 'eeeeeEEEEEE'], ['...o...', '..oo...', '..ooo..', '.ooyoo.', 'ooyyyoo', 'oywwwyo', '.oywyo.']]},
   // Guiño a los plataformas clásicos, con dibujos y colores propios.
-  {id:'tuberias', name:'tuberías', depth:(x, e) => e < 8 ? 10 : 18,
+  {id:'tuberias', name:'fontanero', depth:(x, e) => e < 8 ? 10 : 18,
     pixel:(x, y) => { if (y < 1) return '#d9fff2'; if (y < 3) return '#7fdcc4'; if (y === 3) return '#1f4a66'; const k = (y - 4) >> 2, i = (x + k % 2 * 6) % 12; return (y - 4) % 4 === 3 || i === 0 ? '#1f4a66' : (y - 4) % 4 === 0 || i === 1 ? '#5aa9c9' : '#3a7fa6'; },
     deco:[['owoooooooYYY', 'owoooooooYYY', 'owoooooooYYY', 'YYYYYYYYYYYY', '.owoooooYYY.', '.owoooooYYY.', '.owoooooYYY.', '.owoooooYYY.', '.owoooooYYY.', '.owoooooYYY.'],
       ['owoooooooYYY', 'owoooooooYYY', 'owoooooooYYY', 'YYYYYYYYYYYY', '.owoooooYYY.', '.owoooooYYY.'],

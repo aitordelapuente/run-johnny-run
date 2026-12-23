@@ -49,7 +49,7 @@ Con la doble velocidad, el supersalto y las plataformas pequeñas, las islas se 
 - **1.7:** mundo arcade, con máquinas recreativas y fondo de neón.
 - **1.6:** mundo granja, con Johnny convertido en gallo.
 - **1.5:** un acelerón cada 15 segundos.
-- **1.4:** seis mundos nuevos (tuberías, atletismo, Fórmula 1, motocross, código y nave perdida), que ahora cambian cada 25 segundos, Papá Noel siempre en la primera caja y un latido en el corazón al ganar una vida.
+- **1.4:** seis mundos nuevos (fontanero, atletismo, Fórmula 1, motocross, código y nave perdida), que ahora cambian cada 25 segundos, Papá Noel siempre en la primera caja y un latido en el corazón al ganar una vida.
 - **1.3:** plataformas pequeñas, doble velocidad con islas de largo normal y vida extra más escasa.
 - **1.2:** cajas sorpresa.
 - **1.1:** un acelerón cada 20 segundos y siete mundos que cambian cada 40.
