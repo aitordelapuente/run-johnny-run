@@ -15,7 +15,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Johnny salta entre dos islas hacia una caja sorpresa; a los lados, un extraterrestre y Johnny en un coche de carreras">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="claude:search" content="Juego de plataformas infinito en pixel art para el navegador. Johnny corre sobre islas flotantes que cambian de diseño (navidad, pradera, fábrica, Egipto, granja, arcade y más), con cajas sorpresa que dan efectos (volar, doble velocidad, supersalto, vida extra, doble salto, plataformas pequeñas), y avanzan de derecha a izquierda; se salta con la barra espaciadora o tocando la pantalla, sin caer al mar. Tres vidas, cronómetro, récord, música chiptune y tabla compartida de mejores tiempos firmada con tres letras. Endless runner, arcade retro.">
+<meta name="claude:search" content="Juego de plataformas infinito en pixel art para el navegador. Johnny corre sobre islas flotantes que cambian de diseño (pradera, navidad, fábrica, Egipto, granja, arcade y más), con cajas sorpresa que dan efectos (volar, doble velocidad, supersalto, vida extra, doble salto, plataformas pequeñas), y avanzan de derecha a izquierda; se salta con la barra espaciadora o tocando la pantalla, sin caer al mar. Tres vidas, cronómetro, récord, música chiptune y tabla compartida de mejores tiempos firmada con tres letras. Endless runner, arcade retro.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Press+Start+2P&display=swap">
 <style>
 *{box-sizing:border-box}
@@ -88,15 +88,15 @@ h1{font-weight:700;font-size:clamp(42px,10vmin,84px);line-height:1;margin:0 0 12
 <div>Si guardas un tiempo, tus 3 letras se ven en la tabla. Tu récord, tus letras y el silencio se recuerdan solo en este navegador.</div>
 </div><p id="msg2" role="status"></p><div id="acts"><button id="go">Espacio para jugar</button><button id="alt">Mejores tiempos</button></div></div>
 <div id="toast" hidden></div>
-<div id="foot"><a id="home" href="https://play.mcbridge.pro/" hidden>Volver a Play</a><button id="what" hidden>Privacidad</button><div id="ver">v1.8</div></div>
+<div id="foot"><a id="home" href="https://play.mcbridge.pro/" hidden>Volver a Play</a><button id="what" hidden>Privacidad</button><div id="ver">v1.9</div></div>
 <script>
 {
-const VERSION = '1.8';                   // se muestra en la bienvenida y se guarda con cada registro
+const VERSION = '1.9';                   // se muestra en la bienvenida y se guarda con cada registro
 const GAME = 'runjohnnyrun', API = '/api/scores', PLAYS = '/api/plays';
 /* ---------- Ajustes del juego: toca aquí para cambiar la dificultad ---------- */
 const LIVES = 3;
 const SPEED = 100, FASTER = 14, STEPS = 10; // velocidad inicial, lo que suma cada acelerón y cuántos hay como máximo
-const SPEED_EVERY = 15, WORLD_EVERY = 25;   // segundos entre acelerones y entre cambios de mundo
+const SPEED_EVERY = 15, WORLD_EVERY = 20;   // segundos entre acelerones y entre cambios de mundo
 const POWER_TIME = 25;                   // segundos que dura el efecto de una caja sorpresa
 const POWERS = {
   fly:{say:'¡A volar!\nPulsa espacio sin parar', color:'#7ff0ff'},
@@ -173,17 +173,17 @@ const TOP = 22; // hueco para los adornos por encima del suelo
 const PAL = {k:INK, w:'#ffffff', r:'#ff4d6d', o:'#ff8a2e', y:'#ffd23f', Y:'#c98a1c', g:'#4fc96a', G:'#23804b', b:'#3f8fe0', p:'#ff8fc0', s:'#b7c3d4', S:'#74819a', t:'#f2d08a', T:'#c08a48', c:'#a8ecff', C:'#4fb8e6', e:'#8a758c', E:'#54425c', v:'#a45cf0', V:'#6d35b8', n:'#2f4bbd', f:'#ffc89b'};
 // Cada mundo dice hasta dónde baja la isla en cada columna (x, distancia al borde, irregularidad),
 // de qué color es cada píxel (x, y desde el suelo, profundidad) y qué adornos lleva.
-// La primera es siempre la de salida; las demás van al azar.
+// Los dos primeros salen siempre en este orden al empezar; los demás van al azar.
 const WORLDS = [
+  {id:'pradera', name:'pradera', depth:(x, e, n) => 5 + Math.min(e * .45, 11) + (e > 4 ? n : 0),
+    pixel:(x, y, d) => y < 1 ? '#b6f27c' : y < 3 ? '#62d26f' : y < 4 + [0, 1, 2, 2, 1, 0][x % 6] ? '#2f9e5b' : (x * 5 + y * 11) % 47 < 2 ? '#d98a55' : y >= Math.max(5, d - 5) ? '#8a4530' : '#b5653a',
+    deco:[['g....', 'g.g..', 'g.g.g'], ['.w.', 'wyw', '.w.', '.g.', '.g.'], ['.p.', 'pyp', '.p.', '.g.', '.g.'], ['..gggg..', '.ggggGG.', 'gggggGGG', 'ggGggGGG', 'gGGGGGGG']]},
   {id:'navidad', name:'navidad', as:'santa', snow:true, depth:(x, e, n) => 7 + Math.min(e * .5, 9) + (e > 4 ? n : 0),
     pixel:(x, y, d) => { const c = 9 + Math.round(1.6 * Math.sin(x * .42)); return y < 1 ? '#ffffff' : y < 4 + [0, 1, 2, 1, 0, 0, 1][x % 7] ? '#eef6ff' : y === c && x % 5 === 0 ? ['#ffd23f', '#ff4d6d', '#5ce1ff'][(x / 5 | 0) % 3] : y === c - 1 ? '#123f33' : y > d - 3 ? '#174a3a' : (x * 7 + y * 11) % 37 < 2 ? '#3f9a6e' : '#23705a'; },
     deco:[['.....y.....', '....yyy....', '.....g.....', '....ggG....', '...grggG...', '..wggggGG..', '....ggG....', '...gggyG...', '..gbggggG..', '.wggggrgGG.', '...ggggG...', '..gyggggG..', '.ggggbgggG.', 'wggrggggyGG', '....TTT....', '....TTT....'],
       ['..yy.yy..', '...yyy...', 'rrrryrrrr', 'rrrryrrrr', 'yyyyyyyyy', 'rrrryrrrr', 'rrrryrrrr'], ['.w.w..', '..w...', 'bbwbbb', 'wwwwww', 'bbwbbb', 'bbwbbb'],
       ['......wwww....', '....wwwwwwww..', '..wwwwwwwwwwww', 'wwwwwwwwwwwwww', '.TTTTTTTTTTTT.', '.TyyTTttTTyyT.', '.TyyTTttTTyyT.', '.TTTTTttTTTTT.', '.TTTTTtYTTTTT.', '.TTTTTttTTTTT.'],
       ['rr.........r', 'rrr.......rr', 'rrrr....rrr.', 'rrrrrrrrrrr.', 'yyyyyyyyyyy.', '.rrrrrrrrr..', '..s.....s...', '..s.....s..s', 'ssssssssssss']]},
-  {id:'pradera', name:'pradera', depth:(x, e, n) => 5 + Math.min(e * .45, 11) + (e > 4 ? n : 0),
-    pixel:(x, y, d) => y < 1 ? '#b6f27c' : y < 3 ? '#62d26f' : y < 4 + [0, 1, 2, 2, 1, 0][x % 6] ? '#2f9e5b' : (x * 5 + y * 11) % 47 < 2 ? '#d98a55' : y >= Math.max(5, d - 5) ? '#8a4530' : '#b5653a',
-    deco:[['g....', 'g.g..', 'g.g.g'], ['.w.', 'wyw', '.w.', '.g.', '.g.'], ['.p.', 'pyp', '.p.', '.g.', '.g.'], ['..gggg..', '.ggggGG.', 'gggggGGG', 'ggGggGGG', 'gGGGGGGG']]},
   {id:'fabrica', name:'fábrica', depth:(x, e) => e < 4 ? 8 : 15,
     pixel:(x, y) => y < 1 ? '#f2f7ff' : y < 3 ? (x % 9 === 4 && y === 2 ? '#74819a' : '#b7c3d4') : y < 7 ? ((x + y) >> 2 & 1 ? '#ffd23f' : '#2a2745') : y < 8 || y > 13 ? '#74819a' : Math.abs(x % 12 - (y - 7) * 1) < 1.1 || Math.abs(12 - x % 12 - (y - 7)) < 1.1 ? '#b7c3d4' : '#424c69',
     deco:[['.rr.', 'rwrr', 'rrrr', 'SSSS'], ['SSSSS', '.sSS.', '.rrr.', '.sSS.', '.www.', '.sSS.', '.rrr.', '.sSS.', '.sSS.'], ['...s.s...', '..sssss..', '.sssSsss.', '..sSkSs..', '.sssSsss.', '..sssss..', '...s.s...'], ['yyyyyyy', 'yYyyyYy', 'yyYyYyy', 'yyyYyyy', 'yyYyYyy', 'yYyyyYy', 'yyyyyyy']]},
@@ -406,22 +406,23 @@ function second(n) {
   if (world) {
     // Al azar, pero sin repetir hasta haber visto todos.
     if (!S.bag.length) S.bag = WORLDS.filter(w => w !== S.world).sort(() => Math.random() - .5);
-    const look = w => w.ride || w.as, was = look(S.world); S.world = S.bag.pop(); if (was !== look(S.world)) puff(S.cam + S.px, S.y - 8, 24, '#fff', 90, 120); S.boxAt = S.t + rnd(1, 14);
+    const look = w => w.ride || w.as, was = look(S.world); S.world = S.bag.pop(); if (was !== look(S.world)) puff(S.cam + S.px, S.y - 8, 24, '#fff', 90, 120); S.boxAt = S.t + rnd(1, 10);
     for (const p of S.plats) {
       p.img = island(p.len, S.world);
       for (let x = 4; x < p.len; x += 14) puff(p.x + x, p.y, 1, Math.random() < .5 ? '#fff' : '#ffd23f', 30, 90);
     }
   }
-  if (S.world.id === 'navidad' && world) bells();
-  if (world) track('world'); // así, de una partida abandonada se pierden como mucho 25 segundos
+  if (world && S.world.id === 'navidad') bells();
+  if (world) track('world'); // así, de una partida abandonada se pierden como mucho 20 segundos
   if (!fast && !world) return;
   say([fast && '¡Más rápido!', world && 'Mundo: ' + S.world.name].filter(Boolean).join('\n'));
   (world ? [523, 659, 784, 1047] : [440, 587, 880]).forEach((f, i) => beep(f, f, .09, 'square', .045, i * .07));
 }
-function start() { S.t = S.steps = S.pace = S.toast = 0; S.world = WORLDS[0]; S.bag = []; S.box = null; S.boxes = 0; S.boxAt = rnd(3, 10); S.lives = LIVES;
+function start() { S.t = S.steps = S.pace = S.toast = 0; S.world = WORLDS[0]; S.box = null; S.boxes = 0; S.boxAt = rnd(3, 10); S.lives = LIVES;
+  S.bag = [...WORLDS.slice(2).sort(() => Math.random() - .5), WORLDS[1]]; // se sacan por el final
   S.gifts = []; S.mode = 'play'; band.i = 0; R.board = false;
   R.run = crypto.randomUUID?.() ?? '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (c ^ Math.random() * 16 >> c / 4).toString(16));
-  track('start'); place(); bells(); ui(); if (!R.online) load(); }
+  track('start'); place(); ui(); if (!R.online) load(); }
 
 /* ---------- Marcador compartido ---------- */
 const R = {online:false, top:[], step:'done', name:['A', 'A', 'A'], at:0, rank:0, run:'', note:'', board:false};
@@ -669,24 +670,30 @@ const BACK = {
     }
     g.restore();
   },
-  neon(hz) { // cuadrícula con destellos y un ecualizador en el horizonte
-    g.fillStyle = '#24082ed8'; g.fillRect(0, 0, W, hz);
-    const N = ['#ff5fa8', '#ffb347', '#c6f24e'], G = 24, dx = S.cam * .1, y0 = mod(hz, G) - G;
-    g.fillStyle = '#ff5fa82e';
-    for (let x = -Math.floor(mod(dx, G)); x < W; x += G) g.fillRect(x, 0, 1, hz);
-    for (let y = y0; y < hz; y += G) g.fillRect(0, y, W, 1);
-    for (let k = 0; k < 9; k++) {
-      const c = N[k % 3], up = k % 2, line = k * 5 % 9;
-      if (up) { const x = Math.floor(mod(line * G * 2 - dx, Math.ceil((W + G * 2) / G) * G)), y = Math.floor(mod(k * 61 - S.clock * (30 + k * 4), hz + 20)) - 20; for (let q = 0; q < 14; q += 2) { g.globalAlpha = 1 - q / 14; g.fillStyle = c; g.fillRect(x, Math.min(y + q, hz - 2), 1, 2); } }
-      else { const y = y0 + G * (1 + line % Math.max(1, Math.floor(hz / G))), x = Math.floor(mod(k * 97 + S.clock * (40 + k * 5), W + 40)) - 20; for (let q = 0; q < 14; q += 2) { g.globalAlpha = 1 - q / 14; g.fillStyle = c; g.fillRect(x - q, y, 2, 1); } }
+  neon(hz, top, low) { // retícula en perspectiva, desde el horizonte hasta el primer plano; ocupa también el sitio del mar
+    const hy = oy + 92, deep = 216 + oy - hy, G = 110, off = mod(S.cam * .5, G), n = 12, bh = Math.ceil(hy / n);
+    for (let k = 0; k < n; k++) { g.fillStyle = css(mix(mix([14, 8, 52], [74, 22, 112], k / (n - 1)), mix(top, low, k / (n - 1)), .08)); g.fillRect(0, k * bh, W, bh); }
+    for (let y = hy; y < H; y += 6) { g.fillStyle = css(mix(mix([44, 20, 120], [20, 14, 92], clamp((y - hy) / deep, 0, 1)), low, .08)); g.fillRect(0, y, W, 6); }
+    // Líneas que se juntan en el horizonte: cada fila pinta el tramo que avanza cada una.
+    for (let y = hy + 2; y < H; y++) {
+      const z = (y - hy) / deep, gap = G * z;
+      const m = Math.min(24, Math.ceil(W / 2 / gap) + 1);
+      for (let k = -m; k <= m; k++) {
+        const u = k * G - off, x = Math.round(W / 2 + u * z), w = Math.max(1, Math.ceil(Math.abs(u) / deep)); if (x < -w || x > W + w) continue;
+        const a = clamp(1.25 - 2.6 * w / gap, 0, 1); if (!a) continue; // a lo lejos, donde se amontonan, se apagan
+        const x0 = u < 0 ? x : x - w + 1;
+        g.globalAlpha = a * .22; g.fillStyle = '#ff4fd8'; g.fillRect(x0 - 1, y, w + 2, 1);
+        g.globalAlpha = a; g.fillStyle = '#ff5fe0'; g.fillRect(x0, y, w, 1);
+      }
     }
-    g.globalAlpha = 1;
-    const span = Math.ceil((W + 16) / 48) * 48;
-    for (let k = 0; k * 16 < span; k++) {
-      const x = Math.floor(mod(k * 16 - S.cam * .2, span)) - 14, n = 3 + Math.round(4 + 3 * Math.sin(S.clock * 2.4 + k * 1.9) + 2 * Math.sin(S.clock * 3.7 + k * .7));
-      for (let i = 0; i < n; i++) { g.globalAlpha = .28 + .5 * i / n; g.fillStyle = N[k % 3]; g.fillRect(x, hz - 5 - i * 6, 11, 4); }
+    // Líneas horizontales, cada vez más juntas a lo lejos, que se acercan despacio.
+    for (let k = 0, f = mod(S.clock * .5, 1); k < 14; k++) {
+      const y = Math.round(hy + deep * 1.5 / (k + 2 - f)); if (y >= H) continue;
+      const a = clamp(1.1 - (k - f) / 13, 0, 1); g.globalAlpha = a * .22; g.fillStyle = '#ff4fd8'; g.fillRect(0, y - 1, W, 3);
+      g.globalAlpha = a; g.fillStyle = '#ff5fe0'; g.fillRect(0, y, W, 1);
     }
-    g.globalAlpha = 1;
+    g.globalAlpha = 1; g.fillStyle = '#ff9be9'; g.fillRect(0, hy, W, 1);
+    return true;
   },
   ship(hz) { // mamparos, tuberías y ventanales por los que se sigue viendo el cielo
     g.fillStyle = '#10182ab0'; g.fillRect(0, 0, W, hz);
@@ -729,10 +736,12 @@ function draw() {
   g.fillStyle = css(far);
   const sp2 = Math.max(W + 240, 800);
   for (const h of HILLS) { const x = Math.floor(mod(h.x - S.cam * .22, sp2)) - 120; for (let k = 0; k < h.w; k += 2) { const e = Math.sin(k / h.w * Math.PI); const t = Math.round(h.h * Math.sqrt(e) + Math.sin(k * .5) * 1.5 * e); g.fillRect(x + k, hz - t, 2, t); } }
-  if (S.world.back) BACK[S.world.back](hz);
-  g.fillStyle = css(sea); g.fillRect(0, hz, W, H - hz);
-  g.fillStyle = css(mix(sea, low, .5)); g.fillRect(0, hz, W, 1);
-  for (let k = 0; k < 26; k++) { const d = k % 6; g.fillRect(Math.floor(mod(k * 83 - S.cam * (.3 + d * .07), W + 40)) - 20, hz + 4 + d * 5, 5 + d * 3, 1); }
+  // Si el fondo ya cubre el mar del horizonte, no se pinta.
+  if (!(S.world.back && BACK[S.world.back](hz, top, low))) {
+    g.fillStyle = css(sea); g.fillRect(0, hz, W, H - hz);
+    g.fillStyle = css(mix(sea, low, .5)); g.fillRect(0, hz, W, 1);
+    for (let k = 0; k < 26; k++) { const d = k % 6; g.fillRect(Math.floor(mod(k * 83 - S.cam * (.3 + d * .07), W + 40)) - 20, hz + 4 + d * 5, 5 + d * 3, 1); }
+  }
 
   for (const p of S.plats) g.drawImage(p.img, p.x - cam, p.y - TOP + oy);
 
