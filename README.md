@@ -59,3 +59,16 @@ Al terminar la partida se firma el tiempo con 3 letras, como en las recreativas.
 Cada partida se registra con `POST /api/plays`, también si se deja a medias, y se actualiza en cada cambio de mundo: tiempo, mundo, versión, móvil u ordenador y de dónde viene la visita (`?ref=`, el sitio anterior o los parámetros `utm_`). El servidor añade la zona aproximada, el navegador, el sistema y el idioma a partir de la conexión, sin guardar la IP. No se usan cookies ni ningún identificador del jugador. En la bienvenida, "Privacidad" explica qué se guarda.
 
 Si el servicio no responde, el juego funciona igual, pero sin tabla. La versión está en `VERSION`, al principio del script.
+
+## Código del servidor
+
+`servidor/api/` es una copia del código que atiende `/api/scores` y `/api/plays`. No hace falta para jugar en local.
+
+- `scores.js`: lista y guarda los récords.
+- `plays.js`: registra las partidas.
+- `_plays.js`: conexión a la base de datos y creación de las tablas.
+- `_visit.js`: saca de la conexión la zona, el navegador y el sistema.
+
+Son funciones de Vercel para Node.js 22, con una base de datos Postgres en Neon y el paquete `@neondatabase/serverless` 1.2.2. La dirección de la base de datos se lee de la variable de entorno `DATABASE_URL`, que nunca debe subirse al repositorio.
+
+Subir cambios a este repositorio no los publica en la web.
