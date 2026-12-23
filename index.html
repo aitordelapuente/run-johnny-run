@@ -88,10 +88,10 @@ h1{font-weight:700;font-size:clamp(42px,10vmin,84px);line-height:1;margin:0 0 12
 <div>Si guardas un tiempo, tus 3 letras se ven en la tabla. Tu récord, tus letras y el silencio se recuerdan solo en este navegador.</div>
 </div><p id="msg2" role="status"></p><div id="acts"><button id="go">Espacio para jugar</button><button id="alt">Mejores tiempos</button></div></div>
 <div id="toast" hidden></div>
-<div id="foot"><a id="home" href="https://play.mcbridge.pro/" hidden>Volver a Play</a><button id="what" hidden>Privacidad</button><div id="ver">v1.10</div></div>
+<div id="foot"><a id="home" href="https://play.mcbridge.pro/" hidden>Volver a Play</a><button id="what" hidden>Privacidad</button><div id="ver">v1.11</div></div>
 <script>
 {
-const VERSION = '1.10';                  // se muestra en la bienvenida y se guarda con cada registro
+const VERSION = '1.11';                  // se muestra en la bienvenida y se guarda con cada registro
 const GAME = 'runjohnnyrun', API = '/api/scores', PLAYS = '/api/plays';
 /* ---------- Ajustes del juego: toca aquí para cambiar la dificultad ---------- */
 const LIVES = 3;
@@ -252,7 +252,7 @@ const WORLDS = [
       ['...rrr...', '...rrr...', '....s....', '....s....', '....s....', 'EEEEEEEEE', 'EoEgEyEpE', 'EEEEEEEEE'],
       ['..yyyy..', '.yYYYYy.', 'yYYwwYYy', 'yYwYYYYy', 'yYwYYYYy', 'yYYwwYYy', '.yYYYYy.', '..yyyy..'],
       ['..rrrrr..', '..rrrrr..', '..ooooo..', '...SsS...', '...SsS...', '...SsS...', '..SSSSS..']]},
-  {id:'nave', name:'nave perdida', back:'ship', as:'alien', depth:(x, e) => (e < 5 ? 9 : 14) + (x % 30 > 21 ? 3 : 0),
+  {id:'nave', name:'nave alien', back:'ship', as:'alien', depth:(x, e) => (e < 5 ? 9 : 14) + (x % 30 > 21 ? 3 : 0),
     pixel:(x, y, d) => y < 1 ? '#cfd8d2' : y < 3 ? '#8d9a96' : y === 3 ? '#262b3d' : x % 30 > 21 ? (y > d - 3 ? '#ffb347' : x % 2 ? '#3a4256' : '#262b3d') : x % 30 === 0 || y === 9 ? '#262b3d' : y === 6 && x % 30 > 3 && x % 30 < 9 ? '#ff6b57' : '#566176',
     deco:[['.ooo.', 'owwoo', 'ooooo', 'SSSSS', '.SSS.'], ['.SSSSSSSSS.', 'SssssssssSS', 'SsccsyrysSS', 'SssssssssSS', '.SSSSSSSSS.', '..SS...SS..', '..SS...SS..'],
       ['..vvvv..', '.vvpvvv.', 'vvvvvpvV', 'vpvvvvVV', '...ww...', '...ww...', '...ww...'], ['sssssssss', 'sSsSsSsSs', 'sSsSsSsSs', 'sSsSsSsSs', 'sssssssss'], ['...r...', '...s...', '...s...', '.s.s.s.', '.sssss.', '...s...', '...s...', '..SSS..']]}
@@ -682,17 +682,17 @@ const BACK = {
         const u = k * G - off, x = Math.round(W / 2 + u * z), w = Math.max(1, Math.ceil(Math.abs(u) / deep)); if (x < -w || x > W + w) continue;
         const a = clamp(1.25 - 2.6 * w / gap, 0, 1); if (!a) continue; // a lo lejos, donde se amontonan, se apagan
         const x0 = u < 0 ? x : x - w + 1;
-        g.globalAlpha = a * .22; g.fillStyle = '#ff4fd8'; g.fillRect(x0 - 1, y, w + 2, 1);
-        g.globalAlpha = a; g.fillStyle = '#ff5fe0'; g.fillRect(x0, y, w, 1);
+        g.globalAlpha = a * .22; g.fillStyle = '#1fd15f'; g.fillRect(x0 - 1, y, w + 2, 1);
+        g.globalAlpha = a; g.fillStyle = '#45f585'; g.fillRect(x0, y, w, 1);
       }
     }
     // Líneas horizontales, cada vez más juntas a lo lejos, que se acercan despacio.
     for (let k = 0, f = mod(S.clock * .5, 1); k < 14; k++) {
       const y = Math.round(hy + deep * 1.5 / (k + 2 - f)); if (y >= H) continue;
-      const a = clamp(1.1 - (k - f) / 13, 0, 1); g.globalAlpha = a * .22; g.fillStyle = '#ff4fd8'; g.fillRect(0, y - 1, W, 3);
-      g.globalAlpha = a; g.fillStyle = '#ff5fe0'; g.fillRect(0, y, W, 1);
+      const a = clamp(1.1 - (k - f) / 13, 0, 1); g.globalAlpha = a * .22; g.fillStyle = '#1fd15f'; g.fillRect(0, y - 1, W, 3);
+      g.globalAlpha = a; g.fillStyle = '#45f585'; g.fillRect(0, y, W, 1);
     }
-    g.globalAlpha = 1; g.fillStyle = '#ff9be9'; g.fillRect(0, hy, W, 1);
+    g.globalAlpha = 1; g.fillStyle = '#b4ffce'; g.fillRect(0, hy, W, 1);
     return true;
   },
   mill(hz, top, low) { // acería: ventanales, hornos, y cucharas que vuelcan el acero fundido

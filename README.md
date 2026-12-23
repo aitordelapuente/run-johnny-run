@@ -2,7 +2,7 @@
 
 ![Run Johnny Run](og.png)
 
-Versión 1.10
+Versión 1.11
 
 Juego de plataformas infinito en pixel art para el navegador. Las islas avanzan de derecha a izquierda y Johnny tiene que saltar de una a otra sin caer al mar. Hay 3 vidas y gana quien más tiempo aguanta.
 
@@ -45,6 +45,7 @@ Con la doble velocidad, el supersalto y las plataformas pequeñas, las islas se 
 
 ## Versiones
 
+- **1.11:** retícula verde en arcade, y la nave perdida pasa a llamarse "nave alien".
 - **1.10:** la fábrica tiene de fondo una acería.
 - **1.9:** los mundos cambian cada 20 segundos, la partida empieza en pradera y sigue en navidad, y arcade estrena una retícula en perspectiva.
 - **1.8:** cada partida empieza en el mundo navidad, con Johnny de Papá Noel, que deja de salir en las cajas.
