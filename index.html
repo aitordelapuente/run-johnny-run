@@ -17,6 +17,8 @@ header{position:fixed;inset:0 0 auto;padding:14px 16px;display:flex;align-items:
 #hearts{display:flex;gap:5px;flex:1}
 #hearts svg{width:30px;height:27px}
 #hearts .off path{fill:#1d1b3a88}
+#hearts .new{animation:won .5s ease-in-out 4}
+@keyframes won{50%{transform:scale(1.7);filter:brightness(1.5)}}
 #time{font-size:24px;line-height:1}
 #tools{flex:1;display:flex;justify-content:flex-end;gap:8px}
 button,#home{font:inherit;color:var(--ink);background:var(--paper);border:3px solid var(--ink);min-width:44px;height:44px;padding:0 12px;cursor:pointer;pointer-events:auto;box-shadow:0 4px 0 var(--ink)}
@@ -73,15 +75,15 @@ h1{font-weight:700;font-size:clamp(42px,10vmin,84px);line-height:1;margin:0 0 12
 <div>Si guardas un tiempo, tus 3 letras se ven en la tabla. Tu récord, tus letras y el silencio se recuerdan solo en este navegador.</div>
 </div><p id="msg2" role="status"></p><div id="acts"><button id="go">Espacio para jugar</button><button id="alt">Mejores tiempos</button></div></div>
 <div id="toast" hidden></div>
-<div id="foot"><a id="home" href="https://play.mcbridge.pro/" hidden>Volver a Play</a><button id="what" hidden>Privacidad</button><div id="ver">v1.3</div></div>
+<div id="foot"><a id="home" href="https://play.mcbridge.pro/" hidden>Volver a Play</a><button id="what" hidden>Privacidad</button><div id="ver">v1.4</div></div>
 <script>
 {
-const VERSION = '1.3';                   // se muestra en la bienvenida y se guarda con cada registro
+const VERSION = '1.4';                   // se muestra en la bienvenida y se guarda con cada registro
 const GAME = 'runjohnnyrun', API = '/api/scores', PLAYS = '/api/plays';
 /* ---------- Ajustes del juego: toca aquí para cambiar la dificultad ---------- */
 const LIVES = 3;
 const SPEED = 100, FASTER = 14, STEPS = 10; // velocidad inicial, lo que suma cada acelerón y cuántos hay como máximo
-const SPEED_EVERY = 20, WORLD_EVERY = 40;   // segundos entre acelerones y entre cambios de mundo
+const SPEED_EVERY = 20, WORLD_EVERY = 25;   // segundos entre acelerones y entre cambios de mundo
 const POWER_TIME = 25;                   // segundos que dura el efecto de una caja sorpresa
 const POWERS = {
   santa:{say:'¡Jo, jo, jo!'},
@@ -131,24 +133,28 @@ const POSES = {
 // Papá Noel tiene dos filas más, por el gorro. Las piernas son las mismas con otros colores.
 const SANTA = ['...jjjjj......','..jjjjjjjj....','.wwjjjjjjjj...','.wwjjjjjjjj...','..wwwwwwwwwww.','..wwwwwwwwwww.','..wwssssesse..','..wsssssesse..','...wwssssssss.','...wwwwwwwww..','....wwwwwww...','...jjwwwwwj...','..jjjjwwwjj...','...eeeeyyee...','...jjjjjjjj...'];
 const RED = {...COL, j:'#e0283c', n:'#e0283c', s:'#b81c30', r:INK};
+// En la nave, Johnny es un extraterrestre: dos antenas, tres ojos y la cinta de siempre.
+const ALIEN = ['..y........y..', '...a......a...', '...aaaaaaaa...', '..aaaaaaaaaa..', '..aaaaaaaaaa..', '..bbbbbbbbbb..', '..AawwawwawwA.', '..AawewweaweA.', '..Aaaaaaaaaaa.', '...aaaeeeeaa..', '....aaaaaaa...', '...AayyyyaA...', '..AaayyyyaA...', '...AayyyyaA...', '...AAaaaaaA...'];
+const TEAL = {...COL, a:'#35c9b4', A:'#1f8f8a', n:'#1f8f8a', s:'#35c9b4', w:'#35c9b4', r:'#1f8f8a'};
 function figure(body, legs, arms, arm, legCol) {
   const rows = [...body, ...legs].map(r => [...r]), up = body.length - BODY.length;
   for (const [x, y] of arms) rows[y + up][x] = arm;
   const c = document.createElement('canvas'); c.width = 16; c.height = rows.length + 2;
   const q = c.getContext('2d'), each = f => rows.forEach((r, y) => r.forEach((v, x) => { if (v !== '.') f(v, x, y); }));
   q.fillStyle = INK; each((v, x, y) => { q.fillRect(x, y + 1, 3, 1); q.fillRect(x + 1, y, 1, 3); });
-  each((v, x, y) => { q.fillStyle = (y < body.length ? {...COL, j:RED.j} : legCol)[v]; q.fillRect(x + 1, y + 1, 1, 1); });
+  each((v, x, y) => { q.fillStyle = (y < body.length ? {...COL, j:RED.j, a:TEAL.a, A:TEAL.A} : legCol)[v]; q.fillRect(x + 1, y + 1, 1, 1); });
   return c;
 }
-const SPR = {}, SPR_SANTA = {};
+const SPR = {}, SPR_SANTA = {}, SPR_ALIEN = {};
 for (const [name, p] of Object.entries(POSES)) {
   SPR[name] = figure(BODY, p.legs, p.arms, 's', COL);
   SPR_SANTA[name] = figure(SANTA, p.legs, p.arms, 'j', RED);
+  SPR_ALIEN[name] = figure(ALIEN, p.legs, p.arms, 'a', TEAL);
 }
 
 /* ---------- Mundos: el aspecto de las islas ---------- */
 const TOP = 22; // hueco para los adornos por encima del suelo
-const PAL = {k:INK, w:'#ffffff', r:'#ff4d6d', o:'#ff8a2e', y:'#ffd23f', Y:'#c98a1c', g:'#4fc96a', G:'#23804b', b:'#3f8fe0', p:'#ff8fc0', s:'#b7c3d4', S:'#74819a', t:'#f2d08a', T:'#c08a48', c:'#a8ecff', C:'#4fb8e6', e:'#8a758c', E:'#54425c', v:'#a45cf0', V:'#6d35b8'};
+const PAL = {k:INK, w:'#ffffff', r:'#ff4d6d', o:'#ff8a2e', y:'#ffd23f', Y:'#c98a1c', g:'#4fc96a', G:'#23804b', b:'#3f8fe0', p:'#ff8fc0', s:'#b7c3d4', S:'#74819a', t:'#f2d08a', T:'#c08a48', c:'#a8ecff', C:'#4fb8e6', e:'#8a758c', E:'#54425c', v:'#a45cf0', V:'#6d35b8', n:'#2f4bbd', f:'#ffc89b'};
 // Cada mundo dice hasta dónde baja la isla en cada columna (x, distancia al borde, irregularidad),
 // de qué color es cada píxel (x, y desde el suelo, profundidad) y qué adornos lleva.
 const WORLDS = [
@@ -172,12 +178,73 @@ const WORLDS = [
     deco:[['....w....', '...www...', '...gwG...', '..wgGGw..', '..gggGG..', '.wwgGGww.', '.ggggGGG.', '....T....', '....T....'], ['..c....', '.cwC...', '.cwC.c.', '.cwCcwC', 'ccwCcwC', 'cwwCcCC'], ['.kkk.', 'kkkkk', '.www.', '.kwk.', '.woo.', 'rrrrr', 'wwwww', 'wwkww', 'wwwww']]},
   {id:'volcan', name:'volcán', depth:(x, e, n) => 6 + Math.min(e * .5, 11) + (e > 4 ? n : 0),
     pixel:(x, y, d) => y < 1 ? '#d9c6d4' : y < 3 ? '#9c859c' : Math.abs((x + Math.round(3 * Math.sin(y * .8 + (x / 19 | 0)))) % 19 - 9) < 1.2 ? (y < 8 ? '#ffc23d' : '#ff7a2e') : y > d - 2 ? '#ff7a2e' : y > d - 6 ? '#54425c' : '#6f5a75',
-    deco:[['..ee..', '.eeEE.', 'eeEEEE'], ['....oyo....', '....ror....', '...eroeE...', '..eeerEEE..', '.eeeeoEEEE.', 'eeeeeEEEEEE'], ['...o...', '..oo...', '..ooo..', '.ooyoo.', 'ooyyyoo', 'oywwwyo', '.oywyo.']]}
+    deco:[['..ee..', '.eeEE.', 'eeEEEE'], ['....oyo....', '....ror....', '...eroeE...', '..eeerEEE..', '.eeeeoEEEE.', 'eeeeeEEEEEE'], ['...o...', '..oo...', '..ooo..', '.ooyoo.', 'ooyyyoo', 'oywwwyo', '.oywyo.']]},
+  // Guiño a los plataformas clásicos, con dibujos y colores propios.
+  {id:'tuberias', name:'tuberías', depth:(x, e) => e < 8 ? 10 : 18,
+    pixel:(x, y) => { if (y < 1) return '#d9fff2'; if (y < 3) return '#7fdcc4'; if (y === 3) return '#1f4a66'; const k = (y - 4) >> 2, i = (x + k % 2 * 6) % 12; return (y - 4) % 4 === 3 || i === 0 ? '#1f4a66' : (y - 4) % 4 === 0 || i === 1 ? '#5aa9c9' : '#3a7fa6'; },
+    deco:[['owoooooooYYY', 'owoooooooYYY', 'owoooooooYYY', 'YYYYYYYYYYYY', '.owoooooYYY.', '.owoooooYYY.', '.owoooooYYY.', '.owoooooYYY.', '.owoooooYYY.', '.owoooooYYY.'],
+      ['owoooooooYYY', 'owoooooooYYY', 'owoooooooYYY', 'YYYYYYYYYYYY', '.owoooooYYY.', '.owoooooYYY.'],
+      ['pppppppppv', 'pvppppppvv', 'pppppwpppv', 'ppppwwpppv', 'pppwwppppv', 'ppwwwwwppv', 'ppppwwpppv', 'pppwwppppv', 'pvpwppppvv', 'vvvvvvvvvv'],
+      ['......gggg......', '....gggggggG....', '...ggGgggggGG...', '..gggggggGggGG..', '.gggggGggggggGG.', '.ggGggggggGggGG.', 'gggggggggggggGGG'],
+      ['........oY', '........oY', '.....oooYY', '.....oYoYY', '...oooYoYY', '...oYoYoYY', '.oooYoYoYY', '.oYoYoYoYY']]},
+  {id:'atletismo', name:'pista de atletismo', depth:(x, e) => e < 4 ? 12 : 17,
+    pixel:(x, y) => y < 1 ? '#ffffff' : y < 13 ? (y % 4 === 0 ? '#ffffff' : (x * 7 + y * 5) % 31 < 2 ? '#e87a55' : '#cf5238') : y === 13 ? '#1d1b3a' : (x >> 3) % 2 ? '#4fc96a' : '#3aa85a',
+    deco:[['wwrrwwrrww', 'wwrrwwrrww', '.s......s.', '.s......s.', '.s......s.', '.s......s.', '.s......s.', 'SS.....SS.'],
+      ['.....yyyyy.....', '.....yywyy.....', 'sssssyywyy.....', 'ssssSyywyyooooo', 'ssssSyyyyyooooo', 'ssssSyyyyyooooo'],
+      ['..oo..', '..oo..', '.wwww.', '.oooo.', 'oooooo'],
+      ['bbbbbbbbbbb', 'bwwbwbwwwbb', 'bbwbbbwbwbb', 'bbwbwbwwwbb', 'bbbbbbbbbbb', '....s.s....', '....s.s....', '....s.s....'],
+      ['......yy', '....yyYY', '..yyYYSS', 'yyYYSSSS', 'SSSSSSSS']]},
+  // En estos dos, Johnny va montado (ride): es solo el aspecto, se salta igual.
+  {id:'f1', name:'Fórmula 1', ride:'car', depth:(x, e) => e < 3 ? 10 : 16,
+    pixel:(x, y) => y < 3 ? (x % 12 < 6 ? (y < 2 ? '#ff4d6d' : '#c42e4c') : (y < 2 ? '#ffffff' : '#c9cfe0')) : y < 10 ? (y === 6 && x % 14 < 8 ? '#ffffff' : (x * 7 + y * 5) % 23 < 2 ? '#6b7088' : '#50546c') : y === 10 ? '#2a2745' : x % 16 === 0 ? '#74819a' : y < 13 ? '#e8edf7' : '#3f8fe0',
+    deco:[['wwkkwwkk.', 'wwkkwwkk.', 'kkwwkkwwk', 'kkwwkkwwk', 'wwkkwwkkw', 'wwkkwwkkw', 's.kwwkkww', 's........', 's........', 's........', 's........', 's........'],
+      ['.EEEEEE.', 'EeeeeeeE', '.EEEEEE.', 'rwwrrwwr', '.EEEEEE.', 'EeeeeeeE', '.EEEEEE.', 'EeeeeeeE', '.EEEEEE.'],
+      ['EEEEEEEEEEEEE', 'ErrErrErrErrE', 'ErrErrErrErrE', 'EEEEEEEEEEEEE', '......S......', '......S......', '......S......', '......S......', '......S......'],
+      ['yyyyyyyyy', 'y.yywyy.y', 'y.yywyy.y', '.yyywyyY.', '...yyY...', '....y....', '...yyY...', '..EEEEE..', '..EEEEE..']]},
+  {id:'motocross', name:'motocross', ride:'bike', depth:(x, e, n) => 7 + Math.min(e * .6, 9) + (e > 4 ? n : 0),
+    pixel:(x, y, d) => y < 1 ? '#f0c98a' : y < 3 + (x % 5 < 2) ? '#d49a5a' : (x * 7 + y * 13) % 41 < 3 ? '#e0b27a' : (x * 5 + y * 3) % 37 < 2 ? '#6b3f22' : y > d - 4 ? '#7a4a2a' : '#a8693a',
+    deco:[['yyyyYyyyyYY', 'yyYyYyyyYYY', 'yyyyYyyyyYY', 'yyyyYyYyyYY', 'yYyyYyyyyYY', 'YYYYYYYYYYY'],
+      ['.........TTT......', '.......TTTTTTT....', '.....TTTTTTTTTT...', '...TTTTtTTTTTTTT..', '.TTTTTTTTTtTTTTTT.', 'TTtTTTTTTTTTTTTTTT'],
+      ['rrrrr..', 'rrrrrrr', 'rrrrrr.', 'rrrr...', 's......', 's......', 's......', 's......', 's......'],
+      ['wwwwwwwwwww', 'wwwwwrwwwww', 'wwwwwrrwwww', 'wrrrrrrrwww', 'wwwwwrrwwww', 'wwwwwrwwwww', 'wwwwwwwwwww', '..T.....T..', '..T.....T..', '..T.....T..'],
+      ['.EEEEEE.', 'EeeeeeeE', '.EEEEEE.', 'EeeeeeeE', '.EEEEEE.']]},
+  // back: fondo propio, que se pinta encima del cielo sin ocultar del todo el día y la noche.
+  {id:'codigo', name:'código', back:'code', depth:(x, e) => 7 + Math.min(Math.floor(e / 4), 2) * 3 + (x % 16 < 4 ? 2 : 0),
+    pixel:(x, y, d) => y < 1 ? '#e6fbff' : y < 3 ? '#5ce1ff' : y === 3 ? '#1d1b3a' : y > d - 2 ? '#ff6fb5' : (y === 7 && x % 24 < 15) || (x % 24 === 15 && y > 6 && y < 12) || (y === 11 && x % 24 > 14) ? '#5ce1ff' : x % 24 === 3 && y > 7 && y < 11 ? '#ff6fb5' : '#34307a',
+    deco:[['ccccccccccc', 'cnnnnnnnnnc', 'cnpnnnnnnnc', 'cnnpnnnnnnc', 'cnpnnwwwnnc', 'cnnnnnnnnnc', 'ccccccccccc', '....ccc....', '..ccccccc..'],
+      ['..c..c..c..', 'vvvvvvvvvvv', 'vVVVVVVVVVv', 'vVwVVVVVVVv', 'vVVVVVVVVVv', 'vvvvvvvvvvv', '..c..c..c..'],
+      ['.cc..cc.', 'cc....cc', 'c......c', 'cc....cc', '.cc..cc.'], ['pppp', 'pppp', 'pppp', 'pppp', 'pppp', 'pppp', 'pppp']]},
+  {id:'nave', name:'nave perdida', back:'ship', alien:true, depth:(x, e) => (e < 5 ? 9 : 14) + (x % 30 > 21 ? 3 : 0),
+    pixel:(x, y, d) => y < 1 ? '#cfd8d2' : y < 3 ? '#8d9a96' : y === 3 ? '#262b3d' : x % 30 > 21 ? (y > d - 3 ? '#ffb347' : x % 2 ? '#3a4256' : '#262b3d') : x % 30 === 0 || y === 9 ? '#262b3d' : y === 6 && x % 30 > 3 && x % 30 < 9 ? '#ff6b57' : '#566176',
+    deco:[['.ooo.', 'owwoo', 'ooooo', 'SSSSS', '.SSS.'], ['.SSSSSSSSS.', 'SssssssssSS', 'SsccsyrysSS', 'SssssssssSS', '.SSSSSSSSS.', '..SS...SS..', '..SS...SS..'],
+      ['..vvvv..', '.vvpvvv.', 'vvvvvpvV', 'vpvvvvVV', '...ww...', '...ww...', '...ww...'], ['sssssssss', 'sSsSsSsSs', 'sSsSsSsSs', 'sSsSsSsSs', 'sssssssss'], ['...r...', '...s...', '...s...', '.s.s.s.', '.sssss.', '...s...', '...s...', '..SSS..']]}
 ];
 function sprite(q, rows, X, bottom) {
   const y0 = bottom - rows.length, dots = f => rows.forEach((l, y) => [...l].forEach((v, x) => { if (v !== '.') f(v, X + x, y0 + y); }));
   if (rows[0].length > 5) { q.fillStyle = INK; dots((v, x, y) => { q.fillRect(x - 1, y, 3, 1); q.fillRect(x, y - 1, 1, 2); }); }
   dots((v, x, y) => { q.fillStyle = PAL[v]; q.fillRect(x, y, 1, 1); });
+}
+/* ---------- Vehículos de los mundos con ride ---------- */
+// Cada uno: chasis, dónde van las ruedas (x) y dónde va la cabeza de Johnny (x, altura sobre el suelo).
+const RIDES = {
+  car:{wheels:[3, 23], tyre:['.kkkkk.', 'kkEEEkk', 'kEsSSEk', 'kESwSEk', 'kESSsEk', 'kkEEEkk', '.kkkkk.'], up:2, head:[9, 18], torso:11,
+    body:['vvvvv............................', 'yyyyy...VV.......................', '.VV....vvvV......................', '.VV...vvvvvV.....................', '.VVvvvvvvvvvvvvvvvvvvvv..........', '..vvvvyyyyyyyvvvvvvvvyyyyvv......', '..vvvvvvvvvvvvvvvvvvvvvvvvvvvvv..', '...VVVVVVVVVVVVVVVVVVVVVVVVVVyyyy']},
+  bike:{wheels:[0, 19], tyre:['..kkkkk..', '.kEEEEEk.', 'kEs...SEk', 'kE.s.S.Ek', 'kE..w..Ek', 'kE.S.s.Ek', 'kES...sEk', '.kEEEEEk.', '..kkkkk..'], up:4, head:[5, 25], torso:13,
+    body:['................ffkk........', '............fffff..k........', '..............oo...o........', '.ooo........oooooowo........', '...ookknnnnnoooooowoooo.....', '.....ooonnnnnoooo..Soooo....', '......oowwwnnoow...S........', '.......SSSSffSS....SS.......', '......SSsSwwSsS.....S.......', '....SSSSSSrrrSS......S......']}
+};
+// Dos fotogramas, para que giren las ruedas.
+function mount(ride, body, col) {
+  const r = RIDES[ride], who = figure(body.slice(0, r.torso + body.length - BODY.length), [], [], 's', col), h = 32;
+  const flip = rows => rows[0].split('').map((_, x) => rows.map(l => l[x]).reverse().join(''));
+  return [r.tyre, flip(r.tyre)].map(tyre => {
+    const c = document.createElement('canvas'); c.width = r.body[0].length + 2; c.height = h;
+    const q = c.getContext('2d'); q.translate(1, 0);
+    for (const x of r.wheels) sprite(q, tyre, x, h - 1);
+    q.drawImage(who, r.head[0] - 1, h - r.head[1] - 1 - (body.length - BODY.length));
+    sprite(q, r.body, 0, h - 1 - r.up);
+    if (ride === 'car') for (const x of r.wheels) sprite(q, tyre, x, h - 1);
+    return c;
+  });
 }
 function island(len, w) {
   const c = document.createElement('canvas'); c.width = len; c.height = 48;
@@ -197,6 +264,8 @@ function island(len, w) {
 
 const paint = rows => { const c = document.createElement('canvas'); c.width = rows[0].length + 2; c.height = rows.length + 2; const q = c.getContext('2d'); q.translate(1, 0); sprite(q, rows, 0, rows.length + 1); return c; };
 const BOX = paint(['..yyy....yyy..', '..y.yy..yy.y..', '...yyyyyyyy...', 'vvvvvvyyvvvvvv', 'vvvvvvyyvvvvvv', 'VVVVVVYYVVVVVV', '.vwvvvyyvvvvv.', '.vwvvvyyvvvvV.', '.yyyyyyyyyyyy.', '.vvvvvyyvvvvV.', '.vvvvvyyvvvvV.', '.vvvvvyyvvvVV.', '.VVVVVYYVVVVV.']);
+const RIDE = {}, RIDE_SANTA = {};
+for (const k in RIDES) { RIDE[k] = mount(k, BODY, COL); RIDE_SANTA[k] = mount(k, SANTA, RED); }
 const WINGS = [paint(['ww........', 'wwww......', 'wwwwww....', '.wwwwwww..', '.wcwwwwwww', '..cwcwwwww', '....cwcwww']), paint(['....wwwwww', '..wwwwwwww', '.wwwwwwcw.', 'wwwwwcwc..', 'wwwcwc....', 'wwcc......', 'wc........'])];
 
 /* ---------- Estado ---------- */
@@ -269,7 +338,7 @@ function open() {
     return;
   }
   NOTES[kind].forEach((f, i) => beep(f, f * 1.1, .12, 'square', .045, i * .08));
-  if (kind === 'life') { S.lives = Math.min(LIVES, S.lives + 1); puff(S.cam + S.px, S.y - 14, 20, '#ff4d6d', 80, 170); ui(); return; }
+  if (kind === 'life') { S.lives = Math.min(LIVES, S.lives + 1); puff(S.cam + S.px, S.y - 14, 20, '#ff4d6d', 80, 170); ui(); $('hearts').children[S.lives - 1].classList.add('new'); return; }
   S.power = kind; S.powT = POWER_TIME; S.powE = 0; S.extra = true;
   if (kind === 'fly') { S.vy = -FLAP; S.ground = false; S.air = 1; S.buf = 0; }
   if ([old, kind].some(k => ['run', 'jump', 'small'].includes(k))) replan(isle);
@@ -303,18 +372,20 @@ function second(n) {
   if (world) {
     // Al azar, pero sin repetir hasta haber visto todos.
     if (!S.bag.length) S.bag = WORLDS.filter(w => w !== S.world).sort(() => Math.random() - .5);
-    S.world = S.bag.pop(); S.boxAt = S.t + rnd(1, 14);
+    const look = w => w.ride || w.alien, was = look(S.world); S.world = S.bag.pop(); if (was !== look(S.world)) puff(S.cam + S.px, S.y - 8, 24, '#fff', 90, 120); S.boxAt = S.t + rnd(1, 14);
     for (const p of S.plats) {
       p.img = island(p.len, S.world);
       for (let x = 4; x < p.len; x += 14) puff(p.x + x, p.y, 1, Math.random() < .5 ? '#fff' : '#ffd23f', 30, 90);
     }
   }
-  if (world) track('world'); // así, de una partida abandonada se pierden como mucho 40 segundos
+  if (world) track('world'); // así, de una partida abandonada se pierden como mucho 25 segundos
   if (!fast && !world) return;
   say([fast && '¡Más rápido!', world && 'Mundo: ' + S.world.name].filter(Boolean).join('\n'));
   (world ? [523, 659, 784, 1047] : [440, 587, 880]).forEach((f, i) => beep(f, f, .09, 'square', .045, i * .07));
 }
-function start() { S.t = S.steps = S.pace = S.toast = 0; S.world = WORLDS[0]; S.bag = []; S.box = null; S.boxes = 0; S.boxAt = rnd(3, 10); S.gifts = []; S.santa = 0; S.lives = LIVES; S.mode = 'play'; band.i = 0; R.board = false;
+function start() { S.t = S.steps = S.pace = S.toast = 0; S.world = WORLDS[0]; S.bag = []; S.box = null; S.boxes = 0; S.boxAt = rnd(3, 10); S.santa = 0; S.lives = LIVES;
+  S.gifts = [...Object.keys(POWERS).filter(k => k !== 'santa').sort(() => Math.random() - .5), 'santa']; // la primera caja siempre es Papá Noel
+  S.mode = 'play'; band.i = 0; R.board = false;
   R.run = crypto.randomUUID?.() ?? '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (c ^ Math.random() * 16 >> c / 4).toString(16));
   track('start'); place(); ui(); if (!R.online) load(); }
 
@@ -542,6 +613,42 @@ const CLOUDS = Array.from({length:7}, (_, i) => ({x:i * 97 + rnd(0, 40), y:rnd(1
 const HILLS = Array.from({length:6}, (_, i) => ({x:i * 130 + rnd(0, 50), w:rnd(50, 110), h:rnd(12, 30)}));
 const mod = (a, n) => ((a % n) + n) % n;
 
+// Lluvia de código: tiras de símbolos de 3×5 píxeles que se apagan hacia arriba.
+const GLYPHS = [[7,5,5,5,7], [2,6,2,2,7], [3,2,6,2,3], [6,2,3,2,6], [1,2,4,2,1], [4,2,1,2,4], [1,1,2,4,4], [0,7,0,7,0], [0,2,7,2,0], [5,7,5,7,5]];
+const RAIN = Array.from({length:16}, (_, i) => {
+  const c = document.createElement('canvas'), n = 8 + i % 5 * 2; c.width = 3; c.height = n * 7;
+  const q = c.getContext('2d');
+  for (let k = 0; k < n; k++) {
+    const rows = GLYPHS[Math.random() * GLYPHS.length | 0]; q.globalAlpha = .12 + .88 * (k / (n - 1)) ** 2; q.fillStyle = k === n - 1 ? '#ffffff' : i % 4 === 3 ? '#ff6fb5' : '#5ce1ff';
+    rows.forEach((b, y) => { for (let x = 0; x < 3; x++) if (b >> (2 - x) & 1) q.fillRect(x, k * 7 + y, 1, 1); });
+  }
+  return c;
+});
+const BACK = {
+  code(hz) {
+    g.fillStyle = '#17123fc8'; g.fillRect(0, 0, W, hz);
+    g.save(); g.beginPath(); g.rect(0, 0, W, hz); g.clip();
+    const span = W + 16;
+    for (let k = 0; k * 8 < span; k++) {
+      const im = RAIN[k * 7 % 16], far = k % 3 === 1; g.globalAlpha = far ? .4 : .8;
+      g.drawImage(im, Math.floor(mod(k * 8 - S.cam * .08, span)) - 8, Math.floor(mod(k * 53 + S.clock * (far ? 28 : 46 + k * 5 % 24), hz + im.height)) - im.height);
+    }
+    g.restore();
+  },
+  ship(hz) { // mamparos, tuberías y ventanales por los que se sigue viendo el cielo
+    g.fillStyle = '#10182ab0'; g.fillRect(0, 0, W, hz);
+    g.fillStyle = '#1b2336'; g.fillRect(0, 0, W, Math.max(0, oy + 22)); g.fillRect(0, oy + 122, W, hz - oy - 122);
+    g.fillStyle = '#35405a'; g.fillRect(0, oy + 22, W, 2); g.fillRect(0, oy + 122, W, 2); g.fillRect(0, oy + 134, W, 4);
+    const span = Math.ceil((W + 90) / 90) * 90;
+    for (let k = 0; k * 90 < span; k++) {
+      const x = Math.floor(mod(k * 90 - S.cam * .18, span)) - 40;
+      g.fillStyle = '#1b2336'; g.fillRect(x, 0, 22, hz); g.fillStyle = '#35405a'; g.fillRect(x, 0, 2, hz); g.fillRect(x + 20, 0, 2, hz);
+      for (let y = oy + 36; y < oy + 118; y += 16) g.fillRect(x + 7, y, 8, 2);
+      g.globalAlpha = .45 + .55 * Math.abs(Math.sin(S.clock * 1.6 + k * 2)); g.fillStyle = k % 2 ? '#ff6b57' : '#ffb347'; g.fillRect(x + 8, oy + 126, 6, 4); g.globalAlpha = 1;
+    }
+  }
+};
+
 function draw() {
   oy = small && H < 216 ? Math.round(clamp(H * .64 - S.ref, H - 216, 0)) : base;
   oy += Math.max(0, Math.round(30 - S.y - oy)); // en los saltos muy altos la cámara sube con Johnny
@@ -569,6 +676,7 @@ function draw() {
   g.fillStyle = css(far);
   const sp2 = Math.max(W + 240, 800);
   for (const h of HILLS) { const x = Math.floor(mod(h.x - S.cam * .22, sp2)) - 120; for (let k = 0; k < h.w; k += 2) { const e = Math.sin(k / h.w * Math.PI); const t = Math.round(h.h * Math.sqrt(e) + Math.sin(k * .5) * 1.5 * e); g.fillRect(x + k, hz - t, 2, t); } }
+  if (S.world.back) BACK[S.world.back](hz);
   g.fillStyle = css(sea); g.fillRect(0, hz, W, H - hz);
   g.fillStyle = css(mix(sea, low, .5)); g.fillRect(0, hz, W, 1);
   for (let k = 0; k < 26; k++) { const d = k % 6; g.fillRect(Math.floor(mod(k * 83 - S.cam * (.3 + d * .07), W + 40)) - 20, hz + 4 + d * 5, 5 + d * 3, 1); }
@@ -582,11 +690,18 @@ function draw() {
   if (!(S.mode === 'sunk' && !S.moved) && S.mode !== 'over') {
     const pose = S.ground || S.mode === 'menu' ? 'run' + (Math.floor(S.step) % 4) : S.vy < 40 ? 'jump' : 'fall';
     const bob = S.ground && Math.floor(S.step) % 2 ? 1 : 0, sq = S.squash > 0 ? 2 : 0;
-    const x = S.px - 8, y = Math.round(S.y) + oy - 19 - bob;
-    if (S.ground) { g.fillStyle = '#1d1b3a40'; g.fillRect(S.px - 6, Math.round(S.y) + oy, 12, 2); }
-    const santa = S.santa > 0 && (S.santa > 2 || S.clock * 8 % 2 < 1), im = (santa ? SPR_SANTA : SPR)[pose];
+    const ride = S.world.ride, v = RIDES[ride], feet = Math.round(S.y) + oy - (ride ? 0 : bob);
+    // x, y: esquina de la cabeza. Al ir montado, depende del vehículo.
+    const x = ride ? S.px - (v.body[0].length >> 1) + v.head[0] - 1 : S.px - 8, y = ride ? feet - v.head[1] + 1 : feet - 19;
+    const wide = ride ? v.body[0].length >> 1 : 6;
+    if (S.ground) { g.fillStyle = '#1d1b3a40'; g.fillRect(S.px - wide, Math.round(S.y) + oy, wide * 2, 2); }
+    const santa = S.santa > 0 && (S.santa > 2 || S.clock * 8 % 2 < 1), im = ride ? (santa ? RIDE_SANTA : RIDE)[ride][Math.floor(S.step * 1.5) % 2] : (santa ? SPR_SANTA : S.world.alien ? SPR_ALIEN : SPR)[pose];
+    const left = ride ? S.px - (v.body[0].length >> 1) - 1 : x, top = ride ? feet - 31 : y + 20 - im.height;
+    // En el aire, el vehículo levanta el morro al subir y lo baja al caer.
+    const tilt = ride && !S.ground ? clamp(S.vy / 1100, -.22, .22) : 0;
+    g.save(); if (tilt) { g.imageSmoothingEnabled = false; g.translate(S.px, feet - 8); g.rotate(tilt); g.translate(-S.px, 8 - feet); }
     if (S.power === 'run') { // estela
-      for (let k = 3; k > 0; k--) { g.globalAlpha = .16 * (4 - k) * (boost() - 1); g.drawImage(im, x - k * 7, y + 20 - im.height); }
+      for (let k = 3; k > 0; k--) { g.globalAlpha = .16 * (4 - k) * (boost() - 1); g.drawImage(im, left - k * 7, top); }
       g.globalAlpha = 1; g.fillStyle = '#ffffffa0';
       for (let k = 0; k < 9; k++) g.fillRect(Math.floor(mod(k * 71 - S.cam * 1.6, W + 60)) - 40, 34 + oy + k * 16, 24 + k % 3 * 10, 1);
     }
@@ -596,7 +711,9 @@ function draw() {
     }
     // Cinta del pelo al viento
     if (!santa) for (let k = 0; k < 7; k++) { const yy = y + 4 + sq + Math.round(Math.sin(S.clock * 16 - k * .9) * k * .22 + (S.ground ? 0 : S.vy * -.006 * k)); g.fillStyle = INK; g.fillRect(x + 2 - k, yy - 1, 1, 4); g.fillStyle = '#ff4d6d'; g.fillRect(x + 2 - k, yy, 1, 2); }
-    g.drawImage(im, x - sq / 2, y + sq + 20 - im.height, 16 + sq, im.height - sq);
+    if (ride) g.drawImage(im, left, top + sq, im.width, im.height - sq);
+    else g.drawImage(im, x - sq / 2, top + sq, 16 + sq, im.height - sq);
+    g.restore();
   }
   if (S.santa > 0 && S.mode !== 'menu') { // nieva mientras dura Papá Noel
     g.fillStyle = '#fff'; g.globalAlpha = Math.min(1, S.santa / 2, (POWER_TIME - S.santa) * 2 + .1) * .9;

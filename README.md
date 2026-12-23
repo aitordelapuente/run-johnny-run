@@ -1,6 +1,6 @@
 # Run Johnny Run
 
-Versión 1.3
+Versión 1.4
 
 Juego de plataformas infinito en pixel art para el navegador. Las islas avanzan de derecha a izquierda y Johnny tiene que saltar de una a otra sin caer al mar. Hay 3 vidas y gana quien más tiempo aguanta.
 
@@ -22,7 +22,7 @@ Los valores están al principio del script de `index.html`: vidas (`LIVES`), vel
 
 ## Mundos
 
-Cada 40 segundos (`WORLD_EVERY`) las islas cambian de diseño al azar, sin repetir hasta haberlos visto todos. Cada mundo es una entrada de `WORLDS` con su forma, sus colores y sus adornos, así que para añadir otro basta con una entrada más.
+Cada 25 segundos (`WORLD_EVERY`) las islas cambian de diseño al azar, sin repetir hasta haberlos visto todos. Cada mundo es una entrada de `WORLDS` con su forma, sus colores y sus adornos, así que para añadir otro basta con una entrada más. Algunos cambian también el fondo (`back`) o a Johnny: va en coche o en moto (`ride`), o se convierte en extraterrestre (`alien`). Es solo el aspecto: se salta igual en todos.
 
 ## Música
 
@@ -30,7 +30,7 @@ La melodía es original y suena con Web Audio, sin archivos de sonido. Las notas
 
 ## Cajas sorpresa
 
-En cada mundo aparece una caja flotando sobre una isla. Cogerla es opcional y da uno de estos efectos al azar durante 25 segundos (`POWER_TIME`):
+En cada mundo aparece una caja flotando sobre una isla. Cogerla es opcional y da uno de estos efectos al azar durante 25 segundos (`POWER_TIME`). La primera de cada partida siempre es Papá Noel:
 
 - **Papá Noel:** Johnny va disfrazado y nieva. Se pierde al caer al agua, como los demás efectos.
 - **Volar:** cada pulsación es un aleteo. Al acabar, las alas aguantan hasta que hay una isla donde caer.
@@ -44,6 +44,7 @@ Con la doble velocidad, el supersalto y las plataformas pequeñas, las islas se 
 
 ## Versiones
 
+- **1.4:** seis mundos nuevos (tuberías, atletismo, Fórmula 1, motocross, código y nave perdida), que ahora cambian cada 25 segundos, Papá Noel siempre en la primera caja y un latido en el corazón al ganar una vida.
 - **1.3:** plataformas pequeñas, doble velocidad con islas de largo normal y vida extra más escasa.
 - **1.2:** cajas sorpresa.
 - **1.1:** un acelerón cada 20 segundos y siete mundos que cambian cada 40.

@@ -4,7 +4,7 @@ import { GAMES, setup, sql } from './_plays.js';
 import { visit } from './_visit.js';
 
 const MAX_MS = 6 * 60 * 60 * 1000, POSTS_PER_MINUTE = 60;
-const WORLDS = ['pradera', 'fabrica', 'egipto', 'nubes', 'caramelo', 'hielo', 'volcan'];
+const WORLD = /^[a-z][a-z0-9_-]{0,23}$/; // nombre corto: los mundos nuevos no obligan a tocar el servidor
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 function problem(b) {
@@ -16,7 +16,7 @@ function problem(b) {
   if (!['start', 'world', 'leave', 'end'].includes(b.state)) return 'state no válido';
   if (!Number.isInteger(b.time_ms) || b.time_ms < 0 || b.time_ms > MAX_MS) return 'time_ms no válido';
   if (b.world_n !== undefined && (!Number.isInteger(b.world_n) || b.world_n < 1 || b.world_n > 1000)) return 'world_n no válido';
-  if (b.world !== undefined && !WORLDS.includes(b.world)) return 'world no válido';
+  if (b.world !== undefined && (typeof b.world !== 'string' || !WORLD.test(b.world))) return 'world no válido';
 }
 
 // Clave de hoy (hora de Madrid); las de días anteriores se borran.
