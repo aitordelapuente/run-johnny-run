@@ -67,7 +67,7 @@ h1{font-weight:700;font-size:clamp(42px,10vmin,84px);line-height:1;margin:0 0 12
 </header>
 <div id="panel"><h1 id="title">Run Johnny Run</h1><p id="msg">Salta de isla en isla y aguanta sin caer al mar.</p><div id="entry" role="group" aria-label="Tus tres letras" hidden></div><ol id="board" hidden></ol>
 <div id="info" tabindex="0" hidden>
-<div><b>De cada partida se guarda</b> la fecha, el tiempo, la versión, si terminó, el país, la región y la ciudad aproximados según la conexión, el navegador, el sistema, el tipo de dispositivo, el idioma y el sitio desde el que llegas.</div>
+<div><b>De cada partida se guarda</b> la fecha, el tiempo, la versión, a qué mundo llegas, si terminó, el país, la región y la ciudad aproximados según la conexión, el navegador, el sistema, el tipo de dispositivo, el idioma y el sitio desde el que llegas.</div>
 <div><b>Tu IP no se guarda.</b> Solo se usa para calcular la ciudad y contar los jugadores distintos de cada día. No se usan cookies ni el GPS, y no se sabe si vuelves otro día.</div>
 <div>Si guardas un tiempo, tus 3 letras se ven en la tabla. Tu récord, tus letras y el silencio se recuerdan solo en este navegador.</div>
 </div><p id="msg2" role="status"></p><div id="acts"><button id="go">Espacio para jugar</button><button id="alt">Mejores tiempos</button></div></div>
@@ -151,25 +151,25 @@ const PAL = {k:INK, w:'#ffffff', r:'#ff4d6d', o:'#ff8a2e', y:'#ffd23f', Y:'#c98a
 // Cada mundo dice hasta dónde baja la isla en cada columna (x, distancia al borde, irregularidad),
 // de qué color es cada píxel (x, y desde el suelo, profundidad) y qué adornos lleva.
 const WORLDS = [
-  {name:'pradera', depth:(x, e, n) => 5 + Math.min(e * .45, 11) + (e > 4 ? n : 0),
+  {id:'pradera', name:'pradera', depth:(x, e, n) => 5 + Math.min(e * .45, 11) + (e > 4 ? n : 0),
     pixel:(x, y, d) => y < 1 ? '#b6f27c' : y < 3 ? '#62d26f' : y < 4 + [0, 1, 2, 2, 1, 0][x % 6] ? '#2f9e5b' : (x * 5 + y * 11) % 47 < 2 ? '#d98a55' : y >= Math.max(5, d - 5) ? '#8a4530' : '#b5653a',
     deco:[['g....', 'g.g..', 'g.g.g'], ['.w.', 'wyw', '.w.', '.g.', '.g.'], ['.p.', 'pyp', '.p.', '.g.', '.g.'], ['..gggg..', '.ggggGG.', 'gggggGGG', 'ggGggGGG', 'gGGGGGGG']]},
-  {name:'fábrica', depth:(x, e) => e < 4 ? 8 : 15,
+  {id:'fabrica', name:'fábrica', depth:(x, e) => e < 4 ? 8 : 15,
     pixel:(x, y) => y < 1 ? '#f2f7ff' : y < 3 ? (x % 9 === 4 && y === 2 ? '#74819a' : '#b7c3d4') : y < 7 ? ((x + y) >> 2 & 1 ? '#ffd23f' : '#2a2745') : y < 8 || y > 13 ? '#74819a' : Math.abs(x % 12 - (y - 7) * 1) < 1.1 || Math.abs(12 - x % 12 - (y - 7)) < 1.1 ? '#b7c3d4' : '#424c69',
     deco:[['.rr.', 'rwrr', 'rrrr', 'SSSS'], ['SSSSS', '.sSS.', '.rrr.', '.sSS.', '.www.', '.sSS.', '.rrr.', '.sSS.', '.sSS.'], ['...s.s...', '..sssss..', '.sssSsss.', '..sSkSs..', '.sssSsss.', '..sssss..', '...s.s...'], ['yyyyyyy', 'yYyyyYy', 'yyYyYyy', 'yyyYyyy', 'yyYyYyy', 'yYyyyYy', 'yyyyyyy']]},
-  {name:'antiguo Egipto', depth:(x, e) => 6 + Math.min(Math.floor(e / 6), 3) * 4,
+  {id:'egipto', name:'antiguo Egipto', depth:(x, e) => 6 + Math.min(Math.floor(e / 6), 3) * 4,
     pixel:(x, y) => { if (y < 1) return '#fff3c9'; if (y < 5) return y > 1 && y < 4 && x % 10 > 2 && x % 10 < 6 ? ['#2f7fbf', '#d9483b', '#2f9e7b'][(x / 10 | 0) % 3] : y === 4 ? '#b17a3a' : '#f2d08a'; const k = (y - 5) / 5 | 0; return (y - 5) % 5 === 4 || (x + k * 7) % 14 === 0 ? '#b17a3a' : '#e3b86c'; },
     deco:[['.....t.....', '....ttT....', '...tttTT...', '..ttttTTT..', '.tttttTTTT.', 'ttttttTTTTT'], ['..y..', '.yyY.', '.ttT.', '.tbT.', '.ttT.', '.trT.', '.ttT.', '.tbT.', '.ttT.', 'ttttT'], ['...gG..', 'g..gG..', 'g..gG.g', 'gggGG.g', '...gGgg', '...gG..', '...gG..'], ['.bbbb.', '..tT..', '.tttT.', 'rtrtrT', 'ttttTT', '.ttTT.']]},
-  {name:'nubes', depth:(x, e) => Math.min(3 + e * 1.1, 8 + 6 * Math.abs(Math.sin(x / 8)) + 2 * Math.sin(x / 19)),
+  {id:'nubes', name:'nubes', depth:(x, e) => Math.min(3 + e * 1.1, 8 + 6 * Math.abs(Math.sin(x / 8)) + 2 * Math.sin(x / 19)),
     pixel:(x, y, d) => y > d - 3 ? '#aeb2ee' : y > d - 6 ? '#dcdcff' : '#ffffff',
     deco:[['...www....', '.wwwwwww..', 'wwwwwwwwww'], ['....y....', '...yyy...', 'yyyywyyyy', '.yyyyyyy.', '..yyyyy..', '.yyy.yyy.', '.y.....y.'], ['...rrrrrrrr...', '..ryyyyyyyyr..', '.ryggggggggyr.', 'rygbbbbbbbbgyr', 'rygb......bgyr', 'rygb......bgyr']]},
-  {name:'caramelo', depth:(x, e) => 6 + Math.min(e * .7, 10),
+  {id:'caramelo', name:'caramelo', depth:(x, e) => 6 + Math.min(e * .7, 10),
     pixel:(x, y) => y < 1 ? '#ffe3ef' : y < 5 + Math.round(2 + 2 * Math.sin(x * .5)) ? ((x * 7 + y * 13) % 29 < 2 ? ['#ffffff', '#ffd23f', '#5cd6e8'][x % 3] : '#ff7fb6') : (x + y) % 6 === 0 || (x - y + 60) % 6 === 0 ? '#b46a35' : '#f0b566',
     deco:[['..rrrr..', '.rwwwwr.', 'rwrrrrwr', 'rwrwwrwr', 'rwrrwrwr', '.rwwwwr.', '..rrrr..', '...ww...', '...ww...', '...ww...', '...ww...'], ['.wrrw.', 'wr..rw', 'rw..wr', '....rw', '....wr', '....rw', '....wr', '....rw'], ['..gg..', '.gwgg.', 'gwgggG', 'gggGGG'], ['..oo..', '.owoo.', 'owoooY', 'oooYYY']]},
-  {name:'hielo', depth:(x, e) => 6 + Math.min(e * .4, 4) + (4 - Math.abs(x % 9 - 4)) * (.5 + (x / 9 | 0) * 7 % 3 * .5),
+  {id:'hielo', name:'hielo', depth:(x, e) => 6 + Math.min(e * .4, 4) + (4 - Math.abs(x % 9 - 4)) * (.5 + (x / 9 | 0) * 7 % 3 * .5),
     pixel:(x, y, d) => y < 3 + (x % 7 < 3) ? '#ffffff' : y > d - 3 ? '#3f9bd6' : (x + y) % 13 < 2 ? '#d8f6ff' : '#86d6f5',
     deco:[['....w....', '...www...', '...gwG...', '..wgGGw..', '..gggGG..', '.wwgGGww.', '.ggggGGG.', '....T....', '....T....'], ['..c....', '.cwC...', '.cwC.c.', '.cwCcwC', 'ccwCcwC', 'cwwCcCC'], ['.kkk.', 'kkkkk', '.www.', '.kwk.', '.woo.', 'rrrrr', 'wwwww', 'wwkww', 'wwwww']]},
-  {name:'volcán', depth:(x, e, n) => 6 + Math.min(e * .5, 11) + (e > 4 ? n : 0),
+  {id:'volcan', name:'volcán', depth:(x, e, n) => 6 + Math.min(e * .5, 11) + (e > 4 ? n : 0),
     pixel:(x, y, d) => y < 1 ? '#d9c6d4' : y < 3 ? '#9c859c' : Math.abs((x + Math.round(3 * Math.sin(y * .8 + (x / 19 | 0)))) % 19 - 9) < 1.2 ? (y < 8 ? '#ffc23d' : '#ff7a2e') : y > d - 2 ? '#ff7a2e' : y > d - 6 ? '#54425c' : '#6f5a75',
     deco:[['..ee..', '.eeEE.', 'eeEEEE'], ['....oyo....', '....ror....', '...eroeE...', '..eeerEEE..', '.eeeeoEEEE.', 'eeeeeEEEEEE'], ['...o...', '..oo...', '..ooo..', '.ooyoo.', 'ooyyyoo', 'oywwwyo', '.oywyo.']]}
 ];
@@ -308,6 +308,7 @@ function second(n) {
       for (let x = 4; x < p.len; x += 14) puff(p.x + x, p.y, 1, Math.random() < .5 ? '#fff' : '#ffd23f', 30, 90);
     }
   }
+  if (world) track('world'); // así, de una partida abandonada se pierden como mucho 40 segundos
   if (!fast && !world) return;
   say([fast && '¡Más rápido!', world && 'Mundo: ' + S.world.name].filter(Boolean).join('\n'));
   (world ? [523, 659, 784, 1047] : [440, 587, 880]).forEach((f, i) => beep(f, f, .09, 'square', .045, i * .07));
@@ -340,12 +341,12 @@ function post(data, closing) {
   try {
     const body = JSON.stringify(data);
     if (closing && navigator.sendBeacon?.(PLAYS, new Blob([body], {type:'application/json'}))) return;
-    fetch(PLAYS, {method:'POST', headers:{'Content-Type':'application/json'}, body, keepalive:true}).catch(() => {});
+    fetch(PLAYS, {method:'POST', headers:{'Content-Type':'application/json'}, body, keepalive:true, signal:AbortSignal.timeout(9000)}).catch(() => {});
   } catch {}
 }
-// Registro de cada partida, sin cookies ni identificador del jugador: empieza ('start'), termina ('end') o se queda a medias ('leave').
+// Registro de cada partida, sin cookies ni identificador del jugador: empieza ('start'), cambia de mundo ('world'), termina ('end') o se queda a medias ('leave').
 // Si falla no pasa nada: el juego no espera la respuesta.
-const track = state => post({game:GAME, run_id:R.run, state, version:VERSION, device:TOUCH ? 'mobile' : 'desktop', time_ms:Math.round(S.t * 1000), ...ORIGIN}, state === 'leave');
+const track = state => post({game:GAME, run_id:R.run, state, version:VERSION, device:TOUCH ? 'mobile' : 'desktop', time_ms:Math.round(S.t * 1000), world:S.world.id, world_n:Math.floor(S.t / WORLD_EVERY) + 1, ...ORIGIN}, state === 'leave');
 async function save() {
   if (R.step !== 'entry') return;
   const name = R.name.join('');
