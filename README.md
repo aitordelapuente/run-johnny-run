@@ -2,7 +2,7 @@
 
 ![Run Johnny Run](og.png)
 
-Versión 1.7
+Versión 1.8
 
 Juego de plataformas infinito en pixel art para el navegador. Las islas avanzan de derecha a izquierda y Johnny tiene que saltar de una a otra sin caer al mar. Hay 3 vidas y gana quien más tiempo aguanta.
 
@@ -24,7 +24,7 @@ Los valores están al principio del script de `index.html`: vidas (`LIVES`), vel
 
 ## Mundos
 
-Cada 25 segundos (`WORLD_EVERY`) las islas cambian de diseño al azar, sin repetir hasta haberlos visto todos. Cada mundo es una entrada de `WORLDS` con su forma, sus colores y sus adornos, así que para añadir otro basta con una entrada más. Algunos cambian también el fondo (`back`) o a Johnny: va en coche o en moto (`ride`), o se transforma en extraterrestre o en gallo (`as`). Es solo el aspecto: se salta igual en todos.
+Cada 25 segundos (`WORLD_EVERY`) las islas cambian de diseño al azar, sin repetir hasta haberlos visto todos. La partida siempre empieza en navidad, el primero de la lista. Cada mundo es una entrada de `WORLDS` con su forma, sus colores y sus adornos, así que para añadir otro basta con una entrada más. Algunos cambian también el fondo (`back`) o a Johnny: va en coche o en moto (`ride`), o se transforma en Papá Noel, extraterrestre o gallo (`as`). Es solo el aspecto: se salta igual en todos.
 
 ## Música
 
@@ -32,9 +32,8 @@ La melodía es original y suena con Web Audio, sin archivos de sonido. Las notas
 
 ## Cajas sorpresa
 
-En cada mundo aparece una caja flotando sobre una isla. Cogerla es opcional y da uno de estos efectos al azar durante 25 segundos (`POWER_TIME`). La primera de cada partida siempre es Papá Noel:
+En cada mundo aparece una caja flotando sobre una isla. Cogerla es opcional y da uno de estos efectos al azar durante 25 segundos (`POWER_TIME`):
 
-- **Papá Noel:** Johnny va disfrazado y nieva. Se pierde al caer al agua, como los demás efectos.
 - **Volar:** cada pulsación es un aleteo. Al acabar, las alas aguantan hasta que hay una isla donde caer.
 - **Doble velocidad:** corre al doble de la velocidad de ese momento.
 - **Supersalto:** el salto es el doble de alto y de largo.
@@ -46,6 +45,7 @@ Con la doble velocidad, el supersalto y las plataformas pequeñas, las islas se 
 
 ## Versiones
 
+- **1.8:** cada partida empieza en el mundo navidad, con Johnny de Papá Noel, que deja de salir en las cajas.
 - **1.7:** mundo arcade, con máquinas recreativas y fondo de neón.
 - **1.6:** mundo granja, con Johnny convertido en gallo.
 - **1.5:** un acelerón cada 15 segundos.

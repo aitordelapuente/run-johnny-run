@@ -15,7 +15,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Johnny salta entre dos islas hacia una caja sorpresa; a los lados, un extraterrestre y Johnny en un coche de carreras">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="claude:search" content="Juego de plataformas infinito en pixel art para el navegador. Johnny corre sobre islas flotantes que cambian de diseño (pradera, fábrica, Egipto, nubes, caramelo, hielo, volcán), con cajas sorpresa que dan efectos (Papá Noel, volar, doble velocidad, supersalto, vida extra, doble salto, plataformas pequeñas), y avanzan de derecha a izquierda; se salta con la barra espaciadora o tocando la pantalla, sin caer al mar. Tres vidas, cronómetro, récord, música chiptune y tabla compartida de mejores tiempos firmada con tres letras. Endless runner, arcade retro.">
+<meta name="claude:search" content="Juego de plataformas infinito en pixel art para el navegador. Johnny corre sobre islas flotantes que cambian de diseño (navidad, pradera, fábrica, Egipto, granja, arcade y más), con cajas sorpresa que dan efectos (volar, doble velocidad, supersalto, vida extra, doble salto, plataformas pequeñas), y avanzan de derecha a izquierda; se salta con la barra espaciadora o tocando la pantalla, sin caer al mar. Tres vidas, cronómetro, récord, música chiptune y tabla compartida de mejores tiempos firmada con tres letras. Endless runner, arcade retro.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Press+Start+2P&display=swap">
 <style>
 *{box-sizing:border-box}
@@ -88,10 +88,10 @@ h1{font-weight:700;font-size:clamp(42px,10vmin,84px);line-height:1;margin:0 0 12
 <div>Si guardas un tiempo, tus 3 letras se ven en la tabla. Tu récord, tus letras y el silencio se recuerdan solo en este navegador.</div>
 </div><p id="msg2" role="status"></p><div id="acts"><button id="go">Espacio para jugar</button><button id="alt">Mejores tiempos</button></div></div>
 <div id="toast" hidden></div>
-<div id="foot"><a id="home" href="https://play.mcbridge.pro/" hidden>Volver a Play</a><button id="what" hidden>Privacidad</button><div id="ver">v1.7</div></div>
+<div id="foot"><a id="home" href="https://play.mcbridge.pro/" hidden>Volver a Play</a><button id="what" hidden>Privacidad</button><div id="ver">v1.8</div></div>
 <script>
 {
-const VERSION = '1.7';                   // se muestra en la bienvenida y se guarda con cada registro
+const VERSION = '1.8';                   // se muestra en la bienvenida y se guarda con cada registro
 const GAME = 'runjohnnyrun', API = '/api/scores', PLAYS = '/api/plays';
 /* ---------- Ajustes del juego: toca aquí para cambiar la dificultad ---------- */
 const LIVES = 3;
@@ -99,7 +99,6 @@ const SPEED = 100, FASTER = 14, STEPS = 10; // velocidad inicial, lo que suma ca
 const SPEED_EVERY = 15, WORLD_EVERY = 25;   // segundos entre acelerones y entre cambios de mundo
 const POWER_TIME = 25;                   // segundos que dura el efecto de una caja sorpresa
 const POWERS = {
-  santa:{say:'¡Jo, jo, jo!'},
   fly:{say:'¡A volar!\nPulsa espacio sin parar', color:'#7ff0ff'},
   run:{say:'¡Doble velocidad!', color:'#ff8a2e'},
   jump:{say:'¡Supersalto!', color:'#8dff7f'},
@@ -143,7 +142,7 @@ const POSES = {
   jump:{legs:['..nnnnnnnnnn..','.sss.....sss..','.ssw......ww..','.rr.......rrr.','.r............'], arms:[[1,10],[0,9],[0,8],[11,10],[12,9],[12,8]]},
   fall:{legs:['...nnnnnnnn...','...ss....ss...','..ss.....sss..','..ww......ww..','..rrr.....rrr.'], arms:[[1,9],[0,8],[0,7],[0,6],[11,9],[13,8],[12,8],[13,7]]}
 };
-// Papá Noel tiene dos filas más, por el gorro. Las piernas son las mismas con otros colores.
+// En navidad es Papá Noel. Tiene dos filas más, por el gorro. Las piernas son las mismas con otros colores.
 const SANTA = ['...jjjjj......','..jjjjjjjj....','.wwjjjjjjjj...','.wwjjjjjjjj...','..wwwwwwwwwww.','..wwwwwwwwwww.','..wwssssesse..','..wsssssesse..','...wwssssssss.','...wwwwwwwww..','....wwwwwww...','...jjwwwwwj...','..jjjjwwwjj...','...eeeeyyee...','...jjjjjjjj...'];
 const RED = {...COL, j:'#e0283c', n:'#e0283c', s:'#b81c30', r:INK};
 // En la nave, Johnny es un extraterrestre: dos antenas, tres ojos y la cinta de siempre.
@@ -161,10 +160,10 @@ function figure(body, legs, arms, arm, legCol) {
   each((v, x, y) => { q.fillStyle = (y < body.length ? {...COL, j:RED.j, a:TEAL.a, A:TEAL.A, q:HEN.q, t:HEN.t, g:HEN.g, G:HEN.G} : legCol)[v]; q.fillRect(x + 1, y + 1, 1, 1); });
   return c;
 }
-const SPR = {}, SPR_SANTA = {}, SPR_AS = {alien:{}, rooster:{}};
+const SPR = {}, SPR_AS = {santa:{}, alien:{}, rooster:{}};
 for (const [name, p] of Object.entries(POSES)) {
   SPR[name] = figure(BODY, p.legs, p.arms, 's', COL);
-  SPR_SANTA[name] = figure(SANTA, p.legs, p.arms, 'j', RED);
+  SPR_AS.santa[name] = figure(SANTA, p.legs, p.arms, 'j', RED);
   SPR_AS.alien[name] = figure(ALIEN, p.legs, p.arms, 'a', TEAL);
   SPR_AS.rooster[name] = figure(ROOSTER, p.legs, p.arms, 't', HEN);
 }
@@ -174,7 +173,14 @@ const TOP = 22; // hueco para los adornos por encima del suelo
 const PAL = {k:INK, w:'#ffffff', r:'#ff4d6d', o:'#ff8a2e', y:'#ffd23f', Y:'#c98a1c', g:'#4fc96a', G:'#23804b', b:'#3f8fe0', p:'#ff8fc0', s:'#b7c3d4', S:'#74819a', t:'#f2d08a', T:'#c08a48', c:'#a8ecff', C:'#4fb8e6', e:'#8a758c', E:'#54425c', v:'#a45cf0', V:'#6d35b8', n:'#2f4bbd', f:'#ffc89b'};
 // Cada mundo dice hasta dónde baja la isla en cada columna (x, distancia al borde, irregularidad),
 // de qué color es cada píxel (x, y desde el suelo, profundidad) y qué adornos lleva.
+// La primera es siempre la de salida; las demás van al azar.
 const WORLDS = [
+  {id:'navidad', name:'navidad', as:'santa', snow:true, depth:(x, e, n) => 7 + Math.min(e * .5, 9) + (e > 4 ? n : 0),
+    pixel:(x, y, d) => { const c = 9 + Math.round(1.6 * Math.sin(x * .42)); return y < 1 ? '#ffffff' : y < 4 + [0, 1, 2, 1, 0, 0, 1][x % 7] ? '#eef6ff' : y === c && x % 5 === 0 ? ['#ffd23f', '#ff4d6d', '#5ce1ff'][(x / 5 | 0) % 3] : y === c - 1 ? '#123f33' : y > d - 3 ? '#174a3a' : (x * 7 + y * 11) % 37 < 2 ? '#3f9a6e' : '#23705a'; },
+    deco:[['.....y.....', '....yyy....', '.....g.....', '....ggG....', '...grggG...', '..wggggGG..', '....ggG....', '...gggyG...', '..gbggggG..', '.wggggrgGG.', '...ggggG...', '..gyggggG..', '.ggggbgggG.', 'wggrggggyGG', '....TTT....', '....TTT....'],
+      ['..yy.yy..', '...yyy...', 'rrrryrrrr', 'rrrryrrrr', 'yyyyyyyyy', 'rrrryrrrr', 'rrrryrrrr'], ['.w.w..', '..w...', 'bbwbbb', 'wwwwww', 'bbwbbb', 'bbwbbb'],
+      ['......wwww....', '....wwwwwwww..', '..wwwwwwwwwwww', 'wwwwwwwwwwwwww', '.TTTTTTTTTTTT.', '.TyyTTttTTyyT.', '.TyyTTttTTyyT.', '.TTTTTttTTTTT.', '.TTTTTtYTTTTT.', '.TTTTTttTTTTT.'],
+      ['rr.........r', 'rrr.......rr', 'rrrr....rrr.', 'rrrrrrrrrrr.', 'yyyyyyyyyyy.', '.rrrrrrrrr..', '..s.....s...', '..s.....s..s', 'ssssssssssss']]},
   {id:'pradera', name:'pradera', depth:(x, e, n) => 5 + Math.min(e * .45, 11) + (e > 4 ? n : 0),
     pixel:(x, y, d) => y < 1 ? '#b6f27c' : y < 3 ? '#62d26f' : y < 4 + [0, 1, 2, 2, 1, 0][x % 6] ? '#2f9e5b' : (x * 5 + y * 11) % 47 < 2 ? '#d98a55' : y >= Math.max(5, d - 5) ? '#8a4530' : '#b5653a',
     deco:[['g....', 'g.g..', 'g.g.g'], ['.w.', 'wyw', '.w.', '.g.', '.g.'], ['.p.', 'pyp', '.p.', '.g.', '.g.'], ['..gggg..', '.ggggGG.', 'gggggGGG', 'ggGggGGG', 'gGGGGGGG']]},
@@ -265,14 +271,14 @@ const RIDES = {
     body:['................ffkk........', '............fffff..k........', '..............oo...o........', '.ooo........oooooowo........', '...ookknnnnnoooooowoooo.....', '.....ooonnnnnoooo..Soooo....', '......oowwwnnoow...S........', '.......SSSSffSS....SS.......', '......SSsSwwSsS.....S.......', '....SSSSSSrrrSS......S......']}
 };
 // Dos fotogramas, para que giren las ruedas.
-function mount(ride, body, col) {
-  const r = RIDES[ride], who = figure(body.slice(0, r.torso + body.length - BODY.length), [], [], 's', col), h = 32;
+function mount(ride) {
+  const r = RIDES[ride], who = figure(BODY.slice(0, r.torso), [], [], 's', COL), h = 32;
   const flip = rows => rows[0].split('').map((_, x) => rows.map(l => l[x]).reverse().join(''));
   return [r.tyre, flip(r.tyre)].map(tyre => {
     const c = document.createElement('canvas'); c.width = r.body[0].length + 2; c.height = h;
     const q = c.getContext('2d'); q.translate(1, 0);
     for (const x of r.wheels) sprite(q, tyre, x, h - 1);
-    q.drawImage(who, r.head[0] - 1, h - r.head[1] - 1 - (body.length - BODY.length));
+    q.drawImage(who, r.head[0] - 1, h - r.head[1] - 1);
     sprite(q, r.body, 0, h - 1 - r.up);
     if (ride === 'car') for (const x of r.wheels) sprite(q, tyre, x, h - 1);
     return c;
@@ -296,13 +302,13 @@ function island(len, w) {
 
 const paint = rows => { const c = document.createElement('canvas'); c.width = rows[0].length + 2; c.height = rows.length + 2; const q = c.getContext('2d'); q.translate(1, 0); sprite(q, rows, 0, rows.length + 1); return c; };
 const BOX = paint(['..yyy....yyy..', '..y.yy..yy.y..', '...yyyyyyyy...', 'vvvvvvyyvvvvvv', 'vvvvvvyyvvvvvv', 'VVVVVVYYVVVVVV', '.vwvvvyyvvvvv.', '.vwvvvyyvvvvV.', '.yyyyyyyyyyyy.', '.vvvvvyyvvvvV.', '.vvvvvyyvvvvV.', '.vvvvvyyvvvVV.', '.VVVVVYYVVVVV.']);
-const RIDE = {}, RIDE_SANTA = {};
-for (const k in RIDES) { RIDE[k] = mount(k, BODY, COL); RIDE_SANTA[k] = mount(k, SANTA, RED); }
+const RIDE = {};
+for (const k in RIDES) RIDE[k] = mount(k);
 const WINGS = [paint(['ww........', 'wwww......', 'wwwwww....', '.wwwwwww..', '.wcwwwwwww', '..cwcwwwww', '....cwcwww']), paint(['....wwwwww', '..wwwwwwww', '.wwwwwwcw.', 'wwwwwcwc..', 'wwwcwc....', 'wwcc......', 'wc........'])];
 
 /* ---------- Estado ---------- */
 let best = 0; try { best = +localStorage.getItem('rjr-best') || 0; } catch {}
-const S = {mode:'menu', t:0, steps:0, pace:0, world:WORLDS[0], bag:[], toast:0, box:null, boxAt:Infinity, boxes:0, gifts:[], power:'', powT:0, powE:0, extra:false, flap:0, santa:0, lives:LIVES, cam:0, px:80, y:0, vy:0, ground:true, air:0, buf:0, hold:false, plats:[], bits:[], iris:0, wait:0, zoom:1, ref:150, clock:0, step:0, squash:0};
+const S = {mode:'menu', t:0, steps:0, pace:0, world:WORLDS[0], bag:[], toast:0, box:null, boxAt:Infinity, boxes:0, gifts:[], power:'', powT:0, powE:0, extra:false, flap:0, lives:LIVES, cam:0, px:80, y:0, vy:0, ground:true, air:0, buf:0, hold:false, plats:[], bits:[], iris:0, wait:0, zoom:1, ref:150, clock:0, step:0, squash:0};
 const effort = () => S.pace / STEPS; // de 0 a 1
 // Doble velocidad: sube y baja en seis décimas. `later` permite preguntar por dentro de unos segundos.
 const boost = (later = 0) => S.power === 'run' ? 1 + clamp(Math.min(S.powE + later, S.powT - later) / .6, 0, 1) : 1;
@@ -355,6 +361,8 @@ function say(text) { $('toast').textContent = text; $('toast').hidden = false; S
 const NOTES = {
   fly:[392, 523, 659, 880], run:[330, 440, 587, 784, 1047], jump:[262, 392, 523, 1047], twice:[523, 784, 523, 1047], small:[1047, 880, 698, 523], life:[659, 784, 1319, 1047, 1175, 1568]
 };
+// Cascabeles: arranque de Jingle Bells (1857, dominio público)
+const bells = () => [[659, 0], [659, 1], [659, 2], [659, 4], [659, 5], [659, 6], [659, 8], [784, 9], [523, 10], [587, 11.5], [659, 12]].forEach(([f, i]) => { beep(f * 2, f * 2, .22, 'triangle', .11, i * .13); beep(f * 4, f * 4, .1, 'sine', .04, i * .13); });
 function open() {
   const isle = S.box.isle, old = S.power;
   puff(S.box.x, S.box.y, 18, '#ffd23f', 110, 150); puff(S.box.x, S.box.y, 12, '#a45cf0', 90, 130); S.box = null;
@@ -363,12 +371,6 @@ function open() {
   if (pick() < 0) S.gifts = [...S.gifts, ...Object.keys(POWERS).filter(k => k !== 'life' || !S.gifts.includes(k)).sort(() => Math.random() - .5)];
   const kind = S.gifts.splice(pick(), 1)[0], p = POWERS[kind];
   say(TOUCH ? p.say.replace('Pulsa espacio', 'Toca') : p.say);
-  if (kind === 'santa') {
-    S.santa = POWER_TIME;
-    // Cascabeles: arranque de Jingle Bells (1857, dominio público)
-    [[659, 0], [659, 1], [659, 2], [659, 4], [659, 5], [659, 6], [659, 8], [784, 9], [523, 10], [587, 11.5], [659, 12]].forEach(([f, i]) => { beep(f * 2, f * 2, .22, 'triangle', .11, i * .13); beep(f * 4, f * 4, .1, 'sine', .04, i * .13); });
-    return;
-  }
   NOTES[kind].forEach((f, i) => beep(f, f * 1.1, .12, 'square', .045, i * .08));
   if (kind === 'life') { S.lives = Math.min(LIVES, S.lives + 1); puff(S.cam + S.px, S.y - 14, 20, '#ff4d6d', 80, 170); ui(); $('hearts').children[S.lives - 1].classList.add('new'); return; }
   S.power = kind; S.powT = POWER_TIME; S.powE = 0; S.extra = true;
@@ -410,16 +412,16 @@ function second(n) {
       for (let x = 4; x < p.len; x += 14) puff(p.x + x, p.y, 1, Math.random() < .5 ? '#fff' : '#ffd23f', 30, 90);
     }
   }
+  if (S.world.id === 'navidad' && world) bells();
   if (world) track('world'); // así, de una partida abandonada se pierden como mucho 25 segundos
   if (!fast && !world) return;
   say([fast && '¡Más rápido!', world && 'Mundo: ' + S.world.name].filter(Boolean).join('\n'));
   (world ? [523, 659, 784, 1047] : [440, 587, 880]).forEach((f, i) => beep(f, f, .09, 'square', .045, i * .07));
 }
-function start() { S.t = S.steps = S.pace = S.toast = 0; S.world = WORLDS[0]; S.bag = []; S.box = null; S.boxes = 0; S.boxAt = rnd(3, 10); S.santa = 0; S.lives = LIVES;
-  S.gifts = [...Object.keys(POWERS).filter(k => k !== 'santa').sort(() => Math.random() - .5), 'santa']; // la primera caja siempre es Papá Noel
-  S.mode = 'play'; band.i = 0; R.board = false;
+function start() { S.t = S.steps = S.pace = S.toast = 0; S.world = WORLDS[0]; S.bag = []; S.box = null; S.boxes = 0; S.boxAt = rnd(3, 10); S.lives = LIVES;
+  S.gifts = []; S.mode = 'play'; band.i = 0; R.board = false;
   R.run = crypto.randomUUID?.() ?? '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (c ^ Math.random() * 16 >> c / 4).toString(16));
-  track('start'); place(); ui(); if (!R.online) load(); }
+  track('start'); place(); bells(); ui(); if (!R.online) load(); }
 
 /* ---------- Marcador compartido ---------- */
 const R = {online:false, top:[], step:'done', name:['A', 'A', 'A'], at:0, rank:0, run:'', note:'', board:false};
@@ -579,7 +581,7 @@ function tick(dt) {
   const v = speed(); S.cam += v * dt; S.step += dt * (7 + v / 22); S.squash = Math.max(0, S.squash - dt);
   grow();
   const x = S.cam + S.px;
-  S.santa = Math.max(0, S.santa - dt); S.flap = Math.max(0, S.flap - dt);
+  S.flap = Math.max(0, S.flap - dt);
   if (S.power) {
     const left = Math.ceil(S.powT), flying = S.power === 'fly'; S.powT -= dt; S.powE += dt;
     if (left <= 3 && left > 0 && Math.ceil(S.powT) < left) beep(880, 880, .07);
@@ -616,7 +618,7 @@ function tick(dt) {
     }
   }
   if (S.y > SEA + 16) {
-    S.lives--; S.boxes = 0; S.santa = 0; S.mode = 'sunk'; S.wait = 0; S.moved = false;
+    S.lives--; S.boxes = 0; S.mode = 'sunk'; S.wait = 0; S.moved = false;
     puff(x, SEA, 26, '#fff', 90, 230); puff(x, SEA, 14, '#7fe3f5', 60, 180);
     beep(420, 60, .45, 'sawtooth', .05); ui();
   }
@@ -746,7 +748,7 @@ function draw() {
     const x = ride ? S.px - (v.body[0].length >> 1) + v.head[0] - 1 : S.px - 8, y = ride ? feet - v.head[1] + 1 : feet - 19;
     const wide = ride ? v.body[0].length >> 1 : 6;
     if (S.ground) { g.fillStyle = '#1d1b3a40'; g.fillRect(S.px - wide, Math.round(S.y) + oy, wide * 2, 2); }
-    const santa = S.santa > 0 && (S.santa > 2 || S.clock * 8 % 2 < 1), im = ride ? (santa ? RIDE_SANTA : RIDE)[ride][Math.floor(S.step * 1.5) % 2] : (santa ? SPR_SANTA : S.world.as ? SPR_AS[S.world.as] : SPR)[pose];
+    const im = ride ? RIDE[ride][Math.floor(S.step * 1.5) % 2] : (SPR_AS[S.world.as] || SPR)[pose];
     const left = ride ? S.px - (v.body[0].length >> 1) - 1 : x, top = ride ? feet - 31 : y + 20 - im.height;
     // En el aire, el vehículo levanta el morro al subir y lo baja al caer.
     const tilt = ride && !S.ground ? clamp(S.vy / 1100, -.22, .22) : 0;
@@ -761,13 +763,13 @@ function draw() {
       const w = Math.round(18 * clamp(S.powT / POWER_TIME, 0, 1)), by = y - 9; g.fillStyle = INK; g.fillRect(x - 2, by, 20, 4); g.fillStyle = S.powT > 3 ? POWERS[S.power].color : '#ff4d6d'; g.fillRect(x - 1, by + 1, w, 2);
     }
     // Cinta del pelo al viento
-    if (!santa) for (let k = 0; k < 7; k++) { const yy = y + 4 + sq + Math.round(Math.sin(S.clock * 16 - k * .9) * k * .22 + (S.ground ? 0 : S.vy * -.006 * k)); g.fillStyle = INK; g.fillRect(x + 2 - k, yy - 1, 1, 4); g.fillStyle = '#ff4d6d'; g.fillRect(x + 2 - k, yy, 1, 2); }
+    if (S.world.as !== 'santa') for (let k = 0; k < 7; k++) { const yy = y + 4 + sq + Math.round(Math.sin(S.clock * 16 - k * .9) * k * .22 + (S.ground ? 0 : S.vy * -.006 * k)); g.fillStyle = INK; g.fillRect(x + 2 - k, yy - 1, 1, 4); g.fillStyle = '#ff4d6d'; g.fillRect(x + 2 - k, yy, 1, 2); }
     if (ride) g.drawImage(im, left, top + sq, im.width, im.height - sq);
     else g.drawImage(im, x - sq / 2, top + sq, 16 + sq, im.height - sq);
     g.restore();
   }
-  if (S.santa > 0 && S.mode !== 'menu') { // nieva mientras dura Papá Noel
-    g.fillStyle = '#fff'; g.globalAlpha = Math.min(1, S.santa / 2, (POWER_TIME - S.santa) * 2 + .1) * .9;
+  if (S.world.snow) {
+    g.fillStyle = '#fff'; g.globalAlpha = .9;
     for (const [a, b, c] of STARS) { const z = c > .6 ? 2 : 1; g.fillRect(Math.floor(mod(a * W * 3 - S.cam * (.3 + c * .5) + Math.sin(S.clock + c * 9) * 6, W)), Math.floor(mod(b * H + S.clock * (22 + c * 30), H)), z, z); }
     g.globalAlpha = 1;
   }
