@@ -88,10 +88,10 @@ h1{font-weight:700;font-size:clamp(42px,10vmin,84px);line-height:1;margin:0 0 12
 <div>Si guardas un tiempo, tus 3 letras se ven en la tabla. Tu récord, tus letras y el silencio se recuerdan solo en este navegador.</div>
 </div><p id="msg2" role="status"></p><div id="acts"><button id="go">Espacio para jugar</button><button id="alt">Mejores tiempos</button></div></div>
 <div id="toast" hidden></div>
-<div id="foot"><a id="home" href="https://play.mcbridge.pro/" hidden>Volver a Play</a><button id="what" hidden>Privacidad</button><div id="ver">v1.9</div></div>
+<div id="foot"><a id="home" href="https://play.mcbridge.pro/" hidden>Volver a Play</a><button id="what" hidden>Privacidad</button><div id="ver">v1.10</div></div>
 <script>
 {
-const VERSION = '1.9';                   // se muestra en la bienvenida y se guarda con cada registro
+const VERSION = '1.10';                  // se muestra en la bienvenida y se guarda con cada registro
 const GAME = 'runjohnnyrun', API = '/api/scores', PLAYS = '/api/plays';
 /* ---------- Ajustes del juego: toca aquí para cambiar la dificultad ---------- */
 const LIVES = 3;
@@ -184,7 +184,7 @@ const WORLDS = [
       ['..yy.yy..', '...yyy...', 'rrrryrrrr', 'rrrryrrrr', 'yyyyyyyyy', 'rrrryrrrr', 'rrrryrrrr'], ['.w.w..', '..w...', 'bbwbbb', 'wwwwww', 'bbwbbb', 'bbwbbb'],
       ['......wwww....', '....wwwwwwww..', '..wwwwwwwwwwww', 'wwwwwwwwwwwwww', '.TTTTTTTTTTTT.', '.TyyTTttTTyyT.', '.TyyTTttTTyyT.', '.TTTTTttTTTTT.', '.TTTTTtYTTTTT.', '.TTTTTttTTTTT.'],
       ['rr.........r', 'rrr.......rr', 'rrrr....rrr.', 'rrrrrrrrrrr.', 'yyyyyyyyyyy.', '.rrrrrrrrr..', '..s.....s...', '..s.....s..s', 'ssssssssssss']]},
-  {id:'fabrica', name:'fábrica', depth:(x, e) => e < 4 ? 8 : 15,
+  {id:'fabrica', name:'fábrica', back:'mill', depth:(x, e) => e < 4 ? 8 : 15,
     pixel:(x, y) => y < 1 ? '#f2f7ff' : y < 3 ? (x % 9 === 4 && y === 2 ? '#74819a' : '#b7c3d4') : y < 7 ? ((x + y) >> 2 & 1 ? '#ffd23f' : '#2a2745') : y < 8 || y > 13 ? '#74819a' : Math.abs(x % 12 - (y - 7) * 1) < 1.1 || Math.abs(12 - x % 12 - (y - 7)) < 1.1 ? '#b7c3d4' : '#424c69',
     deco:[['.rr.', 'rwrr', 'rrrr', 'SSSS'], ['SSSSS', '.sSS.', '.rrr.', '.sSS.', '.www.', '.sSS.', '.rrr.', '.sSS.', '.sSS.'], ['...s.s...', '..sssss..', '.sssSsss.', '..sSkSs..', '.sssSsss.', '..sssss..', '...s.s...'], ['yyyyyyy', 'yYyyyYy', 'yyYyYyy', 'yyyYyyy', 'yyYyYyy', 'yYyyyYy', 'yyyyyyy']]},
   {id:'egipto', name:'antiguo Egipto', depth:(x, e) => 6 + Math.min(Math.floor(e / 6), 3) * 4,
@@ -694,6 +694,50 @@ const BACK = {
     }
     g.globalAlpha = 1; g.fillStyle = '#ff9be9'; g.fillRect(0, hy, W, 1);
     return true;
+  },
+  mill(hz, top, low) { // acería: ventanales, hornos, y cucharas que vuelcan el acero fundido
+    const box = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
+    const T = S.clock, n = 14, bh = Math.ceil(hz / n), heat = .8 + .2 * Math.sin(T * 5) * Math.sin(T * 3.1);
+    for (let k = 0; k < n; k++) box(css(mix([20, 19, 36], [104, 46, 42], (k / (n - 1)) ** 2)), 0, k * bh, W, bh);
+    // Ventanales altos: por ellos se sigue viendo si es de día o de noche
+    const sky = css(mix(mix(top, low, .5), [30, 26, 46], .5)), w1 = Math.ceil((W + 60) / 60) * 60;
+    for (let k = 0; k * 60 < w1; k++) {
+      const x = Math.floor(mod(k * 60 - S.cam * .08, w1)) - 50;
+      box(sky, x, oy + 22, 38, 34); for (let q = 1; q < 4; q++) box('#1c1a2e', x + q * 10 - 1, oy + 22, 1, 34); box('#1c1a2e', x, oy + 38, 38, 1);
+    }
+    const P = 260, span = Math.ceil((W + P) / P) * P;
+    for (let k = 0; k * P < span; k++) {
+      const X = Math.floor(mod(k * P - S.cam * .2, span)) - P + 40;
+      // Pilares y tuberías
+      for (const c of [0, 130]) { box('#25233a', X + c, 0, 12, hz); box('#3a3650', X + c, 0, 2, hz); for (let y = oy + 6; y < hz; y += 14) box('#3a3650', X + c + 5, y, 3, 2); }
+      box('#2f2b44', X, oy + 66, P, 5); box('#454059', X, oy + 66, P, 1);
+      // Horno, con la boca al rojo
+      const f = X + 34; let y = oy + 62;
+      box('#2b2840', f + 30, 0, 14, y); box('#454059', f + 30, 0, 2, y);
+      for (const [a, w, h] of [[22, 30, 10], [16, 42, 14], [10, 54, 20], [4, 66, 30], [0, 74, 30]]) { box('#322e48', f + a, y, w, h); box('#4b4562', f + a, y, 3, h); box('#1f1d31', f + a + w - 5, y, 5, h); box('#4b4562', f + a, y, w, 1); y += h; }
+      g.globalAlpha = .22 * heat; box('#ff7a2e', f + 14, hz - 44, 46, 44); g.globalAlpha = 1;
+      box('#1f1d31', f + 22, hz - 36, 30, 26); box('#c43c1e', f + 24, hz - 34, 26, 24); box('#ff7a2e', f + 27, hz - 30, 20, 20); g.globalAlpha = heat; box('#ffd86b', f + 31, hz - 24, 12, 14); g.globalAlpha = 1;
+      // Puente grúa y cuchara; cada 6 segundos se vuelca en el molde
+      const c = X + 196, t = mod(T + k * 2.3, 6), pour = t > 3 && t < 5.4, ly = oy + 84;
+      box('#c98a1c', c - 26, oy + 60, 52, 6); box('#7a5416', c - 26, oy + 65, 52, 1); for (let q = 0; q < 52; q += 8) box('#2a2438', c - 26 + q, oy + 61, 4, 3);
+      box('#6d6884', c - 15, oy + 66, 1, 18); box('#6d6884', c + 14, oy + 66, 1, 18);
+      for (let q = 1; q < 4; q++) { g.globalAlpha = .13 * heat; box('#ff9a3d', c - 12 + q * 2, ly - 2 - q * 3, 24 - q * 4, q * 3); } g.globalAlpha = 1;
+      box('#ffd86b', c - 14, ly - 2, 28, 3); box('#ff8a2e', c - 14, ly + 1, 28, 1);
+      for (let q = 0; q < 24; q++) { const a = q >> 3; box(q === 7 || q === 16 ? '#6d6884' : '#3d3954', c - 17 + a, ly + 1 + q, 34 - a * 2, 1); box('#575170', c - 17 + a, ly + 1 + q, 2, 1); }
+      box('#575170', c + 15, ly, 6, 3);
+      box('#25233a', c + 6, hz - 14, 28, 14); box('#454059', c + 6, hz - 14, 28, 1); box(pour || t > 5.4 ? '#ffb347' : '#c43c1e', c + 9, hz - 13, 22, 2);
+      if (pour) {
+        const a = clamp((t - 3) / .35, 0, 1), b = clamp((t - 5) / .4, 0, 1), y0 = ly + 2, len = hz - 13 - y0;
+        g.globalAlpha = .25; box('#ff7a2e', c + 16, y0 + len * b, 8, Math.round(len * (a - b))); g.globalAlpha = 1;
+        box('#ff9a3d', c + 18, y0 + len * b, 4, Math.round(len * (a - b))); box('#fff0b0', c + 19, y0 + len * b, 2, Math.round(len * (a - b)));
+        if (a === 1) for (let q = 0; q < 14; q++) { // chispas
+          const u = mod(T * 1.6 + q * .37, 1), vx = ((q * 29) % 13 - 6) * 5; g.globalAlpha = 1 - u; box(q % 3 ? '#ffd86b' : '#ff8a2e', c + 20 + vx * u, hz - 14 - (24 + q % 5 * 7) * u + 52 * u * u, 1, 1);
+        }
+        g.globalAlpha = 1;
+      }
+    }
+    // Resplandor del suelo
+    for (let q = 0; q < 4; q++) { g.globalAlpha = .1 * heat; box('#ff7a2e', 0, hz - 4 - q * 6, W, 4 + q * 6); } g.globalAlpha = 1;
   },
   ship(hz) { // mamparos, tuberías y ventanales por los que se sigue viendo el cielo
     g.fillStyle = '#10182ab0'; g.fillRect(0, 0, W, hz);
