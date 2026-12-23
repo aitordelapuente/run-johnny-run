@@ -1,6 +1,6 @@
 # Run Johnny Run
 
-Versión 1.2
+Versión 1.3
 
 Juego de plataformas infinito en pixel art para el navegador. Las islas avanzan de derecha a izquierda y Johnny tiene que saltar de una a otra sin caer al mar. Hay 3 vidas y gana quien más tiempo aguanta.
 
@@ -37,12 +37,14 @@ En cada mundo aparece una caja flotando sobre una isla. Cogerla es opcional y da
 - **Doble velocidad:** corre al doble de la velocidad de ese momento.
 - **Supersalto:** el salto es el doble de alto y de largo.
 - **Doble salto:** se puede volver a saltar en el aire.
-- **Vida extra:** es inmediata y solo sale si falta alguna; nunca hay más de 3.
+- **Plataformas pequeñas:** las islas miden la mitad.
+- **Vida extra:** es inmediata. Solo sale si falta alguna, y nunca en las 3 primeras cajas (`LIFE_AFTER`) desde el inicio o desde que se pierde una vida.
 
-Con la doble velocidad y el supersalto, las islas se recolocan para que siempre haya un salto posible.
+Con la doble velocidad, el supersalto y las plataformas pequeñas, las islas se recolocan para que siempre haya un salto posible.
 
 ## Versiones
 
+- **1.3:** plataformas pequeñas, doble velocidad con islas de largo normal y vida extra más escasa.
 - **1.2:** cajas sorpresa.
 - **1.1:** un acelerón cada 20 segundos y siete mundos que cambian cada 40.
 - **1.0:** marcador compartido con 3 letras.

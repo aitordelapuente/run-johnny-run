@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Run Johnny Run</title>
-<meta name="claude:search" content="Juego de plataformas infinito en pixel art para el navegador. Johnny corre sobre islas flotantes que cambian de diseño (pradera, fábrica, Egipto, nubes, caramelo, hielo, volcán), con cajas sorpresa que dan efectos (Papá Noel, volar, doble velocidad, supersalto, vida extra, doble salto), y avanzan de derecha a izquierda; se salta con la barra espaciadora o tocando la pantalla, sin caer al mar. Tres vidas, cronómetro, récord, música chiptune y tabla compartida de mejores tiempos firmada con tres letras. Endless runner, arcade retro.">
+<meta name="claude:search" content="Juego de plataformas infinito en pixel art para el navegador. Johnny corre sobre islas flotantes que cambian de diseño (pradera, fábrica, Egipto, nubes, caramelo, hielo, volcán), con cajas sorpresa que dan efectos (Papá Noel, volar, doble velocidad, supersalto, vida extra, doble salto, plataformas pequeñas), y avanzan de derecha a izquierda; se salta con la barra espaciadora o tocando la pantalla, sin caer al mar. Tres vidas, cronómetro, récord, música chiptune y tabla compartida de mejores tiempos firmada con tres letras. Endless runner, arcade retro.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Press+Start+2P&display=swap">
 <style>
 *{box-sizing:border-box}
@@ -63,10 +63,10 @@ h1{font-weight:700;font-size:clamp(42px,10vmin,84px);line-height:1;margin:0 0 12
 </header>
 <div id="panel"><h1 id="title">Run Johnny Run</h1><p id="msg">Salta de isla en isla y aguanta sin caer al mar.</p><div id="entry" role="group" aria-label="Tus tres letras" hidden></div><ol id="board" hidden></ol><p id="msg2" role="status"></p><div id="acts"><button id="go">Espacio para jugar</button><button id="alt">Mejores tiempos</button></div></div>
 <div id="toast" hidden></div>
-<div id="ver">v1.2</div>
+<div id="ver">v1.3</div>
 <script>
 {
-const VERSION = '1.2';                   // se muestra en la bienvenida y se guarda con cada registro
+const VERSION = '1.3';                   // se muestra en la bienvenida y se guarda con cada registro
 const GAME = 'runjohnnyrun', API = '/api/scores';
 /* ---------- Ajustes del juego: toca aquí para cambiar la dificultad ---------- */
 const LIVES = 3;
@@ -79,8 +79,10 @@ const POWERS = {
   run:{say:'¡Doble velocidad!', color:'#ff8a2e'},
   jump:{say:'¡Supersalto!', color:'#8dff7f'},
   twice:{say:'¡Doble salto!\nSalta otra vez en el aire', color:'#ff8fc0'},
+  small:{say:'¡Plataformas pequeñas!', color:'#c79bff'},
   life:{say:'¡Vida extra!'}              // inmediato
 };
+const LIFE_AFTER = 3;                    // cajas sin vida extra al empezar y después de perder una vida
 const FLAP = 215, FLY_GRAVITY = 620;     // impulso de cada aleteo y gravedad al volar
 const GRAVITY = 900, JUMP = 330;         // salto completo: unos 60 px de alto
 const COYOTE = .09, BUFFER = .12;        // margen para saltar un pelín tarde o pronto
@@ -189,11 +191,11 @@ const WINGS = [paint(['ww........', 'wwww......', 'wwwwww....', '.wwwwwww..', '.
 
 /* ---------- Estado ---------- */
 let best = 0; try { best = +localStorage.getItem('rjr-best') || 0; } catch {}
-const S = {mode:'menu', t:0, steps:0, pace:0, world:WORLDS[0], bag:[], toast:0, box:null, boxAt:0, gifts:[], power:'', powT:0, powE:0, extra:false, flap:0, santa:0, lives:LIVES, cam:0, px:80, y:0, vy:0, ground:true, air:0, buf:0, hold:false, plats:[], bits:[], iris:0, wait:0, zoom:1, ref:150, clock:0, step:0, squash:0};
+const S = {mode:'menu', t:0, steps:0, pace:0, world:WORLDS[0], bag:[], toast:0, box:null, boxAt:0, boxes:0, gifts:[], power:'', powT:0, powE:0, extra:false, flap:0, santa:0, lives:LIVES, cam:0, px:80, y:0, vy:0, ground:true, air:0, buf:0, hold:false, plats:[], bits:[], iris:0, wait:0, zoom:1, ref:150, clock:0, step:0, squash:0};
 const effort = () => S.pace / STEPS; // de 0 a 1
 // Doble velocidad: sube y baja en seis décimas. `later` permite preguntar por dentro de unos segundos.
 const boost = (later = 0) => S.power === 'run' ? 1 + clamp(Math.min(S.powE + later, S.powT - later) / .6, 0, 1) : 1;
-const pull = () => S.power === 'fly' ? FLY_GRAVITY : S.power === 'jump' ? GRAVITY / 2 : GRAVITY; // con la mitad de gravedad, el salto es el doble de alto y de largo
+const pull = () => S.power === 'fly' ? FLY_GRAVITY : S.power === 'jump' && S.powE >= 0 ? GRAVITY / 2 : GRAVITY; // con la mitad de gravedad, el salto es el doble de alto y de largo
 const cruise = () => (SPEED + FASTER * S.pace) * S.zoom;
 const speed = () => cruise() * boost();
 const column = () => Math.round(clamp(W * .24, 36, 110)); // posición de Johnny en pantalla
@@ -204,25 +206,25 @@ function add(x, len, y) { S.plats.push({x:Math.round(x), len:Math.round(len), y:
 function forecast(edge) {
   let t = 0, x = S.cam + S.px; const v = cruise(), dt = .04;
   while (x < edge && t < 30) { x += v * boost(t) * dt; t += dt; }
-  let slow = 9, fast = 0;
-  for (let k = 0; k <= 1.7; k += .1) { slow = Math.min(slow, boost(t + k)); fast = Math.max(fast, boost(t + k)); }
-  return {slow:v * slow, fast:v * fast, run:fast > 1, soar:S.power === 'jump' && S.powT > t + 1.7, maybe:S.power === 'jump' && S.powT > t};
+  // Lo que avanza en un salto de `air` segundos que empieza en el borde.
+  const reach = air => { let d = 0; for (let k = 0; k < air; k += .02) d += v * boost(t + k) * .02; return d; };
+  return {reach, run:boost(t) > 1 || boost(t + 1) > 1, small:S.power === 'small' && S.powT > t, soar:S.power === 'jump' && S.powT > t + 1.7, maybe:S.power === 'jump' && S.powT > t};
 }
 // Cada isla nueva se coloca siempre dentro del alcance de un salto desde la anterior.
 function grow() {
   while (S.main.x + S.main.len < S.cam + W + 260) {
-    const d = effort(), m = S.main, f = forecast(m.x + m.len), G = f.soar ? GRAVITY / 2 : GRAVITY, v = f.slow;
-    // A doble velocidad hay menos tiempo para mirar: huecos más cortos, islas más largas y menos desnivel.
-    const y = clamp(m.y + rnd(-40, 46) * (f.run ? .5 : 1), 92, 170), up = m.y - y;
+    const d = effort(), m = S.main, f = forecast(m.x + m.len), G = f.soar ? GRAVITY / 2 : GRAVITY, v = cruise(), tight = f.run || f.small;
+    const y = clamp(m.y + rnd(-40, 46) * (tight ? .5 : 1), 92, 170), up = m.y - y;
     const fly = (JUMP + Math.sqrt(JUMP * JUMP - 2 * G * up)) / G;
-    const x = m.x + m.len + v * fly * rnd(.4, .68 + .08 * d) * (f.run ? .8 : 1);
-    let len = f.fast * rnd(1.15 - .45 * d, 1.95 - .8 * d) * (f.maybe ? 2 : 1) * (f.run ? 1.35 : 1);
+    let len = v * rnd(1.15 - .45 * d, 1.95 - .8 * d) * (f.maybe ? 2 : 1) * (f.small ? .5 : 1);
+    // Si la isla se queda corta para el salto, el hueco se mide para que saltar desde el borde caiga hacia su mitad.
+    const x = m.x + m.len + (tight ? f.reach(fly) - len * rnd(.45, .65) : v * fly * rnd(.4, .68 + .08 * d));
     // Una caja sorpresa por mundo, sobre una isla larga. Se coge saltando; si no saltas, pasas por debajo.
     const gift = !S.box && S.t >= S.boxAt;
-    if (gift) { len = Math.max(len, f.fast * 1.35); S.box = {x:Math.round(x + len * .38), y:Math.round(y - 34)}; S.boxAt = Infinity; }
+    if (gift) { len = Math.max(len, v * 1.5); S.boxes++; S.box = {x:Math.round(x + len * .33), y:Math.round(y - 34)}; S.boxAt = Infinity; }
     add(x, len, y); S.main = S.plats.at(-1); S.main.gift = gift; if (gift) S.box.isle = S.main;
     // A veces hay una segunda ruta por arriba, que también llega a la isla siguiente.
-    if (m.y > 134 && m !== S.first && !m.gift && !f.run && !f.maybe && Math.random() < .6) {
+    if (m.y > 134 && m !== S.first && !m.gift && !tight && !f.maybe && Math.random() < .6) {
       const hy = m.y - 46, t = (JUMP + Math.sqrt(JUMP * JUMP - 2 * GRAVITY * (hy - y))) / GRAVITY;
       const hx = m.x + 22 * S.zoom, end = Math.min(x - v * t * .6, m.x + m.len + v * .2);
       if (end - hx > 44 * S.zoom) add(hx, end - hx, hy);
@@ -240,13 +242,13 @@ function place() {
 }
 function say(text) { $('toast').textContent = text; $('toast').hidden = false; S.toast = 2; }
 const NOTES = {
-  fly:[392, 523, 659, 880], run:[330, 440, 587, 784, 1047], jump:[262, 392, 523, 1047], twice:[523, 784, 523, 1047], life:[659, 784, 1319, 1047, 1175, 1568]
+  fly:[392, 523, 659, 880], run:[330, 440, 587, 784, 1047], jump:[262, 392, 523, 1047], twice:[523, 784, 523, 1047], small:[1047, 880, 698, 523], life:[659, 784, 1319, 1047, 1175, 1568]
 };
 function open() {
   const isle = S.box.isle, old = S.power;
   puff(S.box.x, S.box.y, 18, '#ffd23f', 110, 150); puff(S.box.x, S.box.y, 12, '#a45cf0', 90, 130); S.box = null;
-  // Al azar, pero sin repetir hasta que han salido todos. La vida extra espera a que falte alguna.
-  const pick = () => S.gifts.findLastIndex(k => k !== 'life' || S.lives < LIVES);
+  // Al azar, pero sin repetir hasta que han salido todos. La vida extra espera a que falte alguna y a que pasen las primeras cajas.
+  const heart = S.lives < LIVES && S.boxes > LIFE_AFTER, pick = () => S.gifts.findLastIndex(k => k !== 'life' || heart);
   if (pick() < 0) S.gifts = [...S.gifts, ...Object.keys(POWERS).filter(k => k !== 'life' || !S.gifts.includes(k)).sort(() => Math.random() - .5)];
   const kind = S.gifts.splice(pick(), 1)[0], p = POWERS[kind];
   say(TOUCH ? p.say.replace('Pulsa espacio', 'Toca') : p.say);
@@ -260,28 +262,30 @@ function open() {
   if (kind === 'life') { S.lives = Math.min(LIVES, S.lives + 1); puff(S.cam + S.px, S.y - 14, 20, '#ff4d6d', 80, 170); ui(); return; }
   S.power = kind; S.powT = POWER_TIME; S.powE = 0; S.extra = true;
   if (kind === 'fly') { S.vy = -FLAP; S.ground = false; S.air = 1; S.buf = 0; }
-  if ([old, kind].some(k => k === 'run' || k === 'jump')) replan(isle);
+  if ([old, kind].some(k => ['run', 'jump', 'small'].includes(k))) replan(isle);
 }
-// Al cambiar el alcance del salto, las islas de delante se recolocan y la actual se alarga para aterrizar.
+// Al cambiar el alcance del salto o el tamaño de las islas, las de delante se recolocan.
 function replan(isle) {
-  const x = S.cam + S.px, room = cruise() * (S.power === 'fly' ? 1 : 2.4);
-  isle.len = Math.max(isle.len, Math.round(x + room - isle.x)); isle.img = island(isle.len, S.world);
+  const x = S.cam + S.px, v = cruise(), {room, time} = S.power === 'fly' ? {room:v, time:0} : landing(v);
+  // El efecto empieza al pisar el suelo, así el salto en curso acaba donde se esperaba.
+  if (S.power === 'run' || S.power === 'jump') { S.powE = -time; S.powT += time; }
+  if (room < v * .3) { isle.len = Math.round(x + v * 1.1 - isle.x); isle.img = island(isle.len, S.world); }
   S.plats = S.plats.filter(p => p === isle || p.x < isle.x); S.main = isle; grow();
-  for (const p of S.plats) if (p.x + p.len > x) for (let k = 4; k < p.len; k += 16) puff(p.x + k, p.y, 1, '#ffd23f', 20, 70);
+  for (const p of S.plats) if (p !== isle && p.x + p.len > x) for (let k = 4; k < p.len; k += 12) puff(p.x + k, p.y, 1, '#ffd23f', 20, 70);
 }
-// Dónde caería Johnny sin tocar nada: los píxeles de isla que le quedarían por delante, o -1 si cae al mar.
-function landing() {
-  const x = S.cam + S.px, v = speed(); let first = Infinity, room = -1;
+// Dónde caería Johnny sin tocar nada: los píxeles de isla que le quedarían por delante, o -1 si cae al mar, y en cuánto tiempo.
+function landing(v = speed()) {
+  const x = S.cam + S.px; let time = Infinity, room = -1;
   for (const p of S.plats) {
     // Si va hacia arriba, también puede caer sobre una isla algo más alta.
-    const q = S.vy * S.vy + 2 * GRAVITY * (p.y - S.y); if (q < 0 || (p.y < S.y && S.vy >= 0)) continue;
+    const q = S.vy * S.vy + 2 * GRAVITY * (p.y - S.y); if (p.y < S.y && (S.vy >= 0 || q < GRAVITY * 8)) continue; // con 4 píxeles de margen
     const t = (Math.sqrt(q) - S.vy) / GRAVITY, at = x + v * t;
-    if (t < first && at > p.x - 4 && at < p.x + p.len + 4) { first = t; room = at < p.x + 4 ? 0 : Math.max(0, p.x + p.len - at); }
+    if (t < time && at > p.x - 4 && at < p.x + p.len + 4) { time = t; room = at < p.x + 4 ? 0 : Math.max(0, p.x + p.len - at); }
   }
-  return room;
+  return {room, time:room < 0 ? .5 : time};
 }
 // Las alas solo desaparecen cuando Johnny va a caer sobre una isla con sitio para volver a saltar.
-const safe = () => S.ground || landing() > speed() * .35;
+const safe = () => landing().room > speed() * .35;
 // Se llama cada segundo de partida: reparte los acelerones y los cambios de mundo.
 function second(n) {
   const fast = n % SPEED_EVERY === 0 && S.steps < STEPS, world = n % WORLD_EVERY === 0;
@@ -299,7 +303,7 @@ function second(n) {
   say([fast && '¡Más rápido!', world && 'Mundo: ' + S.world.name].filter(Boolean).join('\n'));
   (world ? [523, 659, 784, 1047] : [440, 587, 880]).forEach((f, i) => beep(f, f, .09, 'square', .045, i * .07));
 }
-function start() { S.t = S.steps = S.pace = S.toast = 0; S.world = WORLDS[0]; S.bag = []; S.box = null; S.boxAt = rnd(3, 10); S.gifts = []; S.santa = 0; S.lives = LIVES; S.mode = 'play'; band.i = 0; R.board = false; place(); ui(); if (!R.online) load(); }
+function start() { S.t = S.steps = S.pace = S.toast = 0; S.world = WORLDS[0]; S.bag = []; S.box = null; S.boxes = 0; S.boxAt = rnd(3, 10); S.gifts = []; S.santa = 0; S.lives = LIVES; S.mode = 'play'; band.i = 0; R.board = false; place(); ui(); if (!R.online) load(); }
 
 /* ---------- Marcador compartido ---------- */
 const R = {online:false, top:[], step:'done', name:['A', 'A', 'A'], at:0, rank:0, run:'', note:'', board:false};
@@ -478,7 +482,7 @@ function tick(dt) {
     }
   }
   if (S.y > SEA + 16) {
-    S.lives--; S.mode = 'sunk'; S.wait = 0; S.moved = false;
+    S.lives--; S.boxes = 0; S.mode = 'sunk'; S.wait = 0; S.moved = false;
     puff(x, SEA, 26, '#fff', 90, 230); puff(x, SEA, 14, '#7fe3f5', 60, 180);
     beep(420, 60, .45, 'sawtooth', .05); ui();
   }
