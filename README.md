@@ -2,7 +2,7 @@
 
 ![Run Johnny Run](og.png)
 
-Versión 1.12
+Versión 1.13
 
 Juego de plataformas infinito en pixel art para el navegador. Las islas avanzan de derecha a izquierda y Johnny tiene que saltar de una a otra sin caer al mar. Hay 3 vidas y gana quien más tiempo aguanta.
 
@@ -24,7 +24,7 @@ Los valores están al principio del script de `index.html`: vidas (`LIVES`), vel
 
 ## Mundos
 
-Cada 20 segundos (`WORLD_EVERY`) las islas cambian de diseño al azar, sin repetir hasta haberlos visto todos. La partida siempre empieza en pradera y sigue en navidad, los dos primeros de la lista. Cada mundo es una entrada de `WORLDS` con su forma, sus colores y sus adornos, así que para añadir otro basta con una entrada más. Algunos cambian también el fondo (`back`) o a Johnny: va en coche o en moto (`ride`), o se transforma en Papá Noel, extraterrestre o gallo (`as`). Es solo el aspecto: se salta igual en todos.
+Cada 20 segundos (`WORLD_EVERY`) las islas cambian de diseño al azar, sin repetir hasta haberlos visto todos. La partida siempre empieza en pradera y sigue en navidad, los dos primeros de la lista. Cada mundo es una entrada de `WORLDS` con su forma, sus colores y sus adornos, así que para añadir otro basta con una entrada más. Cada uno tiene también su fondo (`back`), y algunos cambian a Johnny: va en coche o en moto (`ride`), o se transforma en Papá Noel, extraterrestre o gallo (`as`). Es solo el aspecto: se salta igual en todos.
 
 ## Música
 
@@ -45,6 +45,7 @@ Con la doble velocidad, el supersalto y las plataformas pequeñas, las islas se 
 
 ## Versiones
 
+- **1.13:** todos los mundos tienen su propio fondo.
 - **1.12:** el antiguo Egipto tiene de fondo un desierto.
 - **1.11:** retícula verde en arcade, y la nave perdida pasa a llamarse "nave alien".
 - **1.10:** la fábrica tiene de fondo una acería.
@@ -66,7 +67,7 @@ Al terminar la partida se firma el tiempo con 3 letras, como en las recreativas.
 - `GET /api/scores?game=runjohnnyrun` devuelve los 10 mejores tiempos.
 - `POST /api/scores` guarda `initials`, `time_ms`, `version` y `run_id`. La fecha la pone el servidor.
 
-Cada partida se registra con `POST /api/plays`, también si se deja a medias, y se actualiza en cada cambio de mundo: tiempo, mundo, versión, móvil u ordenador y de dónde viene la visita (`?ref=`, el sitio anterior o los parámetros `utm_`). El servidor añade la zona aproximada, el navegador, el sistema y el idioma a partir de la conexión, sin guardar la IP. No se usan cookies ni ningún identificador del jugador. En la bienvenida, "Privacidad" explica qué se guarda.
+Cada partida se registra con `POST /api/plays`, también si se deja a medias, y se actualiza en cada cambio de mundo: tiempo, mundo, versión, móvil u ordenador y de dónde viene la visita (`?ref=`, el sitio anterior o los parámetros `utm_`). El servidor añade la zona aproximada, el navegador, el sistema y el idioma a partir de la conexión, sin guardar la IP. No se usan cookies ni ningún identificador del jugador.
 
 Si el servicio no responde, el juego funciona igual, pero sin tabla. La versión está en `VERSION`, al principio del script.
 
