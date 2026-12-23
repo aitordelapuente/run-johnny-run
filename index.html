@@ -2,6 +2,19 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Run Johnny Run</title>
+<meta name="description" content="Salta de isla en isla y aguanta sin caer al mar. Un juego de plataformas infinito en pixel art, para ordenador y móvil.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:site_name" content="Play">
+<meta property="og:title" content="Run Johnny Run">
+<meta property="og:description" content="Salta de isla en isla y aguanta sin caer al mar. Un juego de plataformas infinito en pixel art, para ordenador y móvil.">
+<meta property="og:url" content="https://play.mcbridge.pro/runjohnnyrun">
+<meta property="og:image" content="https://play.mcbridge.pro/runjohnnyrun/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Johnny salta entre dos islas hacia una caja sorpresa; a los lados, un extraterrestre y Johnny en un coche de carreras">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Juego de plataformas infinito en pixel art para el navegador. Johnny corre sobre islas flotantes que cambian de diseño (pradera, fábrica, Egipto, nubes, caramelo, hielo, volcán), con cajas sorpresa que dan efectos (Papá Noel, volar, doble velocidad, supersalto, vida extra, doble salto, plataformas pequeñas), y avanzan de derecha a izquierda; se salta con la barra espaciadora o tocando la pantalla, sin caer al mar. Tres vidas, cronómetro, récord, música chiptune y tabla compartida de mejores tiempos firmada con tres letras. Endless runner, arcade retro.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Press+Start+2P&display=swap">
 <style>
@@ -75,15 +88,15 @@ h1{font-weight:700;font-size:clamp(42px,10vmin,84px);line-height:1;margin:0 0 12
 <div>Si guardas un tiempo, tus 3 letras se ven en la tabla. Tu récord, tus letras y el silencio se recuerdan solo en este navegador.</div>
 </div><p id="msg2" role="status"></p><div id="acts"><button id="go">Espacio para jugar</button><button id="alt">Mejores tiempos</button></div></div>
 <div id="toast" hidden></div>
-<div id="foot"><a id="home" href="https://play.mcbridge.pro/" hidden>Volver a Play</a><button id="what" hidden>Privacidad</button><div id="ver">v1.4</div></div>
+<div id="foot"><a id="home" href="https://play.mcbridge.pro/" hidden>Volver a Play</a><button id="what" hidden>Privacidad</button><div id="ver">v1.5</div></div>
 <script>
 {
-const VERSION = '1.4';                   // se muestra en la bienvenida y se guarda con cada registro
+const VERSION = '1.5';                   // se muestra en la bienvenida y se guarda con cada registro
 const GAME = 'runjohnnyrun', API = '/api/scores', PLAYS = '/api/plays';
 /* ---------- Ajustes del juego: toca aquí para cambiar la dificultad ---------- */
 const LIVES = 3;
 const SPEED = 100, FASTER = 14, STEPS = 10; // velocidad inicial, lo que suma cada acelerón y cuántos hay como máximo
-const SPEED_EVERY = 20, WORLD_EVERY = 25;   // segundos entre acelerones y entre cambios de mundo
+const SPEED_EVERY = 15, WORLD_EVERY = 25;   // segundos entre acelerones y entre cambios de mundo
 const POWER_TIME = 25;                   // segundos que dura el efecto de una caja sorpresa
 const POWERS = {
   santa:{say:'¡Jo, jo, jo!'},

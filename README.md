@@ -1,6 +1,8 @@
 # Run Johnny Run
 
-Versión 1.4
+![Run Johnny Run](og.png)
+
+Versión 1.5
 
 Juego de plataformas infinito en pixel art para el navegador. Las islas avanzan de derecha a izquierda y Johnny tiene que saltar de una a otra sin caer al mar. Hay 3 vidas y gana quien más tiempo aguanta.
 
@@ -44,6 +46,7 @@ Con la doble velocidad, el supersalto y las plataformas pequeñas, las islas se 
 
 ## Versiones
 
+- **1.5:** un acelerón cada 15 segundos.
 - **1.4:** seis mundos nuevos (tuberías, atletismo, Fórmula 1, motocross, código y nave perdida), que ahora cambian cada 25 segundos, Papá Noel siempre en la primera caja y un latido en el corazón al ganar una vida.
 - **1.3:** plataformas pequeñas, doble velocidad con islas de largo normal y vida extra más escasa.
 - **1.2:** cajas sorpresa.
