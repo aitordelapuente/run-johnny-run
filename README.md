@@ -2,7 +2,7 @@
 
 ![Run Johnny Run](og.png)
 
-Versión 1.5
+Versión 1.6
 
 Juego de plataformas infinito en pixel art para el navegador. Las islas avanzan de derecha a izquierda y Johnny tiene que saltar de una a otra sin caer al mar. Hay 3 vidas y gana quien más tiempo aguanta.
 
@@ -24,7 +24,7 @@ Los valores están al principio del script de `index.html`: vidas (`LIVES`), vel
 
 ## Mundos
 
-Cada 25 segundos (`WORLD_EVERY`) las islas cambian de diseño al azar, sin repetir hasta haberlos visto todos. Cada mundo es una entrada de `WORLDS` con su forma, sus colores y sus adornos, así que para añadir otro basta con una entrada más. Algunos cambian también el fondo (`back`) o a Johnny: va en coche o en moto (`ride`), o se convierte en extraterrestre (`alien`). Es solo el aspecto: se salta igual en todos.
+Cada 25 segundos (`WORLD_EVERY`) las islas cambian de diseño al azar, sin repetir hasta haberlos visto todos. Cada mundo es una entrada de `WORLDS` con su forma, sus colores y sus adornos, así que para añadir otro basta con una entrada más. Algunos cambian también el fondo (`back`) o a Johnny: va en coche o en moto (`ride`), o se transforma en extraterrestre o en gallo (`as`). Es solo el aspecto: se salta igual en todos.
 
 ## Música
 
@@ -46,6 +46,7 @@ Con la doble velocidad, el supersalto y las plataformas pequeñas, las islas se 
 
 ## Versiones
 
+- **1.6:** mundo granja, con Johnny convertido en gallo.
 - **1.5:** un acelerón cada 15 segundos.
 - **1.4:** seis mundos nuevos (tuberías, atletismo, Fórmula 1, motocross, código y nave perdida), que ahora cambian cada 25 segundos, Papá Noel siempre en la primera caja y un latido en el corazón al ganar una vida.
 - **1.3:** plataformas pequeñas, doble velocidad con islas de largo normal y vida extra más escasa.
