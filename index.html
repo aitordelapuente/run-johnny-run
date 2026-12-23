@@ -82,10 +82,10 @@ h1{font-weight:700;font-size:clamp(42px,10vmin,84px);line-height:1;margin:0 0 12
 <div id="panel"><h1 id="title">Run Johnny Run</h1><p id="msg">Salta de isla en isla y aguanta sin caer al mar.</p><div id="entry" role="group" aria-label="Tus tres letras" hidden></div><ol id="board" hidden></ol>
 <p id="msg2" role="status"></p><div id="acts"><button id="go">Espacio para jugar</button><button id="alt">Mejores tiempos</button></div></div>
 <div id="toast" hidden></div>
-<div id="foot"><a id="home" href="https://play.mcbridge.pro/" hidden>Volver a Play</a><div id="ver">v1.13</div></div>
+<div id="foot"><a id="home" href="https://play.mcbridge.pro/" hidden>Volver a Play</a><div id="ver">v1.14</div></div>
 <script>
 {
-const VERSION = '1.13';                  // se muestra en la bienvenida y se guarda con cada registro
+const VERSION = '1.14';                  // se muestra en la bienvenida y se guarda con cada registro
 const GAME = 'runjohnnyrun', API = '/api/scores', PLAYS = '/api/plays';
 /* ---------- Ajustes del juego: toca aquí para cambiar la dificultad ---------- */
 const LIVES = 3;
@@ -169,10 +169,10 @@ const PAL = {k:INK, w:'#ffffff', r:'#ff4d6d', o:'#ff8a2e', y:'#ffd23f', Y:'#c98a
 // de qué color es cada píxel (x, y desde el suelo, profundidad) y qué adornos lleva.
 // Los dos primeros salen siempre en este orden al empezar; los demás van al azar.
 const WORLDS = [
-  {id:'pradera', name:'pradera', back:'pradera', depth:(x, e, n) => 5 + Math.min(e * .45, 11) + (e > 4 ? n : 0),
+  {id:'pradera', name:'pradera', depth:(x, e, n) => 5 + Math.min(e * .45, 11) + (e > 4 ? n : 0),
     pixel:(x, y, d) => y < 1 ? '#b6f27c' : y < 3 ? '#62d26f' : y < 4 + [0, 1, 2, 2, 1, 0][x % 6] ? '#2f9e5b' : (x * 5 + y * 11) % 47 < 2 ? '#d98a55' : y >= Math.max(5, d - 5) ? '#8a4530' : '#b5653a',
     deco:[['g....', 'g.g..', 'g.g.g'], ['.w.', 'wyw', '.w.', '.g.', '.g.'], ['.p.', 'pyp', '.p.', '.g.', '.g.'], ['..gggg..', '.ggggGG.', 'gggggGGG', 'ggGggGGG', 'gGGGGGGG']]},
-  {id:'navidad', name:'navidad', back:'navidad', as:'santa', snow:true, depth:(x, e, n) => 7 + Math.min(e * .5, 9) + (e > 4 ? n : 0),
+  {id:'navidad', name:'navidad', as:'santa', snow:true, depth:(x, e, n) => 7 + Math.min(e * .5, 9) + (e > 4 ? n : 0),
     pixel:(x, y, d) => { const c = 9 + Math.round(1.6 * Math.sin(x * .42)); return y < 1 ? '#ffffff' : y < 4 + [0, 1, 2, 1, 0, 0, 1][x % 7] ? '#eef6ff' : y === c && x % 5 === 0 ? ['#ffd23f', '#ff4d6d', '#5ce1ff'][(x / 5 | 0) % 3] : y === c - 1 ? '#123f33' : y > d - 3 ? '#174a3a' : (x * 7 + y * 11) % 37 < 2 ? '#3f9a6e' : '#23705a'; },
     deco:[['.....y.....', '....yyy....', '.....g.....', '....ggG....', '...grggG...', '..wggggGG..', '....ggG....', '...gggyG...', '..gbggggG..', '.wggggrgGG.', '...ggggG...', '..gyggggG..', '.ggggbgggG.', 'wggrggggyGG', '....TTT....', '....TTT....'],
       ['..yy.yy..', '...yyy...', 'rrrryrrrr', 'rrrryrrrr', 'yyyyyyyyy', 'rrrryrrrr', 'rrrryrrrr'], ['.w.w..', '..w...', 'bbwbbb', 'wwwwww', 'bbwbbb', 'bbwbbb'],
@@ -184,27 +184,27 @@ const WORLDS = [
   {id:'egipto', name:'antiguo Egipto', back:'desert', depth:(x, e) => 6 + Math.min(Math.floor(e / 6), 3) * 4,
     pixel:(x, y) => { if (y < 1) return '#fff3c9'; if (y < 5) return y > 1 && y < 4 && x % 10 > 2 && x % 10 < 6 ? ['#2f7fbf', '#d9483b', '#2f9e7b'][(x / 10 | 0) % 3] : y === 4 ? '#b17a3a' : '#f2d08a'; const k = (y - 5) / 5 | 0; return (y - 5) % 5 === 4 || (x + k * 7) % 14 === 0 ? '#b17a3a' : '#e3b86c'; },
     deco:[['.....t.....', '....ttT....', '...tttTT...', '..ttttTTT..', '.tttttTTTT.', 'ttttttTTTTT'], ['..y..', '.yyY.', '.ttT.', '.tbT.', '.ttT.', '.trT.', '.ttT.', '.tbT.', '.ttT.', 'ttttT'], ['...gG..', 'g..gG..', 'g..gG.g', 'gggGG.g', '...gGgg', '...gG..', '...gG..'], ['.bbbb.', '..tT..', '.tttT.', 'rtrtrT', 'ttttTT', '.ttTT.']]},
-  {id:'nubes', name:'nubes', back:'nubes', depth:(x, e) => Math.min(3 + e * 1.1, 8 + 6 * Math.abs(Math.sin(x / 8)) + 2 * Math.sin(x / 19)),
+  {id:'nubes', name:'nubes', depth:(x, e) => Math.min(3 + e * 1.1, 8 + 6 * Math.abs(Math.sin(x / 8)) + 2 * Math.sin(x / 19)),
     pixel:(x, y, d) => y > d - 3 ? '#aeb2ee' : y > d - 6 ? '#dcdcff' : '#ffffff',
     deco:[['...www....', '.wwwwwww..', 'wwwwwwwwww'], ['....y....', '...yyy...', 'yyyywyyyy', '.yyyyyyy.', '..yyyyy..', '.yyy.yyy.', '.y.....y.'], ['...rrrrrrrr...', '..ryyyyyyyyr..', '.ryggggggggyr.', 'rygbbbbbbbbgyr', 'rygb......bgyr', 'rygb......bgyr']]},
-  {id:'caramelo', name:'caramelo', back:'caramelo', depth:(x, e) => 6 + Math.min(e * .7, 10),
+  {id:'caramelo', name:'caramelo', depth:(x, e) => 6 + Math.min(e * .7, 10),
     pixel:(x, y) => y < 1 ? '#ffe3ef' : y < 5 + Math.round(2 + 2 * Math.sin(x * .5)) ? ((x * 7 + y * 13) % 29 < 2 ? ['#ffffff', '#ffd23f', '#5cd6e8'][x % 3] : '#ff7fb6') : (x + y) % 6 === 0 || (x - y + 60) % 6 === 0 ? '#b46a35' : '#f0b566',
     deco:[['..rrrr..', '.rwwwwr.', 'rwrrrrwr', 'rwrwwrwr', 'rwrrwrwr', '.rwwwwr.', '..rrrr..', '...ww...', '...ww...', '...ww...', '...ww...'], ['.wrrw.', 'wr..rw', 'rw..wr', '....rw', '....wr', '....rw', '....wr', '....rw'], ['..gg..', '.gwgg.', 'gwgggG', 'gggGGG'], ['..oo..', '.owoo.', 'owoooY', 'oooYYY']]},
-  {id:'hielo', name:'hielo', back:'hielo', depth:(x, e) => 6 + Math.min(e * .4, 4) + (4 - Math.abs(x % 9 - 4)) * (.5 + (x / 9 | 0) * 7 % 3 * .5),
+  {id:'hielo', name:'hielo', depth:(x, e) => 6 + Math.min(e * .4, 4) + (4 - Math.abs(x % 9 - 4)) * (.5 + (x / 9 | 0) * 7 % 3 * .5),
     pixel:(x, y, d) => y < 3 + (x % 7 < 3) ? '#ffffff' : y > d - 3 ? '#3f9bd6' : (x + y) % 13 < 2 ? '#d8f6ff' : '#86d6f5',
     deco:[['....w....', '...www...', '...gwG...', '..wgGGw..', '..gggGG..', '.wwgGGww.', '.ggggGGG.', '....T....', '....T....'], ['..c....', '.cwC...', '.cwC.c.', '.cwCcwC', 'ccwCcwC', 'cwwCcCC'], ['.kkk.', 'kkkkk', '.www.', '.kwk.', '.woo.', 'rrrrr', 'wwwww', 'wwkww', 'wwwww']]},
-  {id:'volcan', name:'volcán', back:'volcan', depth:(x, e, n) => 6 + Math.min(e * .5, 11) + (e > 4 ? n : 0),
+  {id:'volcan', name:'volcán', depth:(x, e, n) => 6 + Math.min(e * .5, 11) + (e > 4 ? n : 0),
     pixel:(x, y, d) => y < 1 ? '#d9c6d4' : y < 3 ? '#9c859c' : Math.abs((x + Math.round(3 * Math.sin(y * .8 + (x / 19 | 0)))) % 19 - 9) < 1.2 ? (y < 8 ? '#ffc23d' : '#ff7a2e') : y > d - 2 ? '#ff7a2e' : y > d - 6 ? '#54425c' : '#6f5a75',
     deco:[['..ee..', '.eeEE.', 'eeEEEE'], ['....oyo....', '....ror....', '...eroeE...', '..eeerEEE..', '.eeeeoEEEE.', 'eeeeeEEEEEE'], ['...o...', '..oo...', '..ooo..', '.ooyoo.', 'ooyyyoo', 'oywwwyo', '.oywyo.']]},
   // Guiño a los plataformas clásicos, con dibujos y colores propios.
-  {id:'tuberias', name:'fontanero', back:'tuberias', depth:(x, e) => e < 8 ? 10 : 18,
+  {id:'tuberias', name:'fontanero', depth:(x, e) => e < 8 ? 10 : 18,
     pixel:(x, y) => { if (y < 1) return '#d9fff2'; if (y < 3) return '#7fdcc4'; if (y === 3) return '#1f4a66'; const k = (y - 4) >> 2, i = (x + k % 2 * 6) % 12; return (y - 4) % 4 === 3 || i === 0 ? '#1f4a66' : (y - 4) % 4 === 0 || i === 1 ? '#5aa9c9' : '#3a7fa6'; },
     deco:[['owoooooooYYY', 'owoooooooYYY', 'owoooooooYYY', 'YYYYYYYYYYYY', '.owoooooYYY.', '.owoooooYYY.', '.owoooooYYY.', '.owoooooYYY.', '.owoooooYYY.', '.owoooooYYY.'],
       ['owoooooooYYY', 'owoooooooYYY', 'owoooooooYYY', 'YYYYYYYYYYYY', '.owoooooYYY.', '.owoooooYYY.'],
       ['pppppppppv', 'pvppppppvv', 'pppppwpppv', 'ppppwwpppv', 'pppwwppppv', 'ppwwwwwppv', 'ppppwwpppv', 'pppwwppppv', 'pvpwppppvv', 'vvvvvvvvvv'],
       ['......gggg......', '....gggggggG....', '...ggGgggggGG...', '..gggggggGggGG..', '.gggggGggggggGG.', '.ggGggggggGggGG.', 'gggggggggggggGGG'],
       ['........oY', '........oY', '.....oooYY', '.....oYoYY', '...oooYoYY', '...oYoYoYY', '.oooYoYoYY', '.oYoYoYoYY']]},
-  {id:'atletismo', name:'pista de atletismo', back:'atletismo', depth:(x, e) => e < 4 ? 12 : 17,
+  {id:'atletismo', name:'pista de atletismo', depth:(x, e) => e < 4 ? 12 : 17,
     pixel:(x, y) => y < 1 ? '#ffffff' : y < 13 ? (y % 4 === 0 ? '#ffffff' : (x * 7 + y * 5) % 31 < 2 ? '#e87a55' : '#cf5238') : y === 13 ? '#1d1b3a' : (x >> 3) % 2 ? '#4fc96a' : '#3aa85a',
     deco:[['wwrrwwrrww', 'wwrrwwrrww', '.s......s.', '.s......s.', '.s......s.', '.s......s.', '.s......s.', 'SS.....SS.'],
       ['.....yyyyy.....', '.....yywyy.....', 'sssssyywyy.....', 'ssssSyywyyooooo', 'ssssSyyyyyooooo', 'ssssSyyyyyooooo'],
@@ -212,13 +212,13 @@ const WORLDS = [
       ['bbbbbbbbbbb', 'bwwbwbwwwbb', 'bbwbbbwbwbb', 'bbwbwbwwwbb', 'bbbbbbbbbbb', '....s.s....', '....s.s....', '....s.s....'],
       ['......yy', '....yyYY', '..yyYYSS', 'yyYYSSSS', 'SSSSSSSS']]},
   // En estos dos, Johnny va montado (ride): es solo el aspecto, se salta igual.
-  {id:'f1', name:'Fórmula 1', back:'f1', ride:'car', depth:(x, e) => e < 3 ? 10 : 16,
+  {id:'f1', name:'Fórmula 1', ride:'car', depth:(x, e) => e < 3 ? 10 : 16,
     pixel:(x, y) => y < 3 ? (x % 12 < 6 ? (y < 2 ? '#ff4d6d' : '#c42e4c') : (y < 2 ? '#ffffff' : '#c9cfe0')) : y < 10 ? (y === 6 && x % 14 < 8 ? '#ffffff' : (x * 7 + y * 5) % 23 < 2 ? '#6b7088' : '#50546c') : y === 10 ? '#2a2745' : x % 16 === 0 ? '#74819a' : y < 13 ? '#e8edf7' : '#3f8fe0',
     deco:[['wwkkwwkk.', 'wwkkwwkk.', 'kkwwkkwwk', 'kkwwkkwwk', 'wwkkwwkkw', 'wwkkwwkkw', 's.kwwkkww', 's........', 's........', 's........', 's........', 's........'],
       ['.EEEEEE.', 'EeeeeeeE', '.EEEEEE.', 'rwwrrwwr', '.EEEEEE.', 'EeeeeeeE', '.EEEEEE.', 'EeeeeeeE', '.EEEEEE.'],
       ['EEEEEEEEEEEEE', 'ErrErrErrErrE', 'ErrErrErrErrE', 'EEEEEEEEEEEEE', '......S......', '......S......', '......S......', '......S......', '......S......'],
       ['yyyyyyyyy', 'y.yywyy.y', 'y.yywyy.y', '.yyywyyY.', '...yyY...', '....y....', '...yyY...', '..EEEEE..', '..EEEEE..']]},
-  {id:'motocross', name:'motocross', back:'motocross', ride:'bike', depth:(x, e, n) => 7 + Math.min(e * .6, 9) + (e > 4 ? n : 0),
+  {id:'motocross', name:'motocross', ride:'bike', depth:(x, e, n) => 7 + Math.min(e * .6, 9) + (e > 4 ? n : 0),
     pixel:(x, y, d) => y < 1 ? '#f0c98a' : y < 3 + (x % 5 < 2) ? '#d49a5a' : (x * 7 + y * 13) % 41 < 3 ? '#e0b27a' : (x * 5 + y * 3) % 37 < 2 ? '#6b3f22' : y > d - 4 ? '#7a4a2a' : '#a8693a',
     deco:[['yyyyYyyyyYY', 'yyYyYyyyYYY', 'yyyyYyyyyYY', 'yyyyYyYyyYY', 'yYyyYyyyyYY', 'YYYYYYYYYYY'],
       ['.........TTT......', '.......TTTTTTT....', '.....TTTTTTTTTT...', '...TTTTtTTTTTTTT..', '.TTTTTTTTTtTTTTTT.', 'TTtTTTTTTTTTTTTTTT'],
@@ -226,7 +226,7 @@ const WORLDS = [
       ['wwwwwwwwwww', 'wwwwwrwwwww', 'wwwwwrrwwww', 'wrrrrrrrwww', 'wwwwwrrwwww', 'wwwwwrwwwww', 'wwwwwwwwwww', '..T.....T..', '..T.....T..', '..T.....T..'],
       ['.EEEEEE.', 'EeeeeeeE', '.EEEEEE.', 'EeeeeeeE', '.EEEEEE.']]},
   // as: Johnny se transforma mientras dura el mundo.
-  {id:'granja', name:'granja', back:'granja', as:'rooster', depth:(x, e, n) => 6 + Math.min(e * .6, 10) + (e > 4 ? n : 0),
+  {id:'granja', name:'granja', as:'rooster', depth:(x, e, n) => 6 + Math.min(e * .6, 10) + (e > 4 ? n : 0),
     pixel:(x, y, d) => y < 1 ? '#e6f08a' : y < 3 ? '#a4cf4a' : y < 4 + (x % 4 < 2) ? '#6d9e35' : y > d - 4 ? '#6b4128' : y % 4 === 0 && x % 9 < 6 ? '#7d4c2e' : (x * 5 + y * 9) % 43 < 2 ? '#e0a860' : '#98603a',
     deco:[['......rr......', '....rrrrrr....', '..rrrrwwrrrr..', 'rrrrrrwwrrrrrr', '.rrrrrrrrrrrr.', '.rrwwwwwwwwrr.', '.rrwrwrrwrwrr.', '.rrwrrwwrrwrr.', '.rrwrrwwrrwrr.', '.rrwrwrrwrwrr.', '.rrwwwwwwwwrr.'],
       ['..yyyyy..', '.yYYYYYy.', 'yYyyyyyYy', 'yYyYYYyYy', 'yYyYyyyYy', 'yYyYYYYYy', '.yYyyyyy.', '..yYYYy..'],
@@ -783,138 +783,6 @@ const BACK = {
   }
 };
 
-/* ---------- Paisajes: se pintan en un lienzo aparte, que luego se tiñe con la luz del momento ---------- */
-const LAY = document.createElement('canvas'), q = LAY.getContext('2d');
-const chance = n => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); }; // siempre igual para el mismo número
-const bar = (c, x, y, w, h) => { q.fillStyle = c; q.fillRect(Math.round(x), Math.round(y), w, h); };
-const disc = (c, x, y, r, to = r) => { q.fillStyle = c; for (let k = -r; k <= to; k++) { const o = Math.round(Math.sqrt(r * r - k * k)); q.fillRect(Math.round(x) - o, Math.round(y) + k, o * 2 + 1, 1); } };
-const cone = (c, x, y, w, h, side) => { for (let k = 0; k < h; k++) { const o = Math.round(w / 2 * (k + 1) / h); bar(c, x - o, y - h + k, o * 2 + 1, 1); if (side) bar(side, x + Math.round(o * .25), y - h + k, Math.round(o * .75) + 1, 1); } };
-// Terreno ondulado: devuelve la altura en cada punto, para apoyar cosas encima.
-function land(base, amp, len, p, col, edge) {
-  const cam = Math.floor(S.cam * p), at = x => Math.round(base - amp * (.5 + .32 * Math.sin((x + cam) / len) + .18 * Math.sin((x + cam) / len * 2.3 + 1)));
-  for (let x = 0; x < W; x += 2) { const y = at(x); bar(col, x, y, 2, H - y); if (edge) bar(edge, x, y, 2, 2); }
-  return at;
-}
-// Repite algo cada tantos píxeles; n identifica cada copia.
-function each(gap, p, wide, f) {
-  const cam = S.cam * p;
-  for (let n = Math.floor((cam - wide) / gap); n * gap - cam < W + wide; n++) f(Math.floor(n * gap + chance(n) * gap * .4 - cam), n, chance(n + 50));
-}
-const scene = (haze, paint) => (hz, top, low, stars) => {
-  if (LAY.width !== W || LAY.height !== H) { LAY.width = W; LAY.height = H; } else q.clearRect(0, 0, W, H);
-  const glow = [], full = paint(hz, (c, x, y, w, h, a = 1) => glow.push([c, x, y, w, h, a]));
-  q.globalCompositeOperation = 'source-atop';
-  q.globalAlpha = haze; bar(css(low), 0, 0, W, H); q.globalAlpha = stars * .6; bar('#14163c', 0, 0, W, H);
-  q.globalAlpha = 1; q.globalCompositeOperation = 'source-over';
-  g.drawImage(LAY, 0, 0);
-  for (const [c, x, y, w, h, a] of glow) { g.globalAlpha = a * (.45 + .55 * stars); g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); } g.globalAlpha = 1; // luces
-  return full;
-};
-const tree = (x, y, r, a, b) => { bar('#7a5236', x - 1, y - r, 3, r); disc(b, x, y - r * 1.7, r); disc(a, x - 1, y - r * 1.7 - 1, r - 2); };
-const pine = (x, y, h, a, snow) => { bar('#6b4a34', x - 1, y - 4, 3, 4); for (let k = 0; k < 3; k++) { const b = y - 3 - k * h * .26; cone(a, x, b, h * (.62 - k * .13), Math.round(h * .42)); if (snow) cone(snow, x, b - h * .24, h * (.3 - k * .06), Math.round(h * .18)); } };
-const flag = (c, x, y, h, n) => { bar('#d5dbe8', x, y - h, 1, h); for (let k = 0; k < 9; k++) bar(c, x + 1 + k, y - h + Math.round(Math.sin(S.clock * 6 - k * .7 + n)), 1, 5); };
-Object.assign(BACK, {
-  pradera:scene(.2, hz => { // montañas, colinas y molinos
-    each(120, .06, 90, (x, n, c) => cone('#9db8d8', x, hz, 150, 52 + c * 24 | 0, '#86a3c8'));
-    const a = land(hz - 6, 30, 46, .13, '#8fcf86', '#a9e09a');
-    each(170, .13, 40, (x, n) => { const y = a(x) + 2; for (let k = 0; k < 26; k++) bar(k % 9 === 8 ? '#cfc2b0' : '#f3ead9', x - 4 - (k >> 3), y - 26 + k, 9 + (k >> 3) * 2, 1); cone('#c4574a', x, y - 26, 12, 7);
-      for (let b = 0; b < 4; b++) { const t = S.clock * .9 + n + b * Math.PI / 2; for (let k = 2; k < 18; k++) bar(k > 5 ? '#fffaf0' : '#8a6a50', x + Math.cos(t) * k, y - 27 + Math.sin(t) * k, k > 5 ? 2 : 1, k > 5 ? 2 : 1); } });
-    const b = land(hz + 4, 26, 33, .24, '#64b56c', '#7fcb7d');
-    each(34, .24, 20, (x, n, c) => { if (c > .3) tree(x, b(x) + 2, 5 + c * 4 | 0, '#5aa95f', '#428c50'); });
-  }),
-  navidad:scene(.16, (hz, glow) => { // sierra nevada, abetos y un pueblo con las luces encendidas
-    each(110, .06, 90, (x, n, c) => { const h = 58 + c * 26 | 0; cone('#8fa9cf', x, hz, 140, h, '#7690ba'); cone('#f4f9ff', x, hz - h + (h * .42 | 0), 60, h * .42 | 0, '#d3e2f5'); });
-    const a = land(hz - 4, 24, 50, .13, '#dfeaf8', '#ffffff');
-    each(26, .13, 20, (x, n, c) => pine(x, a(x) + 2, 20 + c * 10 | 0, '#4d8577', '#f4f9ff'));
-    const b = land(hz + 4, 20, 38, .24, '#f2f7ff', '#ffffff');
-    each(84, .24, 40, (x, n, c) => { const y = b(x) + 3, w = 24, col = ['#b5544c', '#5c7fae', '#c08a4c'][n % 3 & 3] || '#b5544c'; bar(col, x - 12, y - 15, w, 15); bar('#7a4a3a', x - 2, y - 8, 5, 8); cone('#f7fbff', x, y - 14, 34, 11); bar('#8a5a48', x + 6, y - 27, 4, 8); bar('#ffffff', x + 5, y - 28, 6, 2);
-      for (const k of [-9, 5]) glow('#ffd86b', x + k, y - 11, 4, 4);
-      for (let k = 0; k < 4; k++) { q.globalAlpha = .5 - k * .11; disc('#eef3fb', x + 8 + Math.sin(S.clock + k + n) * 2 + k * 2, y - 31 - k * 5 - S.clock * 3 % 5, 2 + (k >> 1)); } q.globalAlpha = 1; });
-  }),
-  nubes:scene(.1, hz => { // arcoíris, globos y un mar de nubes
-    const X = Math.floor(W * .4 - S.cam * .03 % (W * 1.6)) + (S.cam * .03 % (W * 1.6) > W * .9 ? W * 1.6 | 0 : 0);
-    ['#ff8f9c', '#ffbd80', '#ffe98a', '#a5e6a0', '#8fc4f5', '#c3a5f0'].forEach((c, i) => { q.globalAlpha = .6; q.fillStyle = c; const r = 92 - i * 4; for (let k = 0; k < r; k++) { const o = Math.sqrt(r * r - k * k), u = Math.sqrt(Math.max(0, (r - 4) ** 2 - k * k)); q.fillRect(Math.round(X - o), hz - k, Math.ceil(o - u), 1); q.fillRect(Math.round(X + u), hz - k, Math.ceil(o - u), 1); } }); q.globalAlpha = 1;
-    each(150, .1, 40, (x, n, c) => { const y = oy + 62 + c * 40 + Math.sin(S.clock * .7 + n) * 4, k = Math.abs(n) % 3, A = ['#ff7f8a', '#ffb052', '#7f9ff0'][k], B = ['#fff1e6', '#fff3c4', '#dfe8ff'][k];
-      disc(A, x, y, 13); for (const o of [-8, 0, 8]) for (let v = -12; v < 13; v++) { const e = Math.sqrt(169 - v * v) / 13; bar(B, x + o * e - 1, y + v, 3, 1); } for (let v = 0; v < 7; v++) bar(A, x - 7 + v, y + 11 + v, 15 - v * 2, 1); bar('#8a6a50', x - 3, y + 22, 7, 5); bar('#6b4f3a', x - 3, y + 18, 1, 4); bar('#6b4f3a', x + 3, y + 18, 1, 4); });
-    [[-8, .12, '#a3b4e4', 15], [4, .2, '#b2c1ec', 18], [16, .3, '#c2cff3', 20]].forEach(([d, p, c, r], i) => { bar(c, 0, hz + d, W, H); each(r * 1.5, p, 30, (x, n, v) => disc(c, x, hz + d + 2, r - 5 + v * 7 | 0, 2)); });
-    return true;
-  }),
-  caramelo:scene(.12, hz => { // montes de helado, piruletas y bastones
-    each(130, .07, 90, (x, n, c) => { const k = Math.abs(n) % 3, h = 44 + c * 20 | 0, A = ['#ffc1d9', '#c9ecd6', '#e2cdf7'][k], B = ['#f5a3c4', '#aadcbd', '#cbb0ec'][k]; disc(B, x, hz, h, 0); disc(A, x - 3, hz - 2, h - 5, 2); for (let v = -h + 4; v < h - 4; v += 7) bar('#fff6fa', x + v, hz - Math.sqrt(h * h - v * v) + 6 + (v & 3), 2, 3); disc('#e8566f', x, hz - h - 3, 5); bar('#ffd0d8', x - 2, hz - h - 6, 2, 2); });
-    const a = land(hz + 2, 22, 40, .18, '#f7a8c8', '#ffe3ef');
-    each(46, .18, 30, (x, n, c) => { const y = a(x) + 3, h = 22 + c * 14 | 0, k = Math.abs(n) % 4;
-      if (k === 3) { for (let v = 0; v < h; v++) bar((v >> 2) % 2 ? '#ffffff' : '#ee5f78', x, y - v, 4, 1); for (let t = 0; t <= 12; t++) { const u = t / 12 * Math.PI; bar((t >> 1) % 2 ? '#ffffff' : '#ee5f78', x + 6 - Math.cos(u) * 6, y - h - Math.sin(u) * 6, 4, 3); } }
-      else { const A = ['#ff8f6b', '#6ecfe0', '#b48cf0'][k]; bar('#fff6fa', x, y - h, 2, h); disc(A, x, y - h - 7, 10); for (let t = 0; t < 26; t++) { const u = t * .42, v = t * .34; bar('#fff6fa', x + Math.cos(u) * v, y - h - 7 + Math.sin(u) * v, 2, 2); } } });
-  }),
-  hielo:scene(.12, (hz, glow) => { // aurora, picos helados e icebergs
-    for (let x = 0; x < W; x += 4) for (const [c, y0, k, f] of [['#7df5c4', 40, 13, 38], ['#8fb8ff', 58, 10, 29], ['#d59cff', 28, 9, 47]]) { const y = oy + y0 + k * Math.sin((x + S.cam * .05) / f + S.clock * .35), h = 20 + 9 * Math.sin((x - S.cam * .05) / 13 + S.clock * .8); for (let v = 0; v < 4; v++) glow(c, x, y + v * h / 4, 4, Math.ceil(h / 4), .1 + v * .09); }
-    each(74, .07, 70, (x, n, c) => { const h = 46 + c * 38 | 0; cone('#b9dcf5', x, hz, 78, h, '#93bfe6'); cone('#ffffff', x, hz - h + (h * .35 | 0), 27, h * .35 | 0, '#dbeefc'); });
-    const a = land(hz + 2, 14, 44, .15, '#d8edfa', '#ffffff');
-    each(112, .15, 30, (x, n, c) => { if (c > .4) { const y = a(x) + 3; disc('#f5fbff', x, y, 13, 0); disc('#cfe4f4', x + 3, y, 10, 0); disc('#f5fbff', x - 1, y - 1, 11, 0); bar('#4f7fae', x - 4, y - 6, 8, 6); for (const v of [4, 8]) bar('#c3dcef', x - 11, y - v, 6, 1); glow('#ffc862', x - 2, y - 4, 4, 4); } });
-    each(96, .3, 50, (x, n, c) => { const h = 16 + c * 16 | 0; for (let v = 0; v < h; v++) { const w = 12 + v * 1.3 | 0; bar('#eaf7ff', x - w / 2, hz + 8 - h + v, w, 1); bar('#a5d3f0', x + w * .12, hz + 8 - h + v, Math.ceil(w * .38), 1); } });
-  }),
-  volcan:scene(.08, (hz, glow) => { // volcanes en erupción bajo un cielo de ceniza
-    q.globalAlpha = .55; for (let k = 0; k < 10; k++) bar(css(mix([58, 32, 50], [196, 74, 48], k / 9)), 0, k * Math.ceil(hz / 10), W, Math.ceil(hz / 10)); q.globalAlpha = 1;
-    each(250, .08, 130, (x, n, c) => { const h = 74 + c * 20 | 0, t = hz - h;
-      for (let k = 0; k < 9; k++) { const u = (S.clock * .12 + k / 9) % 1; q.globalAlpha = .75 * (1 - u); disc(k % 2 ? '#6d5661' : '#584652', x + u * 40 + Math.sin(k * 2 + n) * 5 * u, t - 4 - u * 66, 6 + u * 13 | 0); } q.globalAlpha = 1;
-      for (let v = 0; v < h; v++) { const w = 20 + v * 1.55 + v * v * .008 | 0; bar('#6a4a58', x - w / 2, t + v, w, 1); bar('#513745', x + w * .1, t + v, Math.ceil(w * .4), 1); }
-      for (const [d, l, z] of [[-3, .85, 2], [5, .55, 1], [-8, .4, 3]]) for (let v = 0; v < h * l; v += 2) glow(v % 8 < 4 ? '#ff8a2e' : '#ffb347', x + d + d * v * .05 + Math.sin(v * .16 + z) * 3, t + v, 3, 2);
-      glow('#ffd86b', x - 9, t, 18, 2);
-      for (let k = 0; k < 12; k++) { const u = (S.clock * .55 + chance(k + n * 13)) % 1, vx = (chance(k * 3 + 7) - .5) * 80; glow(k % 3 ? '#ff8a2e' : '#ffe08a', x + vx * u, t - 80 * u + 96 * u * u, 2, 2); } });
-    const a = land(hz + 2, 20, 27, .2, '#4a333f', '#6d4c56');
-    each(58, .2, 20, (x, n, c) => { const y = a(x) + 3, h = 12 + c * 14 | 0; cone('#3b2934', x, y, 13, h, '#2f202a'); });
-    each(76, .2, 20, x => { for (let k = 0; k < 16; k += 2) glow('#ff7a2e', x + k, a(clamp(x + k, 0, W)) + 6 + (k >> 2) % 2, 2, 2); });
-  }),
-  tuberias:scene(.2, (hz, glow) => { // ciudad de cañerías: depósitos de agua, tubos de cobre y vapor
-    each(92, .07, 50, (x, n, c) => { const h = 60 + c * 34 | 0, w = 40; bar('#8f9cc4', x - 20, hz - h, w, h); bar('#7a87b0', x + 8, hz - h, 12, h); bar('#a9b5d8', x - 23, hz - h - 3, w + 6, 4); for (let v = 8; v < h - 8; v += 13) for (const k of [-14, -4, 6]) if (chance(n * 9 + v + k) > .35) glow('#ffe39a', x + k, hz - h + v, 4, 6); });
-    each(128, .14, 50, (x, n, c) => { const y = hz - 48 - c * 14 | 0; for (const k of [-15, 0, 13]) bar('#6c5a72', x + k, y + 24, 3, hz - y); bar('#6c5a72', x - 15, y + 38, 31, 2); bar('#a9685a', x - 19, y, 38, 26); bar('#8a5050', x + 7, y, 12, 26); for (const v of [5, 18]) bar('#d9a08a', x - 19, y + v, 38, 2); cone('#5f7fa8', x, y, 46, 12, '#4d6a92'); });
-    const T = (y, c, d, l) => { bar(d, 0, y, W, 8); bar(c, 0, y + 1, W, 5); bar(l, 0, y + 2, W, 1); };
-    T(hz - 30, '#d08a5a', '#8a5240', '#f5c79a'); T(hz - 14, '#5fa8a0', '#3a736f', '#a5dcd2');
-    each(64, .24, 30, (x, n, c) => { const k = Math.abs(n) % 3; for (const y of [hz - 32, hz - 16]) { bar('#7a4638', x - 4, y, 6, 12); bar('#e8ab78', x - 3, y + 1, 2, 10); }
-      if (k === 0) { bar('#8a5240', x + 14, hz - 54, 10, 54); bar('#d08a5a', x + 15, hz - 54, 7, 54); bar('#f5c79a', x + 17, hz - 54, 1, 54); bar('#8a5240', x + 12, hz - 57, 14, 5); for (let v = 0; v < 5; v++) { const u = (S.clock * .5 + v / 5 + c) % 1; q.globalAlpha = .6 * (1 - u); disc('#ffffff', x + 19 + Math.sin(u * 6 + n) * 4, hz - 60 - u * 32, 3 + u * 6 | 0); } q.globalAlpha = 1; }
-      if (k === 1) { disc('#4a3a4c', x + 18, hz - 27, 8); disc('#f7f1e0', x + 18, hz - 27, 6); const t = -2.2 + Math.sin(S.clock * 1.3 + n) * .9; for (let v = 0; v < 5; v++) bar('#d9483b', x + 18 + Math.cos(t) * v, hz - 27 + Math.sin(t) * v, 1, 1); }
-      if (k === 2) { disc('#d9483b', x + 18, hz - 26, 7); disc('#5a3040', x + 18, hz - 26, 4); bar('#d9483b', x + 12, hz - 27, 13, 2); bar('#d9483b', x + 17, hz - 32, 2, 13); } });
-  }),
-  atletismo:scene(.1, (hz, glow) => { // estadio lleno, con focos y banderas
-    const p = .12, cam = Math.floor(S.cam * p), y0 = hz - 66;
-    each(140, p, 30, x => { bar('#8a94b0', x, y0 - 34, 4, 40); bar('#aab4cc', x + 1, y0 - 34, 1, 40); bar('#59627c', x - 13, y0 - 46, 30, 14); for (let k = 0; k < 8; k++) glow('#fffbe0', x - 11 + k % 4 * 7, y0 - 44 + (k >> 2) * 6, 5, 4); });
-    bar('#e4e9f4', 0, y0 - 4, W, 5); bar('#aab4cc', 0, y0 + 1, W, 2); bar('#59627c', 0, y0 + 3, W, 63);
-    for (let r = 0; r < 8; r++) { const y = y0 + 6 + r * 6 + (r > 3 ? 6 : 0); bar(r % 2 ? '#6d7793' : '#66708c', 0, y, W, 6);
-      for (let x = -(cam % 5) - 5, n = Math.floor(cam / 5) - 1; x < W; x += 5, n++) { const v = chance(n * 3.1 + r * 17); if (v < .16) continue; const up = Math.sin(n * .11 - S.clock * 2.6) > .86 ? 2 : 0; bar(['#e8736b', '#f0c65a', '#6fa3e0', '#f2f4fa', '#7fc08a', '#c08fd6'][v * 97 % 6 | 0], x, y + 2 - up, 3, 4); bar(['#f0c6a0', '#b88460', '#8a5f48'][v * 53 % 3 | 0], x, y - up, 3, 2); } }
-    bar('#c9d2e4', 0, y0 + 30, W, 5); each(48, p, 40, (x, n) => bar(['#4f86c9', '#d9685a', '#e0b04a', '#58a574'][Math.abs(n) % 4], x, y0 + 31, 26, 3));
-    each(70, p, 20, (x, n) => flag(['#e8736b', '#f0c65a', '#6fa3e0', '#7fc08a'][Math.abs(n) % 4], x, y0 - 4, 15, n));
-    bar('#6cb872', 0, hz - 10, W, 12); bar('#d87a5c', 0, hz - 5, W, 5); bar('#f2d9cc', 0, hz - 3, W, 1);
-  }),
-  f1:scene(.14, (hz, glow) => { // circuito urbano: rascacielos, tribunas y otros coches por la recta
-    each(38, .06, 40, (x, n, c) => { const h = 40 + c * 46 | 0, w = 24 + chance(n + 9) * 10 | 0; bar(n % 2 ? '#94a8cc' : '#a5b7d6', x - 12, hz - h, w, h); bar('#8295ba', x - 12 + w - 6, hz - h, 6, h); for (let v = 5; v < h - 30; v += 6) for (let k = 3; k < w - 8; k += 5) if (chance(n * 7 + v * 3 + k) > .5) glow('#ffe9a8', x - 12 + k, hz - h + v, 2, 3); });
-    each(190, .15, 80, (x, n) => { bar('#dfe5f0', x - 52, hz - 52, 104, 4); for (const k of [-48, 0, 46]) bar('#8a94b0', x + k, hz - 48, 2, 30); for (let r = 0; r < 5; r++) { bar(r % 2 ? '#5d6784' : '#67718f', x - 50 + r * 1, hz - 38 + r * 5, 100, 5); for (let k = 0; k < 24; k++) { const v = chance(k * 5 + r * 31 + n); if (v > .25) bar(['#e8736b', '#f0c65a', '#f2f4fa', '#6fa3e0'][v * 91 % 4 | 0], x - 48 + k * 4, hz - 38 + r * 5 + (Math.sin(S.clock * 7 + k * 2 + r) > .7 ? 0 : 1), 2, 3); } } for (const k of [-50, -17, 17, 50]) flag(k & 1 ? '#f0c65a' : '#e8736b', x + k, hz - 52, 12, k); });
-    bar('#6d7389', 0, hz - 13, W, 14); bar('#8b91a6', 0, hz - 13, W, 1);
-    for (let k = 0; k < 3; k++) { const l = W + 260, x = mod(S.clock * (150 + k * 34) + k * 211 - S.cam * .15, l) - 40, c = ['#4fae7a', '#f08a3c', '#4f86c9'][k], y = hz - 6; bar(c, x + 4, y - 4, 20, 4); bar(c, x, y - 7, 3, 5); bar(c, x + 9, y - 6, 7, 2); bar('#f2f4fa', x + 14, y - 7, 3, 2); bar('#2a2745', x + 3, y - 2, 5, 4); bar('#2a2745', x + 18, y - 2, 5, 4); bar('#e8edf7', x + 24, y - 1, 4, 1); }
-    for (let x = -(Math.floor(S.cam * .24) % 16); x < W; x += 16) { bar('#e8736b', x, hz - 2, 8, 4); bar('#f7f8fc', x + 8, hz - 2, 8, 4); }
-  }),
-  motocross:scene(.16, hz => { // cañón de roca, saltos de tierra y motos a lo lejos
-    each(150, .06, 80, (x, n, c) => { const h = 42 + c * 30 | 0, w = 66 + chance(n + 4) * 40 | 0; for (let v = 0; v < h; v++) { const o = w / 2 + Math.max(0, v - h * .55) * .9 + (v % 11 > 7 ? 2 : 0) | 0, C = [['#d9946b', '#bf7a58'], ['#cc8460', '#b06c4e'], ['#e0a47c', '#c78b66']][(v / 9 | 0) % 3]; bar(C[0], x - o, hz - h + v, o * 2, 1); bar(C[1], x + o * .3, hz - h + v, Math.ceil(o * .7), 1); } });
-    const a = land(hz - 2, 22, 30, .15, '#c98d5c', '#e2b080');
-    each(54, .15, 20, (x, n, c) => { const y = a(x) + 2; if (c > .5) { bar('#6f8f56', x, y - 16, 4, 16); bar('#6f8f56', x - 5, y - 11, 5, 3); bar('#6f8f56', x - 5, y - 15, 3, 5); bar('#6f8f56', x + 4, y - 8, 5, 3); bar('#6f8f56', x + 7, y - 13, 3, 6); } else { disc('#a8714a', x, y, 6, 0); disc('#bd8459', x - 1, y, 4, 0); } });
-    const G = 170, hop = x => { const f = mod(x + S.cam * .26, G) / G; return hz + 4 - 7 - (f < .3 ? 24 * (f / .3) ** 1.7 : f < .42 ? 24 * (1 - (f - .3) / .12) : 3 * Math.sin((f - .42) * 16)); };
-    for (let x = 0; x < W; x += 2) { const y = Math.round(hop(x)); bar('#a5683f', x, y, 2, H - y); bar('#c98a58', x, y, 2, 2); if ((x + Math.floor(S.cam * .26)) % 22 < 6) bar('#8c5633', x, y + 6, 2, 2); }
-    for (let k = 0; k < 2; k++) { const l = W + 240, x = mod(S.clock * (62 + k * 15) + k * 190 - S.cam * .1, l) - 30, f = mod(x + S.cam * .26, G) / G, y = f > .28 && f < .72 ? hz + 4 - 31 - 26 * Math.sin((f - .28) / .44 * Math.PI) + 21 * (f - .28) / .44 : hop(x), c = ['#4f86c9', '#58a574'][k]; disc('#3a2c38', x - 5, y - 3, 3); disc('#3a2c38', x + 6, y - 3, 3); bar(c, x - 6, y - 8, 11, 3); bar('#f2f4fa', x - 2, y - 13, 5, 6); disc(c, x + 2, y - 16, 3); if (f <= .28 || f >= .72) for (let v = 0; v < 4; v++) { q.globalAlpha = .5 - v * .1; disc('#e2b890', x - 11 - v * 5, y - 2 - v, 2 + (v >> 1)); } q.globalAlpha = 1; }
-    each(85, .26, 20, (x, n) => flag(['#e8736b', '#f0c65a', '#f2f4fa'][Math.abs(n) % 3], x, hop(x) + 2, 16, n));
-  }),
-  granja:scene(.16, (hz, glow) => { // campos de labor, granero, silo y un tractor
-    land(hz - 14, 34, 60, .06, '#a9cf9f', '#bddcb0');
-    const a = land(hz - 2, 28, 52, .13, '#e3cf74', '#f2e39a'), cam = Math.floor(S.cam * .13);
-    for (let x = 0; x < W; x += 2) { const u = Math.floor((x + cam) / 92), y = a(x); if (mod(u, 3) === 1) { bar('#8fc46a', x, y + 2, 2, 40); if ((x + cam) % 8 < 3) bar('#6fa850', x, y + 3, 2, 40); } else if ((x + cam) % 10 < 3) bar('#cdb458', x, y + 3, 2, 40); }
-    each(210, .13, 70, (x, n) => { const y = a(x) + 4; bar('#b9c1cf', x + 25, y - 46, 14, 46); bar('#98a2b4', x + 34, y - 46, 5, 46); disc('#d5dbe6', x + 32, y - 46, 7, 0); for (let v = 8; v < 46; v += 9) bar('#98a2b4', x + 25, y - 46 + v, 14, 1);
-      bar('#c0544c', x - 22, y - 24, 44, 24); bar('#a3443f', x + 12, y - 24, 10, 24); for (let v = 0; v < 14; v++) { const w = v < 6 ? 14 + v * 4 : 36 + (v - 6) * 2; bar('#8a5a58', x - w / 2, y - 38 + v, w, 1); } bar('#fbf3e8', x - 9, y - 16, 18, 16); bar('#c0544c', x - 7, y - 14, 14, 14); for (let v = 0; v < 14; v++) { bar('#fbf3e8', x - 7 + v, y - 14 + v, 1, 1); bar('#fbf3e8', x + 6 - v, y - 14 + v, 1, 1); } glow('#ffe39a', x - 3, y - 29, 6, 5); });
-    each(120, .13, 20, (x, n, c) => { const y = a(x) + 3; if (c > .35) tree(x, y, 6 + c * 3 | 0, '#7fb765', '#629a52'); });
-    const l = W + 160, x = mod(S.clock * 11 - S.cam * .2, l) - 50, b = land(hz + 5, 16, 40, .22, '#86bb5c', '#a3d273'), y = b(clamp(x + 8, 0, W)) + 2;
-    bar('#d9583f', x + 6, y - 13, 16, 7); bar('#d9583f', x - 4, y - 21, 11, 2); bar('#4a4458', x - 3, y - 19, 1, 9); bar('#4a4458', x + 5, y - 19, 1, 9); bar('#d9583f', x - 4, y - 12, 11, 6); bar('#4a4458', x + 17, y - 19, 2, 6); disc('#3a3448', x, y - 6, 6); disc('#f0c65a', x, y - 6, 2); disc('#3a3448', x + 18, y - 4, 4); disc('#f0c65a', x + 18, y - 4, 1);
-    for (let v = 0; v < 4; v++) { const u = (S.clock * .7 + v / 4) % 1; q.globalAlpha = .5 * (1 - u); disc('#f2f2f2', x + 17 - u * 12, y - 21 - u * 14, 1 + u * 3 | 0); } q.globalAlpha = 1;
-    for (let k = -(Math.floor(S.cam * .22) % 12); k < W; k += 12) { const v = b(clamp(k, 0, W)); bar('#f7efe0', k, v - 4, 2, 9); bar('#f7efe0', k, v - 2, 12, 1); bar('#f7efe0', k, v + 1, 12, 1); }
-  })
-});
-
 function draw() {
   oy = small && H < 216 ? Math.round(clamp(H * .64 - S.ref, H - 216, 0)) : base;
   oy += Math.max(0, Math.round(30 - S.y - oy)); // en los saltos muy altos la cámara sube con Johnny
@@ -941,7 +809,7 @@ function draw() {
   }
   g.fillStyle = css(far);
   const sp2 = Math.max(W + 240, 800);
-  if (S.world.back === 'code' || S.world.back === 'ship') for (const h of HILLS) { const x = Math.floor(mod(h.x - S.cam * .22, sp2)) - 120; for (let k = 0; k < h.w; k += 2) { const e = Math.sin(k / h.w * Math.PI); const t = Math.round(h.h * Math.sqrt(e) + Math.sin(k * .5) * 1.5 * e); g.fillRect(x + k, hz - t, 2, t); } }
+  if (S.world.back !== 'desert') for (const h of HILLS) { const x = Math.floor(mod(h.x - S.cam * .22, sp2)) - 120; for (let k = 0; k < h.w; k += 2) { const e = Math.sin(k / h.w * Math.PI); const t = Math.round(h.h * Math.sqrt(e) + Math.sin(k * .5) * 1.5 * e); g.fillRect(x + k, hz - t, 2, t); } }
   // Si el fondo ya cubre el mar del horizonte, no se pinta.
   if (!(S.world.back && BACK[S.world.back](hz, top, low, stars))) {
     g.fillStyle = css(sea); g.fillRect(0, hz, W, H - hz);
