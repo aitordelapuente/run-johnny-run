@@ -31,7 +31,11 @@ h1{font-weight:700;font-size:clamp(42px,10vmin,84px);line-height:1;margin:0 0 12
 #go:disabled{opacity:.6;cursor:default}
 #acts{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:14px}
 #alt{height:52px}
-#ver{position:fixed;right:16px;bottom:14px;font-size:16px;text-shadow:0 2px var(--ink),0 -2px var(--ink),2px 0 var(--ink),-2px 0 var(--ink)}
+#foot{position:fixed;inset:auto 16px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;pointer-events:none}
+#foot button{font-size:17px}
+#info{margin:0 auto;padding:12px 18px;width:min(100%,620px);max-height:calc(100dvh - 270px);min-height:120px;overflow-y:auto;text-align:left;background:#1d1b3af2;border:3px solid #fff;pointer-events:auto;font-size:18px;line-height:1.35}
+#info div{margin:0 0 10px}#info div:last-child{margin:0}
+#ver{margin-left:auto;font-size:16px;text-shadow:0 2px var(--ink),0 -2px var(--ink),2px 0 var(--ink),-2px 0 var(--ink)}
 #entry{display:flex;justify-content:center;gap:12px;margin:12px 0;pointer-events:auto}
 #entry div{display:flex;flex-direction:column;gap:8px}
 #entry button{width:64px;padding:0;font-size:20px}
@@ -44,7 +48,7 @@ h1{font-weight:700;font-size:clamp(42px,10vmin,84px);line-height:1;margin:0 0 12
 #board li.none{display:block;text-align:center}
 #panel.full{top:max(72px,9%)}#panel.full h1{font-size:clamp(34px,7vmin,60px)}
 [hidden]{display:none!important}
-@media(max-height:460px){#panel{top:9%}h1{font-size:38px;margin-bottom:6px}#panel p{margin-bottom:2px}
+@media(max-height:460px){#info{max-height:calc(100dvh - 190px);font-size:17px}#panel{top:9%}h1{font-size:38px;margin-bottom:6px}#panel p{margin-bottom:2px}
 #panel.full{top:8px}#panel.full h1{font-size:28px;margin-bottom:4px}#panel.full p{font-size:13px}
 #toast{top:58px;line-height:1.5}#acts{margin-top:8px}#acts button{height:44px}
 #entry{margin:4px 0;gap:20px}#entry div{flex-direction:row;gap:4px}#entry button{width:44px;height:50px}#entry .ch{font-size:26px}
@@ -61,9 +65,14 @@ h1{font-weight:700;font-size:clamp(42px,10vmin,84px);line-height:1;margin:0 0 12
     <button id="mute" aria-label="Sonido (M)" title="Sonido (M)" aria-pressed="true"></button>
   </div>
 </header>
-<div id="panel"><h1 id="title">Run Johnny Run</h1><p id="msg">Salta de isla en isla y aguanta sin caer al mar.</p><div id="entry" role="group" aria-label="Tus tres letras" hidden></div><ol id="board" hidden></ol><p id="msg2" role="status"></p><div id="acts"><button id="go">Espacio para jugar</button><button id="alt">Mejores tiempos</button></div></div>
+<div id="panel"><h1 id="title">Run Johnny Run</h1><p id="msg">Salta de isla en isla y aguanta sin caer al mar.</p><div id="entry" role="group" aria-label="Tus tres letras" hidden></div><ol id="board" hidden></ol>
+<div id="info" tabindex="0" hidden>
+<div><b>De cada partida se guarda</b> la fecha, el tiempo, la versión, si terminó, el país, la región y la ciudad aproximados según la conexión, el navegador, el sistema, el tipo de dispositivo, el idioma y el sitio desde el que llegas.</div>
+<div><b>Tu IP no se guarda.</b> Solo se usa para calcular la ciudad y contar los jugadores distintos de cada día. No se usan cookies ni el GPS, y no se sabe si vuelves otro día.</div>
+<div>Si guardas un tiempo, tus 3 letras se ven en la tabla. Tu récord, tus letras y el silencio se recuerdan solo en este navegador.</div>
+</div><p id="msg2" role="status"></p><div id="acts"><button id="go">Espacio para jugar</button><button id="alt">Mejores tiempos</button></div></div>
 <div id="toast" hidden></div>
-<div id="ver">v1.3</div>
+<div id="foot"><button id="what" hidden>Privacidad</button><div id="ver">v1.3</div></div>
 <script>
 {
 const VERSION = '1.3';                   // se muestra en la bienvenida y se guarda con cada registro
@@ -191,7 +200,7 @@ const WINGS = [paint(['ww........', 'wwww......', 'wwwwww....', '.wwwwwww..', '.
 
 /* ---------- Estado ---------- */
 let best = 0; try { best = +localStorage.getItem('rjr-best') || 0; } catch {}
-const S = {mode:'menu', t:0, steps:0, pace:0, world:WORLDS[0], bag:[], toast:0, box:null, boxAt:0, boxes:0, gifts:[], power:'', powT:0, powE:0, extra:false, flap:0, santa:0, lives:LIVES, cam:0, px:80, y:0, vy:0, ground:true, air:0, buf:0, hold:false, plats:[], bits:[], iris:0, wait:0, zoom:1, ref:150, clock:0, step:0, squash:0};
+const S = {mode:'menu', t:0, steps:0, pace:0, world:WORLDS[0], bag:[], toast:0, box:null, boxAt:Infinity, boxes:0, gifts:[], power:'', powT:0, powE:0, extra:false, flap:0, santa:0, lives:LIVES, cam:0, px:80, y:0, vy:0, ground:true, air:0, buf:0, hold:false, plats:[], bits:[], iris:0, wait:0, zoom:1, ref:150, clock:0, step:0, squash:0};
 const effort = () => S.pace / STEPS; // de 0 a 1
 // Doble velocidad: sube y baja en seis décimas. `later` permite preguntar por dentro de unos segundos.
 const boost = (later = 0) => S.power === 'run' ? 1 + clamp(Math.min(S.powE + later, S.powT - later) / .6, 0, 1) : 1;
@@ -319,15 +328,24 @@ async function api(body) {
   R.online = true; R.top = d.scores.slice(0, 10); return d;
 }
 async function load() { try { await api(); } catch { R.online = false; } if (S.mode === 'menu' || S.mode === 'over') ui(); }
-// Registro anónimo de cada partida: empieza ('start'), termina ('end') o se queda a medias ('leave').
-// Sin datos del jugador, y si falla no pasa nada: el juego no espera la respuesta.
-function track(state) {
+// De dónde viene la visita: ?ref= o el sitio anterior, sin la página concreta, y los parámetros de campaña.
+const ORIGIN = (() => {
+  const o = {}, q = new URLSearchParams(location.search);
+  try { const u = new URL(document.referrer); if (/^https?:$/.test(u.protocol)) o.referrer = u.origin; } catch {}
+  o.referrer = (q.get('ref')?.trim() || o.referrer)?.slice(0, 200);
+  for (const k of ['utm_source', 'utm_medium', 'utm_campaign']) o[k] = q.get(k)?.trim().slice(0, 100) || undefined;
+  return o;
+})();
+function post(data, closing) {
   try {
-    const body = JSON.stringify({game:GAME, run_id:R.run, state, version:VERSION, device:TOUCH ? 'mobile' : 'desktop', time_ms:Math.round(S.t * 1000)});
-    if (state === 'leave' && navigator.sendBeacon?.(PLAYS, new Blob([body], {type:'application/json'}))) return;
+    const body = JSON.stringify(data);
+    if (closing && navigator.sendBeacon?.(PLAYS, new Blob([body], {type:'application/json'}))) return;
     fetch(PLAYS, {method:'POST', headers:{'Content-Type':'application/json'}, body, keepalive:true}).catch(() => {});
   } catch {}
 }
+// Registro de cada partida, sin cookies ni identificador del jugador: empieza ('start'), termina ('end') o se queda a medias ('leave').
+// Si falla no pasa nada: el juego no espera la respuesta.
+const track = state => post({game:GAME, run_id:R.run, state, version:VERSION, device:TOUCH ? 'mobile' : 'desktop', time_ms:Math.round(S.t * 1000), ...ORIGIN}, state === 'leave');
 async function save() {
   if (R.step !== 'entry') return;
   const name = R.name.join('');
@@ -629,16 +647,17 @@ function ui() {
   $('time').hidden = !live && m !== 'pause'; $('pause').hidden = !live;
   $('panel').hidden = live; $('toast').hidden = !live || S.toast <= 0;
   const rec = best ? `Récord: ${fmt(best)}` : '';
-  const entry = m === 'over' && R.step !== 'done', table = (m === 'menu' && R.board) || (m === 'over' && !entry && R.online);
+  const entry = m === 'over' && R.step !== 'done', info = m === 'menu' && R.board === 'info', table = (m === 'menu' && R.board === 'top') || (m === 'over' && !entry && R.online);
   const first = R.top[0] && `Mejor tiempo: ${row(R.top[0]).name} ${row(R.top[0]).time}`, held = `Has aguantado ${fmt(S.t)}`;
   // título, texto, segundo texto, botón principal, botón secundario
-  const T = m === 'menu' ? (R.board ? ['Mejores tiempos', '', '', 'Espacio para jugar', 'Volver']
+  const T = m === 'menu' ? (R.board ? [info ? 'Privacidad' : 'Mejores tiempos', '', '', 'Espacio para jugar', 'Volver']
       : ['Run Johnny Run', 'Salta de isla en isla y aguanta sin caer al mar.', first || rec || 'Mantén pulsado para saltar más alto.', 'Espacio para jugar', 'Mejores tiempos'])
     : m === 'pause' ? ['Pausa', '', '', 'Espacio para seguir', '']
     : entry ? [S.record ? '¡Nuevo récord!' : 'Fin de la partida', held, R.note || (TOUCH ? 'Pon tus 3 letras' : 'Escribe tus 3 letras y pulsa Intro'), 'Guardar', 'No guardar']
     : m === 'over' ? [R.rank ? `Puesto ${R.rank}` : S.record ? '¡Nuevo récord!' : 'Fin de la partida', held, table || S.record ? '' : rec, 'Espacio para repetir', ''] : null;
-  $('panel').classList.toggle('full', table || entry);
+  $('panel').classList.toggle('full', table || entry || info);
   $('ver').textContent = 'v' + VERSION; $('ver').hidden = m !== 'menu';
+  $('what').hidden = m !== 'menu' || info; $('info').hidden = !info;
   if (T) {
     if (TOUCH) T[3] = T[3].replace('Espacio', 'Toca');
     ['title', 'msg', 'msg2', 'go', 'alt'].forEach((id, i) => { if ($(id).textContent !== T[i]) $(id).textContent = T[i]; $(id).hidden = !T[i]; });
@@ -685,7 +704,8 @@ addEventListener('keyup', e => { if (e.code === 'Space') { e.preventDefault(); r
 cv.addEventListener('pointerdown', e => { e.preventDefault(); window.focus(); press(); });
 addEventListener('pointerup', release); addEventListener('pointercancel', release);
 $('go').onclick = e => { e.currentTarget.blur(); if (S.mode === 'over' && performance.now() - S.wait < 600) return; if (S.mode === 'over' && R.step === 'entry') save(); else press(); };
-$('alt').onclick = e => { e.currentTarget.blur(); if (S.mode === 'menu') { R.board = !R.board; ui(); if (R.board) load(); } else if (performance.now() - S.wait > 600) skip(); };
+$('alt').onclick = e => { e.currentTarget.blur(); if (S.mode === 'menu') { R.board = R.board ? false : 'top'; ui(); if (R.board) load(); } else if (performance.now() - S.wait > 600) skip(); };
+$('what').onclick = e => { e.currentTarget.blur(); R.board = 'info'; ui(); };
 $('pause').onclick = e => { e.currentTarget.blur(); pause(); };
 $('mute').onclick = e => { e.currentTarget.blur(); mute(); };
 addEventListener('blur', pause);
