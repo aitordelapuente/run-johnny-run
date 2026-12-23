@@ -32,7 +32,7 @@ La melodía es original y suena con Web Audio, sin archivos de sonido. Las notas
 
 En cada mundo aparece una caja flotando sobre una isla. Cogerla es opcional y da uno de estos efectos al azar durante 25 segundos (`POWER_TIME`):
 
-- **Papá Noel:** Johnny va disfrazado y nieva.
+- **Papá Noel:** Johnny va disfrazado y nieva. Se pierde al caer al agua, como los demás efectos.
 - **Volar:** cada pulsación es un aleteo. Al acabar, las alas aguantan hasta que hay una isla donde caer.
 - **Doble velocidad:** corre al doble de la velocidad de ese momento.
 - **Supersalto:** el salto es el doble de alto y de largo.

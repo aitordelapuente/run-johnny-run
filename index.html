@@ -482,7 +482,7 @@ function tick(dt) {
     }
   }
   if (S.y > SEA + 16) {
-    S.lives--; S.boxes = 0; S.mode = 'sunk'; S.wait = 0; S.moved = false;
+    S.lives--; S.boxes = 0; S.santa = 0; S.mode = 'sunk'; S.wait = 0; S.moved = false;
     puff(x, SEA, 26, '#fff', 90, 230); puff(x, SEA, 14, '#7fe3f5', 60, 180);
     beep(420, 60, .45, 'sawtooth', .05); ui();
   }
