@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Run Johnny Run</title>
-<meta name="claude:search" content="Juego de plataformas infinito en pixel art para el navegador. Johnny corre sobre islas flotantes que avanzan de derecha a izquierda; se salta con la barra espaciadora o tocando la pantalla, sin caer al mar. Tres vidas, cronómetro y récord. Endless runner, arcade retro.">
+<meta name="claude:search" content="Juego de plataformas infinito en pixel art para el navegador. Johnny corre sobre islas flotantes que avanzan de derecha a izquierda; se salta con la barra espaciadora o tocando la pantalla, sin caer al mar. Tres vidas, cronómetro, récord y música chiptune. Endless runner, arcade retro.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap">
 <style>
 *{box-sizing:border-box}
@@ -145,18 +145,86 @@ function place() {
   S.plats = []; add(S.cam - 30, Math.max(W * .85, S.px + 190), 150); S.main = S.first = S.plats[0];
   S.y = 150; S.vy = 0; S.ground = true; S.air = S.buf = 0; S.bits = []; grow();
 }
-function start() { S.t = S.hard = 0; S.lives = LIVES; S.mode = 'play'; place(); ui(); }
+function start() { S.t = S.hard = 0; S.lives = LIVES; S.mode = 'play'; band.i = 0; place(); ui(); }
 
 /* ---------- Sonido ---------- */
-let ac, on = true; try { on = localStorage.getItem('rjr-mute') !== '1'; } catch {}
+let ac, on = true;
+const audio = () => { ac ??= new AudioContext(); if (ac.state === 'suspended') ac.resume().catch(() => {}); return ac; }; try { on = localStorage.getItem('rjr-mute') !== '1'; } catch {}
 function beep(f1, f2, dur, type = 'square', vol = .05, at = 0) {
   if (!on) return;
   try {
-    ac ??= new AudioContext(); if (ac.state === 'suspended') ac.resume().catch(() => {});
-    const t = ac.currentTime + at, o = ac.createOscillator(), v = ac.createGain();
+    const t = audio().currentTime + at, o = ac.createOscillator(), v = ac.createGain();
     o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
     v.gain.setValueAtTime(vol, t); v.gain.exponentialRampToValueAtTime(.0001, t + dur);
     o.connect(v).connect(ac.destination); o.start(t); o.stop(t + dur);
+  } catch {}
+}
+
+/* ---------- Música: melodía original en re mayor, 8 corcheas por compás ---------- */
+const MUSIC = .8;                        // volumen de la música, de 0 a 1
+const TUNE = {                           // '.' silencio, '-' alarga la nota anterior
+  A:['A4 . D5 F#5 . E5 D5 .', 'B4 - D5 . B4 . F#5 -', 'G5 . F#5 D5 . B4 D5 .', 'E5 - C#5 . A4 - . .',
+     'A4 . D5 F#5 . A5 F#5 .', 'C#5 - F#5 . A5 . F#5 -', 'G5 F#5 E5 . E5 F#5 G5 E5', 'D5 - - . D5 . . .'],
+  B:['B5 - . G5 A5 . B5 .', 'A5 - . E5 F#5 . A5 .', 'F#5 . A5 . C#6 - A5 .', 'B5 - F#5 . D5 - . .',
+     'G5 . B5 G5 . D5 G5 .', 'E5 . A5 E5 . C#5 E5 .', 'F#5 E5 D5 . A4 . D5 .', 'E5 - C#5 . A4 B4 C#5 .']
+};
+const CHORDS = {A:['D', 'Bm', 'G', 'A', 'D', 'F#m', 'G', 'D'], B:['G', 'A', 'F#m', 'Bm', 'G', 'A', 'D', 'A']};
+const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const hertz = m => 440 * 2 ** ((m - 69) / 12);
+const midi = s => NAMES.indexOf(s.slice(0, -1)) + 12 * (+s.at(-1) + 1);
+const SONG = [...'AABA'].flatMap(k => TUNE[k].flatMap((bar, i) => {
+  const ch = CHORDS[k][i], minor = ch.endsWith('m'), root = NAMES.indexOf(ch.replace('m', ''));
+  const bass = 36 + root, tri = [0, minor ? 3 : 4, 7].map(v => 60 + root + v - (root > 7 ? 12 : 0));
+  const notes = bar.split(' ');
+  return notes.map((n, e) => {
+    let len = 1; while (notes[e + len] === '-') len++;
+    return {lead:/[A-G]/.test(n) ? midi(n) : 0, len, bass:e % 2 ? (e === 3 || e === 7 ? bass + 12 : 0) : e === 4 ? bass + 7 : bass, chord:e % 2 ? tri[(e >> 1) % 3] : 0, kick:e % 4 === 0, snare:e % 4 === 2};
+  });
+}));
+const band = {i:0, next:0, out:null};
+function tone(f, t, dur, vol, wave) {
+  const o = ac.createOscillator(), v = ac.createGain();
+  if (typeof wave === 'string') o.type = wave; else o.setPeriodicWave(wave);
+  o.frequency.setValueAtTime(f, t);
+  v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(vol, t + .006);
+  v.gain.setValueAtTime(vol, t + dur * .55); v.gain.linearRampToValueAtTime(0, t + dur);
+  o.connect(v).connect(band.out); o.start(t); o.stop(t + dur); return o;
+}
+function hiss(t, dur, vol, freq) {
+  const n = ac.createBufferSource(), f = ac.createBiquadFilter(), v = ac.createGain();
+  n.buffer = band.noise; f.type = 'highpass'; f.frequency.value = freq;
+  v.gain.setValueAtTime(vol, t); v.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  n.connect(f).connect(v).connect(band.out); n.start(t, Math.random() * .5, dur);
+}
+function tune(n, t, d) {
+  if (n.lead) tone(hertz(n.lead), t, d * n.len * .92, .04, band.pulse);
+  if (n.chord) tone(hertz(n.chord), t, d * .5, .016, 'square');
+  if (n.bass) tone(hertz(n.bass), t, d * .85, .1, 'triangle');
+  if (n.kick) tone(150, t, .1, .13, 'triangle').frequency.exponentialRampToValueAtTime(45, t + .09);
+  hiss(t, n.snare ? .1 : .03, n.snare ? .05 : .014, n.snare ? 1800 : 7000);
+}
+function hush() { // corta también las notas ya programadas
+  if (!band.out) return;
+  const o = band.out; band.out = null;
+  o.gain.setTargetAtTime(0, ac.currentTime, .015); setTimeout(() => o.disconnect(), 150);
+}
+// Se llama en cada fotograma: programa las notas de las próximas décimas de segundo.
+function music() {
+  if (!on || (S.mode !== 'play' && S.mode !== 'sunk')) { hush(); return; }
+  try {
+    audio();
+    if (!band.noise) {
+      band.noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+      const b = band.noise.getChannelData(0); for (let i = 0; i < b.length; i++) b[i] = Math.random() * 2 - 1;
+      const im = new Float32Array(24); for (let k = 1; k < 24; k++) im[k] = 2 / (k * Math.PI) * Math.sin(k * Math.PI * .25);
+      band.pulse = ac.createPeriodicWave(im, new Float32Array(24));
+    }
+    if (!band.out) { band.out = ac.createGain(); band.out.gain.value = MUSIC; band.out.connect(ac.destination); band.next = ac.currentTime + .05; }
+    if (band.next < ac.currentTime) band.next = ac.currentTime + .02;
+    while (band.next < ac.currentTime + .2) {
+      const d = 30 / (150 + 30 * (speed() - SPEED_MIN) / (SPEED_MAX - SPEED_MIN)); // se anima al ganar velocidad
+      tune(SONG[band.i], band.next, d); band.next += d; band.i = (band.i + 1) % SONG.length;
+    }
   } catch {}
 }
 
@@ -335,7 +403,7 @@ const STEP = 1 / 120; let last = 0, acc = 0;
 function frame(now) {
   acc += Math.min((now - last) / 1000, .1); last = now;
   while (acc >= STEP) { tick(STEP); acc -= STEP; }
-  draw();
+  draw(); music();
   if (!$('time').hidden) $('time').textContent = fmt(S.t);
   requestAnimationFrame(frame);
 }

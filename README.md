@@ -8,7 +8,7 @@ Juego de plataformas infinito en pixel art para el navegador. Las islas avanzan 
 | --- | --- | --- |
 | Saltar (mantener pulsado salta más alto) | Espacio | Tocar la pantalla |
 | Pausa | P o Esc | Botón de pausa |
-| Sonido | M | Botón de sonido |
+| Música y efectos | M | Botón de sonido |
 
 ## Cómo ejecutarlo
 
@@ -17,3 +17,7 @@ Abre `index.html` en el navegador. No hay que instalar ni compilar nada: todo el
 ## Ajustar la dificultad
 
 Los valores están al principio del script de `index.html`: vidas (`LIVES`), velocidad (`SPEED_MIN`, `SPEED_MAX`), ritmo al que acelera (`RAMP`) y salto (`GRAVITY`, `JUMP`).
+
+## Música
+
+La melodía es original y suena con Web Audio, sin archivos de sonido. Las notas están en `TUNE`, los acordes en `CHORDS` y el volumen en `MUSIC`.
