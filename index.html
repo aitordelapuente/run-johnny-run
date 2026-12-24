@@ -49,6 +49,9 @@ h1{font-weight:700;font-size:clamp(42px,10vmin,84px);line-height:1;margin:0 0 12
 #foot{position:fixed;inset:auto 16px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;pointer-events:none}
 #home{font-size:17px}
 #home{display:flex;align-items:center;text-decoration:none}
+#legal{display:flex;gap:4px;pointer-events:auto}
+#legal a{display:flex;align-items:center;min-height:44px;padding:0 8px;color:#fff;font-size:16px;text-underline-offset:4px;text-decoration-thickness:1px;text-shadow:0 2px var(--ink),0 -2px var(--ink),2px 0 var(--ink),-2px 0 var(--ink)}
+#legal a:focus-visible{outline:3px solid var(--sun)}
 #ver{margin-left:auto;font-size:16px;text-shadow:0 2px var(--ink),0 -2px var(--ink),2px 0 var(--ink),-2px 0 var(--ink)}
 #entry{display:flex;justify-content:center;gap:12px;margin:12px 0;pointer-events:auto}
 #entry div{display:flex;flex-direction:column;gap:8px}
@@ -67,7 +70,7 @@ h1{font-weight:700;font-size:clamp(42px,10vmin,84px);line-height:1;margin:0 0 12
 #toast{top:58px;line-height:1.5}#acts{margin-top:8px}#acts button{height:44px}
 #entry{margin:4px 0;gap:20px}#entry div{flex-direction:row;gap:4px}#entry button{width:44px;height:50px}#entry .ch{font-size:26px}
 #board{width:min(100%,560px);display:grid;grid-template-rows:repeat(5,auto);grid-auto-flow:column;grid-auto-columns:1fr;gap:0 24px;font-size:14px;padding:6px 14px}#board .d{display:none}#board li{grid-template-columns:3em 3em 1fr}}
-@media(max-width:500px){#time{font-size:18px}#board{font-size:13px;padding:10px}}
+@media(max-width:500px){#foot{row-gap:0}#legal{order:1;width:100%;justify-content:center}#time{font-size:18px}#board{font-size:13px;padding:10px}}
 @media(max-width:400px){#board .d{display:none}#board li{grid-template-columns:3em 3em 1fr}}
 </style></head><body>
 <canvas id="c" aria-label="Johnny corre y salta entre islas flotantes sobre el mar"></canvas>
@@ -82,7 +85,7 @@ h1{font-weight:700;font-size:clamp(42px,10vmin,84px);line-height:1;margin:0 0 12
 <div id="panel"><h1 id="title">Run Johnny Run</h1><p id="msg">Salta de isla en isla y aguanta sin caer al mar.</p><div id="entry" role="group" aria-label="Tus tres letras" hidden></div><ol id="board" hidden></ol>
 <p id="msg2" role="status"></p><div id="acts"><button id="go">Espacio para jugar</button><button id="alt">Mejores tiempos</button></div></div>
 <div id="toast" hidden></div>
-<div id="foot"><a id="home" href="https://play.mcbridge.pro/" hidden>Volver a Play</a><div id="ver">v1.22</div></div>
+<div id="foot"><a id="home" href="https://play.mcbridge.pro/" hidden>Volver a Play</a><nav id="legal" aria-label="Información legal"><a href="https://play.mcbridge.pro/privacidad#runjohnnyrun">Privacidad</a><a href="https://play.mcbridge.pro/aviso-legal">Aviso legal</a></nav><div id="ver">v1.22</div></div>
 <script>
 {
 const VERSION = '1.22';                  // se muestra en la bienvenida y se guarda con cada registro
@@ -1637,6 +1640,7 @@ function ui() {
     : m === 'over' ? [R.rank ? `Puesto ${R.rank}` : S.record ? '¡Nuevo récord!' : 'Fin de la partida', held, table || S.record ? '' : rec, 'Espacio para repetir', ''] : null;
   $('panel').classList.toggle('full', table || entry);
   $('ver').textContent = 'v' + VERSION; $('ver').hidden = m !== 'menu';
+  $('legal').hidden = m !== 'menu';
   $('home').hidden = !(m === 'menu' || (m === 'over' && R.step === 'done'));
   if (T) {
     if (TOUCH) T[3] = T[3].replace('Espacio', 'Toca');
