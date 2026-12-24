@@ -82,10 +82,10 @@ h1{font-weight:700;font-size:clamp(42px,10vmin,84px);line-height:1;margin:0 0 12
 <div id="panel"><h1 id="title">Run Johnny Run</h1><p id="msg">Salta de isla en isla y aguanta sin caer al mar.</p><div id="entry" role="group" aria-label="Tus tres letras" hidden></div><ol id="board" hidden></ol>
 <p id="msg2" role="status"></p><div id="acts"><button id="go">Espacio para jugar</button><button id="alt">Mejores tiempos</button></div></div>
 <div id="toast" hidden></div>
-<div id="foot"><a id="home" href="https://play.mcbridge.pro/" hidden>Volver a Play</a><div id="ver">v1.19</div></div>
+<div id="foot"><a id="home" href="https://play.mcbridge.pro/" hidden>Volver a Play</a><div id="ver">v1.20</div></div>
 <script>
 {
-const VERSION = '1.19';                  // se muestra en la bienvenida y se guarda con cada registro
+const VERSION = '1.20';                  // se muestra en la bienvenida y se guarda con cada registro
 const GAME = 'runjohnnyrun', API = '/api/scores', PLAYS = '/api/plays';
 /* ---------- Ajustes del juego: toca aquí para cambiar la dificultad ---------- */
 const LIVES = 3;
@@ -169,7 +169,7 @@ const PAL = {k:INK, w:'#ffffff', r:'#ff4d6d', o:'#ff8a2e', y:'#ffd23f', Y:'#c98a
 // de qué color es cada píxel (x, y desde el suelo, profundidad) y qué adornos lleva.
 // Los dos primeros salen siempre en este orden al empezar; los demás van al azar.
 const WORLDS = [
-  {id:'pradera', name:'pradera', depth:(x, e, n) => 5 + Math.min(e * .45, 11) + (e > 4 ? n : 0),
+  {id:'pradera', name:'pradera', back:'meadow', depth:(x, e, n) => 5 + Math.min(e * .45, 11) + (e > 4 ? n : 0),
     pixel:(x, y, d) => y < 1 ? '#b6f27c' : y < 3 ? '#62d26f' : y < 4 + [0, 1, 2, 2, 1, 0][x % 6] ? '#2f9e5b' : (x * 5 + y * 11) % 47 < 2 ? '#d98a55' : y >= Math.max(5, d - 5) ? '#8a4530' : '#b5653a',
     deco:[['g....', 'g.g..', 'g.g.g'], ['.w.', 'wyw', '.w.', '.g.', '.g.'], ['.p.', 'pyp', '.p.', '.g.', '.g.'], ['..gggg..', '.ggggGG.', 'gggggGGG', 'ggGggGGG', 'gGGGGGGG']]},
   {id:'navidad', name:'navidad', back:'town', as:'santa', snow:true, depth:(x, e, n) => 7 + Math.min(e * .5, 9) + (e > 4 ? n : 0),
@@ -1306,6 +1306,49 @@ const BACK = {
     });
     return true;
   },
+  meadow(hz, top, low, stars) { // pradera: bosque de copas redondas, un río, casitas y un campo de flores; abajo, hierba lisa. Ocupa también el sitio del mar
+    const T = S.clock, night = clamp(stars * 1.4, 0, 1), tone = (c, haze) => css(mix(mix(c, low, haze), [24, 28, 78], stars * .58));
+    const row = (gap, p, wide, f) => { const o = S.cam * p; for (let k = Math.floor((o - wide) / gap); k * gap < o + W + wide; k++) f(Math.floor(k * gap - o), k); };
+    const ball = (c, x, y, r) => { for (let q = -r; q <= r; q++) { const w = Math.round(Math.sqrt(r * r - q * q)); box(c, x - w, y + q, w * 2, 1); } };
+    // Lomas muy suaves
+    const hill = (p, base, amp, len, c, haze) => { const o = Math.floor(S.cam * p), a = tone(c, haze), l = tone(mix(c, [255, 255, 220], .4), haze); for (let x = 0; x < W; x += 2) { const y = Math.round(base - amp * Math.sin((x + o) / len) - amp * .4 * Math.sin((x + o) / len * 2.3 + 1)); box(a, x, y, 2, hz - y); box(l, x, y, 2, 1); } };
+    hill(.03, hz - 52, 7, 90, [146, 208, 158], .5);
+    // Bosque lejano, en dos filas
+    for (const [gap, p, r0, base, haze, z] of [[13, .05, 9, hz - 36, .4, 5], [17, .08, 12, hz - 26, .26, 60]]) {
+      const c = [[98, 176, 122], [84, 160, 112], [122, 190, 116]].map(v => tone(v, haze)), d = [[98, 176, 122], [84, 160, 112], [122, 190, 116]].map(v => tone(mix(v, [40, 90, 100], .35), haze)), l = tone([176, 224, 146], haze);
+      row(gap, p, 24, (x, k) => { const i = mod(k * 7, 3), r = r0 + Math.floor(noise(k + z) * 5), y = base - Math.floor(noise(k + z + 9) * 8); ball(d[i], x + 1, y, r); ball(c[i], x - 1, y - 2, r - 2); box(l, x - r * .5, y - r * .7, r * .5, 1); }); box(d[1], 0, base, W, hz - base);
+    }
+    hill(.11, hz - 24, 4, 62, [146, 212, 108], .16);
+    // Manchas de flores en la ladera, por colores
+    const TINT = [[255, 107, 141], [255, 210, 63], [255, 255, 255], [178, 124, 240], [255, 154, 90]], FL = TINT.map(c => tone(c, .04)), FAR = TINT.map(c => tone(c, .16));
+    for (let v = 0; v < 4; v++) row(5, .11, 6, (x, k) => { const q = k * 5 + v * 9, i = Math.floor(q / 74); if (noise(i + 13) < .22 || noise(k * 4 + v) < .2) return; const y = Math.round(hz - 23 - 4 * Math.sin(k * 5 / 62) - 1.6 * Math.sin(k * 5 / 62 * 2.3 + 1)) + v * 2; box(FAR[mod(i, 5)], x + v % 2 * 2 + 1, y, 2, 1 + (v > 1)); });
+    // Río que serpentea entre la hierba
+    { const o = Math.floor(S.cam * .13), wa = tone([92, 184, 226], .1), wl = tone([190, 236, 250], .06), bank = tone([232, 214, 154], .1);
+      for (let x = 0; x < W; x += 2) { const u = x + o, y = Math.round(hz - 14 + 2 * Math.sin(u / 43) + 1.5 * Math.sin(u / 19)), h = 6 + Math.round(1.5 * Math.sin(u / 57 + 1)); box(bank, x, y - 1, 2, h + 2); box(wa, x, y, 2, h); if (Math.floor((u + T * 9) / 6) % 5 === 0) box(wl, x, y + 1 + mod(Math.floor(u / 30), 3), 2, 1); } }
+    // Casitas de tejado redondeado, puentes de piedra y árboles grandes
+    const wall = tone([255, 244, 220], .07), shade = tone([226, 204, 184], .07), beam = tone([150, 100, 74], .07), leaf = tone([92, 184, 98], .07), leafd = tone([56, 142, 88], .07), leafl = tone([164, 222, 112], .07), trunk = tone([134, 92, 70], .07), pane = css(mix([150, 206, 232], [255, 218, 122], night)), stone = tone([186, 184, 200], .08), stoned = tone([142, 140, 166], .08);
+    const tree = (x, b, r) => { box(trunk, x - 3, b - r, 6, r + 2); ball(leafd, x + 2, b - r * 2 + 2, r); ball(leaf, x - 1, b - r * 2, r - 1); ball(leaf, x - r * .7, b - r * 1.6, Math.round(r * .6)); ball(leafd, x + r * .8, b - r * 1.5, Math.round(r * .55)); ball(leafl, x - r * .3, b - r * 2 - r * .3, Math.round(r * .4)); };
+    const ROOF = [[232, 122, 92], [110, 150, 214], [236, 170, 84]];
+    const home = (x, b, k) => {
+      const w = 46, h = 21, y = b - h, c = ROOF[mod(k, 3)], a = tone(c, .06), d = tone(mix(c, [70, 40, 90], .32), .06), l = tone(mix(c, [255, 255, 255], .4), .06);
+      box(stone, x + 33, y - 26, 6, 14); box(stoned, x + 37, y - 26, 2, 14); for (let q = 0; q < 4; q++) { const u = mod(T * .15 + q / 4 + noise(k), 1); g.globalAlpha = .5 * (1 - u); ball(tone([246, 248, 255], .1), Math.round(x + 36 + Math.sin(u * 5 + k) * 3 + u * 5), Math.round(y - 29 - u * 20), 2 + Math.round(u * 3)); } g.globalAlpha = 1;
+      box(wall, x, y, w, h); box(shade, x + w - 8, y, 8, h); box(beam, x, y + 9, 5, 1); box(beam, x + w - 6, y + 9, 6, 1);
+      for (let q = 0; q < 19; q++) { const m = Math.round((w / 2 + 5) * Math.sqrt(1 - ((18 - q) / 19) ** 2.6)); box(a, x + w / 2 - m, y - 17 + q, m * 2, 1); box(d, x + w / 2 + m * .5, y - 17 + q, m * .5, 1); if (q % 5 === 4) for (let z = -m + 2 + q % 2 * 3; z < m - 2; z += 7) box(d, x + w / 2 + z, y - 17 + q, 4, 1); } box(l, x + 12, y - 15, 9, 1); box(d, x - 4, y + 2, w + 8, 1);
+      if (night > .1) for (const z of [9, 38]) for (let q = 1; q < 4; q++) { g.globalAlpha = .1 * night; box('#ffc862', x + z - q * 4, y + 9 - q * 3, q * 8, q * 6); } g.globalAlpha = 1;
+      for (const z of [5, 34]) { box(beam, x + z - 1, y + 5, 9, 9); box(pane, x + z, y + 6, 7, 7); box(beam, x + z + 3, y + 6, 1, 7); box(leafd, x + z - 1, y + 14, 9, 2); for (let q = 0; q < 3; q++) box(['#ff6b8d', '#ffd23f', '#ff9ad5'][(q + k * k) % 3], x + z + q * 3, y + 13, 2, 2); }
+      ball(beam, x + 23, y + 11, 6); box(beam, x + 17, y + 11, 12, h - 11); ball(d, x + 23, y + 11, 4); box(d, x + 19, y + 11, 8, h - 11); box('#ffd23f', x + 25, y + 14, 1, 1);
+    };
+    row(430, .17, 90, (x, k) => {
+      const b = hz - 7; tree(x + 6, b, 15); tree(x + 118, b - 1, 12); home(x + 34, b, k * 2); home(x + 236, b - 1, k * 2 + 1); tree(x + 300, b, 16); tree(x + 330, b - 1, 12);
+      const X = x + 168; for (let q = 0; q < 46; q++) { const v = Math.round(9 * Math.sin((q + .5) / 46 * Math.PI)); box(stone, X + q, b - 4 - v, 1, 9 + v); box(stoned, X + q, b - 6 - v, 1, 2); if (q % 6 === 0) box(stoned, X + q, b - 3 - v, 1, 4); } for (let q = -9; q <= 0; q++) { const m = Math.round(Math.sqrt(81 - q * q)); box(tone([60, 130, 180], .08), X + 23 - m, b + 4 + q, m * 2, 1); } // puente
+    });
+    // Campo de flores, más denso al fondo
+    box(tone([132, 206, 98], .06), 0, hz - 6, W, H); const stem = tone([78, 160, 84], .05), eye = tone([255, 236, 150], .03);
+    for (const [gap, p, y, z] of [[4, .18, hz - 7, 0], [5, .2, hz - 4, 50], [7, .22, hz, 30]]) row(gap, p, 8, (x, k) => { const n = noise(k + z), c = FL[mod(Math.floor(k / 9) + z, 5)], h = 2 + Math.floor(n * 3); if (n < .16) return; box(stem, x + 1, y - h + 1, 1, h + 1); box(c, x, y - h - 1, 3, 1); box(c, x + 1, y - h - 2, 1, 3); if (z) box(eye, x + 1, y - h - 1, 1, 1); });
+    // Mariposas
+    for (let k = 0; k < 5; k++) { const s = W + 60, x = Math.round(mod(noise(k + 4) * s + T * (5 + k) - S.cam * .2, s)) - 30, y = Math.round(hz - 34 - noise(k + 9) * 26 + 6 * Math.sin(T * 1.7 + k * 2)), f = Math.floor(T * 7 + k) % 2, c = FL[[0, 3, 1, 4, 2][k]]; box(c, x - (f ? 1 : 2), y - 1, f ? 1 : 2, 3); box(c, x + 1, y - 1, f ? 1 : 2, 3); box('#3a2440', x, y - 1, 1, 3); }
+    return true;
+  },
   mill(hz, top, low) { // acería: ventanales, hornos, y cucharas que vuelcan el acero fundido
     const box = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
     const T = S.clock, n = 14, bh = Math.ceil(hz / n), heat = .8 + .2 * Math.sin(T * 5) * Math.sin(T * 3.1);
@@ -1390,7 +1433,7 @@ function draw() {
   }
   g.fillStyle = css(far);
   const sp2 = Math.max(W + 240, 800);
-  if (!['desert', 'ice', 'town', 'candy', 'farm', 'heaven', 'stadium', 'pits', 'canyon'].includes(S.world.back)) for (const h of HILLS) { const x = Math.floor(mod(h.x - S.cam * .22, sp2)) - 120; for (let k = 0; k < h.w; k += 2) { const e = Math.sin(k / h.w * Math.PI); const t = Math.round(h.h * Math.sqrt(e) + Math.sin(k * .5) * 1.5 * e); g.fillRect(x + k, hz - t, 2, t); } }
+  if (!['desert', 'ice', 'town', 'candy', 'farm', 'heaven', 'stadium', 'pits', 'canyon', 'meadow'].includes(S.world.back)) for (const h of HILLS) { const x = Math.floor(mod(h.x - S.cam * .22, sp2)) - 120; for (let k = 0; k < h.w; k += 2) { const e = Math.sin(k / h.w * Math.PI); const t = Math.round(h.h * Math.sqrt(e) + Math.sin(k * .5) * 1.5 * e); g.fillRect(x + k, hz - t, 2, t); } }
   // Si el fondo ya cubre el mar del horizonte, no se pinta.
   if (!(S.world.back && BACK[S.world.back](hz, top, low, stars))) {
     g.fillStyle = css(sea); g.fillRect(0, hz, W, H - hz);

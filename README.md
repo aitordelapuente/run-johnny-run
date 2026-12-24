@@ -2,7 +2,7 @@
 
 ![Run Johnny Run](og.png)
 
-Versión 1.19
+Versión 1.20
 
 Juego de plataformas infinito en pixel art para el navegador. Las islas avanzan de derecha a izquierda y Johnny tiene que saltar de una a otra sin caer al mar. Hay 3 vidas y gana quien más tiempo aguanta.
 
@@ -24,7 +24,7 @@ Los valores están al principio del script de `index.html`: vidas (`LIVES`), vel
 
 ## Mundos
 
-Cada 20 segundos (`WORLD_EVERY`) las islas cambian de diseño al azar, sin repetir hasta haberlos visto todos. La partida siempre empieza en pradera y sigue en navidad, los dos primeros de la lista. Cada mundo es una entrada de `WORLDS` con su forma, sus colores y sus adornos, así que para añadir otro basta con una entrada más. Algunos cambian también el fondo (`back`) o a Johnny: va en coche o en moto (`ride`), o se transforma en Papá Noel, extraterrestre o gallo (`as`). Es solo el aspecto: se salta igual en todos.
+Cada 20 segundos (`WORLD_EVERY`) las islas cambian de diseño al azar, sin repetir hasta haberlos visto todos. La partida siempre empieza en pradera y sigue en navidad, los dos primeros de la lista. Cada mundo es una entrada de `WORLDS` con su forma, sus colores y sus adornos, así que para añadir otro basta con una entrada más. Cada uno tiene también su fondo (`back`), y algunos cambian a Johnny: va en coche o en moto (`ride`), o se transforma en Papá Noel, extraterrestre o gallo (`as`). Es solo el aspecto: se salta igual en todos.
 
 ## Música
 
@@ -45,6 +45,7 @@ Con la doble velocidad, el supersalto y las plataformas pequeñas, las islas se 
 
 ## Versiones
 
+- **1.20:** pradera con bosque, río, casitas y flores. Ya todos los mundos tienen su propio fondo.
 - **1.19:** motocross en un cañón rojizo, con un puente y motos que saltan entre las rocas.
 - **1.18:** Fórmula 1 con media pantalla de boxes y media de tribuna, y fontanero en una sala de máquinas subterránea.
 - **1.17:** granja con granero y animales, un mar de nubes hasta el horizonte y un estadio con público en la pista de atletismo.
