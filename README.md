@@ -2,7 +2,7 @@
 
 ![Run Johnny Run](og.png)
 
-Versión 1.23
+Versión 1.24
 
 Juego de plataformas infinito en pixel art para el navegador. Las islas avanzan de derecha a izquierda y Johnny tiene que saltar de una a otra sin caer al mar. Hay 3 vidas y gana quien más tiempo aguanta.
 
@@ -45,6 +45,7 @@ Con la doble velocidad, el supersalto y las plataformas pequeñas, las islas se 
 
 ## Versiones
 
+- **1.24:** al caer hay un pequeño parpadeo, y el círculo se cierra sin el triángulo que salía de la esquina.
 - **1.23:** enlaces a privacidad y aviso legal en la pantalla de inicio.
 - **1.22:** nave alien transcurre en un laboratorio, con criaturas en tanques, ventanas al espacio y baba verde en lugar de mar. En ciudad, las plataformas ya no dejan rastro en la bruma.
 - **1.21:** mundo ciudad, por las azoteas, con rascacielos, una grúa y un metro elevado.
