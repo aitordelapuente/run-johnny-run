@@ -82,10 +82,10 @@ h1{font-weight:700;font-size:clamp(42px,10vmin,84px);line-height:1;margin:0 0 12
 <div id="panel"><h1 id="title">Run Johnny Run</h1><p id="msg">Salta de isla en isla y aguanta sin caer al mar.</p><div id="entry" role="group" aria-label="Tus tres letras" hidden></div><ol id="board" hidden></ol>
 <p id="msg2" role="status"></p><div id="acts"><button id="go">Espacio para jugar</button><button id="alt">Mejores tiempos</button></div></div>
 <div id="toast" hidden></div>
-<div id="foot"><a id="home" href="https://play.mcbridge.pro/" hidden>Volver a Play</a><div id="ver">v1.21</div></div>
+<div id="foot"><a id="home" href="https://play.mcbridge.pro/" hidden>Volver a Play</a><div id="ver">v1.22</div></div>
 <script>
 {
-const VERSION = '1.21';                  // se muestra en la bienvenida y se guarda con cada registro
+const VERSION = '1.22';                  // se muestra en la bienvenida y se guarda con cada registro
 const GAME = 'runjohnnyrun', API = '/api/scores', PLAYS = '/api/plays';
 /* ---------- Ajustes del juego: toca aquí para cambiar la dificultad ---------- */
 const LIVES = 3;
@@ -253,7 +253,7 @@ const WORLDS = [
       ['...rrr...', '...rrr...', '....s....', '....s....', '....s....', 'EEEEEEEEE', 'EoEgEyEpE', 'EEEEEEEEE'],
       ['..yyyy..', '.yYYYYy.', 'yYYwwYYy', 'yYwYYYYy', 'yYwYYYYy', 'yYYwwYYy', '.yYYYYy.', '..yyyy..'],
       ['..rrrrr..', '..rrrrr..', '..ooooo..', '...SsS...', '...SsS...', '...SsS...', '..SSSSS..']]},
-  {id:'nave', name:'nave alien', back:'ship', as:'alien', depth:(x, e) => (e < 5 ? 9 : 14) + (x % 30 > 21 ? 3 : 0),
+  {id:'nave', name:'nave alien', back:'lab', as:'alien', depth:(x, e) => (e < 5 ? 9 : 14) + (x % 30 > 21 ? 3 : 0),
     pixel:(x, y, d) => y < 1 ? '#cfd8d2' : y < 3 ? '#8d9a96' : y === 3 ? '#262b3d' : x % 30 > 21 ? (y > d - 3 ? '#ffb347' : x % 2 ? '#3a4256' : '#262b3d') : x % 30 === 0 || y === 9 ? '#262b3d' : y === 6 && x % 30 > 3 && x % 30 < 9 ? '#ff6b57' : '#566176',
     deco:[['.ooo.', 'owwoo', 'ooooo', 'SSSSS', '.SSS.'], ['.SSSSSSSSS.', 'SssssssssSS', 'SsccsyrysSS', 'SssssssssSS', '.SSSSSSSSS.', '..SS...SS..', '..SS...SS..'],
       ['..vvvv..', '.vvpvvv.', 'vvvvvpvV', 'vpvvvvVV', '...ww...', '...ww...', '...ww...'], ['sssssssss', 'sSsSsSsSs', 'sSsSsSsSs', 'sSsSsSsSs', 'sssssssss'], ['...r...', '...s...', '...s...', '.s.s.s.', '.sssss.', '...s...', '...s...', '..SSS..']]}
@@ -689,6 +689,7 @@ const LIQUID = {
   core:{sea:[[206, 62, 26], [150, 32, 26]], crest:[255, 214, 110], drops:['#ffb347', '#ff6a2a']},
   candy:{sea:[[250, 128, 178], [222, 88, 146]], crest:[255, 236, 244], drops:['#fff0f6', '#ff8fbd'], dusk:[40, 26, 92]},
   city:{sea:[[176, 184, 220], [152, 162, 206]], crest:[236, 240, 252], drops:['#fff', '#c3cbe8'], dusk:[26, 28, 84], puffy:true},
+  lab:{sea:[[132, 220, 100], [92, 186, 92]], crest:[222, 255, 170], drops:['#d8ff9a', '#7fd65c'], dusk:[24, 60, 70]},
   heaven:{sea:[[196, 214, 250], [174, 198, 246]], crest:[255, 255, 255], drops:['#fff', '#d5e2ff'], dusk:[34, 38, 104], puffy:true}
 };
 // Espiral de una piruleta de radio r, en tramos [x, y, ancho]; se guarda porque sale muchas veces.
@@ -1369,6 +1370,7 @@ const BACK = {
       return y;
     };
     const mast = (x, y, h, haze, k) => { box(tone([96, 100, 140], haze), x, y - h, 1, h); box(tone([96, 100, 140], haze), x - 2, y - h * .5, 5, 1); if (Math.floor(T * 1.2 + k * .37) % 2) { box('#ff5a6a', x - 1, y - h - 1, 3, 2); if (lamp) { g.globalAlpha = .25; box('#ff5a6a', x - 3, y - h - 3, 7, 6); g.globalAlpha = 1; } } };
+    box(tone([190, 196, 226], .2), 0, hz, W, H - hz); // base opaca: la bruma es translúcida y sin ella se vería el fotograma anterior
     // Fila lejana
     const FAR = [[150, 168, 214], [168, 160, 210], [138, 178, 214]]; row(31, .035, 40, (x, k) => { const w = 24 + Math.floor(noise(k) * 14), h = 58 + Math.floor(noise(k + 7) * 52); tower(x, w, h, FAR[mod(k, 3)], .5, k, 4, 5); if (noise(k + 3) > .7) mast(x + (w >> 1), hz - h, 12, .5, k); });
     // Fila media: algunas torres con escalones, y una grúa
@@ -1399,6 +1401,64 @@ const BACK = {
     { const s = W + 700, X = Math.round(mod(T * 85 - S.cam * .1 + 420, s)) - 260, body = tone([238, 242, 250], .06), red = tone([236, 92, 84], .05), sh = tone([176, 184, 210], .06); for (let q = 0; q < 4; q++) { const x = X + q * 58; box(body, x, y - 17, 56, 15); box(sh, x + 1, y - 18, 54, 1); box(red, x, y - 6, 56, 2); box(sd, x + 4, y - 2, 12, 2); box(sd, x + 40, y - 2, 12, 2); for (let v = 0; v < 4; v++) { box(lamp ? css(mix([110, 160, 200], [255, 226, 140], night)) : tone([110, 160, 200], .06), x + 4 + v * 13, y - 14, 9, 6); } if (q < 3) box(sd, x + 56, y - 13, 2, 9); } box(tone([70, 110, 150], .05), X + 224, y - 14, 5, 6); if (lamp) { g.globalAlpha = .2 * night; box('#fff3c4', X + 230, y - 9, 34, 6); g.globalAlpha = 1; } box('#fff3c4', X + 229, y - 6, 2, 2); }
     // Bruma sobre las calles
     for (let q = 0; q < 6; q++) { g.globalAlpha = .2 + q * .13; box(tone([190, 196, 226], .2), 0, hz - 8 + q * 5, W, q === 5 ? H : 5); } g.globalAlpha = 1;
+    return true;
+  },
+  lab(hz, top, low, stars) { // laboratorio de la nave: ojos de buey al espacio, tanques con criaturas y consolas; de noche baja la luz y brillan los tanques
+    const T = S.clock, night = clamp(stars * 1.4, 0, 1), tone = c => css(mix(c, [16, 14, 44], night * .5)), Y0 = hz - 160;
+    const row = (gap, p, wide, f) => { const o = S.cam * p; for (let k = Math.floor((o - wide) / gap); k * gap < o + W + wide; k++) f(Math.floor(k * gap - o), k); };
+    const disc = (x, y, r, c, ry = r) => { g.fillStyle = c; for (let q = -ry; q <= ry; q++) { const m = Math.round(r * Math.sqrt(1 - (q / (ry + .5)) ** 2)); g.fillRect(x - m, y + q, m * 2, 1); } };
+    const art = (rows, pal, x, y) => rows.forEach((l, v) => { for (let u = 0; u < l.length; u++) if (l[u] !== '.') { g.fillStyle = pal[l[u]]; g.fillRect(x + u, y + v, 1, 1); } });
+    // Pared: franjas curvas, más oscuras hacia el techo
+    for (let y = hz, k = 0; y > 0; y -= 20, k++) { box(tone(mix([96, 78, 150], [44, 34, 86], clamp(k / 9, 0, 1))), 0, y - 20, W, 20); box(tone(mix([82, 64, 134], [36, 28, 74], clamp(k / 9, 0, 1))), 0, y - 1, W, 1); }
+    // Ojos de buey
+    const cy = Y0 + 66, R = 38;
+    row(172, .07, 60, (x0, k) => {
+      const x = x0 + 86; disc(x, cy, R + 8, tone([52, 40, 96])); disc(x, cy, R + 6, tone([136, 116, 190])); disc(x, cy + 1, R + 4, tone([104, 84, 160])); disc(x, cy, R + 1, tone([50, 38, 92]));
+      for (let q = 0; q < 8; q++) box(tone([188, 172, 226]), x + Math.round((R + 4) * Math.cos(q * .785 + .39)) - 1, cy + Math.round((R + 4) * Math.sin(q * .785 + .39)) - 1, 2, 2);
+      g.save(); g.beginPath(); for (let q = -R; q <= R; q++) { const m = Math.round(R * Math.sqrt(1 - (q / (R + .5)) ** 2)); g.rect(x - m, cy + q, m * 2, 1); } g.clip();
+      box('#0f1238', x - R, cy - R, R * 2, R * 2 + 1); for (let q = 0; q < 7; q++) disc(x - 14 + q * 6, cy + 14 - q * 5, 13 - Math.abs(q - 3), '#1c1b52');
+      for (let q = 0; q < 26; q++) { const a = noise(k * 31 + q), b = noise(k * 17 + q + 90), on = Math.sin(T * 1.5 + q * 2) > -.4; box(on ? q % 5 ? '#cfd6ff' : '#ffe9a8' : '#6c74b8', x - R + Math.floor(a * R * 2), cy - R + Math.floor(b * R * 2), q % 9 ? 1 : 2, 1); }
+      const kind = mod(k, 3);
+      if (kind === 0) { // planeta con anillos: la mitad de atrás, el planeta y la mitad de delante
+        const px = x + 4, py = cy + 2, ring = f => { for (let q = -30; q <= 30; q++) { const e = Math.sqrt(1 - (q / 30.5) ** 2) * 6, y = Math.round(py - q * .28 + f * e); box(Math.abs(q) > 25 ? '#c98adf' : '#f3c6f0', px + q, y, 1, 2); } };
+        ring(-1); disc(px, py, 16, '#e8845c'); for (const [v, m, c] of [[-9, 11, '#f6ae74'], [-3, 15, '#f6ae74'], [5, 14, '#c9634f'], [10, 11, '#c9634f']]) box(c, px - m, py + v, m * 2, 2); ring(1);
+      } else if (kind === 1) { // platillo que pasa saludando con sus luces
+        const u = Math.round(mod(T * 9 + k * 40, 130)) - 65, v = Math.round(3 * Math.sin(T * 1.3)); disc(x + 20, cy + 19, 9, '#7fc7c0'); disc(x + 18, cy + 17, 6, '#a6e2d4');
+        disc(x + u, cy - 9 + v, 6, '#9df0e6', 5); disc(x + u, cy - 5 + v, 14, '#aeb8d8', 3); box('#7d86b0', x + u - 9, cy - 2 + v, 18, 1); for (let q = 0; q < 4; q++) box((Math.floor(T * 4) + q) % 4 ? '#ffd23f' : '#ff6f91', x + u - 10 + q * 6, cy - 5 + v, 2, 2);
+      } else { disc(x - 12, cy + 26, 27, '#5b62c4'); disc(x - 15, cy + 24, 21, '#7480dc'); for (const [a, b, r] of [[-24, 16, 4], [-8, 12, 3], [-12, 24, 5]]) disc(x + a, cy + b, r, '#5b62c4'); disc(x + 18, cy - 14, 5, '#f2ecd2'); }
+      g.globalAlpha = .13; for (let q = -R; q <= R; q++) { box('#fff', x - 20 - q, cy + q, 7, 1); box('#fff', x - 9 - q, cy + q, 3, 1); } g.globalAlpha = 1; g.restore();
+      // Pilar redondeado entre ventanas, que se abre hacia el techo
+      const X = x0; for (let y = 0; y < hz; y++) { const e = clamp((Y0 + 34 - y) / 34, 0, 1), m = 9 + Math.round(16 * e * e); box(tone([66, 50, 116]), X - m, y, m * 2, 1); box(tone([124, 104, 180]), X - m + 2, y, 3, 1); box(tone([48, 36, 92]), X + m - 4, y, 4, 1); }
+      for (let q = 0; q < 6; q++) { const y = Y0 + 40 + q * 14; box(tone([40, 30, 80]), X - 3, y, 6, 9); g.globalAlpha = .55 + .45 * Math.sin(T * 2 - q * .8); box('#8df5a4', X - 2, y + 1, 4, 7); g.globalAlpha = 1; }
+    });
+    // Tubo de luz del techo
+    box(tone([44, 34, 84]), 0, Y0 + 8, W, 8); box(tone([116, 98, 172]), 0, Y0 + 8, W, 1); row(44, .1, 44, x => { box('#c9ffd8', x, Y0 + 11, 26, 2); g.globalAlpha = .12; box('#a8ffc4', x - 3, Y0 + 9, 32, 10); g.globalAlpha = 1; });
+    // Criaturas
+    const PET = [
+      [['..aaaaaaa..', '.aabaaaaaa.', 'aabaaaaaaaa', 'aawwaaawwaa', 'aawkaaawkaa', 'aaaaaaaaaaa', 'acaakkkaaca', '.aaaaaaaaa.'], {a:'#ff9ccb', b:'#ffd3e8', c:'#ff6fae', w:'#fff', k:'#2a1c4a'}],
+      [['..a.....a..', '...a...a...', '..aaaaaaa..', '.aabaaaaaa.', 'aawwwwwwaaa', 'aawwkkwwaaa', 'aawwkkwwaaa', 'aaawwwwaaaa', '.aaaaaaaaa.', '.aakkkaaaa.', '..aaaaaaa..', '..aa...aa..'], {a:'#ffc24f', b:'#ffe6a6', w:'#fff', k:'#2a1c4a'}],
+      [['...aaaaa...', '..abaaaaa..', '.abaaaaaaa.', '.aaaaaaaaa.', '.awkawkawk.', '.awwawwaww.', '.aaaaaaaaa.', '.aaakkaaaa.', 'aaaaaaaaaaa'], {a:'#b48cff', b:'#e0d0ff', w:'#fff', k:'#2a1c4a'}],
+      [['....a.......', '...aa.......', '..aaaaaa...a', '.aabaaaaa.aa', 'awwaaaaaaaaa', 'awkaaacaaaa.', 'aaaaaacaaaaa', '.kkaaaaaa.aa', '..aaaaaa...a', '....aa......'], {a:'#5fd4ff', b:'#c6f2ff', c:'#2f9fe0', w:'#fff', k:'#2a1c4a'}]];
+    const GEL = [[92, 224, 196], [150, 132, 246], [130, 232, 120], [242, 132, 190]];
+    // Consolas y tanques, algo por encima de la isla
+    const base = hz - 17;
+    row(118, .15, 60, (x0, k) => {
+      const i = mod(k, 4), c = GEL[i], x = x0 + 22, y = base - 66, w = 34, h = 58, gl = a => css(mix(c, [30, 24, 72], a));
+      g.globalAlpha = .07 + .06 * night; for (let q = 1; q < 4; q++) box(css(c), x - q * 5, y - q * 4, w + q * 10, h + q * 8); g.globalAlpha = 1;
+      box(gl(.3), x, y, w, h); box(gl(.12), x + 4, y, w - 12, h); box(gl(.45), x + w - 4, y, 4, h);
+      for (let q = 0; q < 5; q++) { const v = mod(T * (9 + q * 2) + q * 23 + k * 9, h - 6), u = x + 5 + Math.floor(noise(q + k * 7) * 24 + 1.5 * Math.sin(T * 3 + q)); box(css(mix(c, [255, 255, 255], .6)), u, y + h - 3 - Math.floor(v), q % 2 ? 2 : 1, q % 2 ? 2 : 1); }
+      const [rows, pal] = PET[i], ax = x + ((w - rows[0].length) >> 1) + Math.round(3 * Math.sin(T * .7 + k)), ay = y + 20 + Math.round(6 * Math.sin(T * 1.1 + k * 2)); art(rows, pal, ax, ay);
+      if (i === 0 || i === 2) for (let q = 0; q < 4; q++) for (let v = 0; v < 8; v++) box(v > 5 ? pal.b : pal.a, ax + 1 + q * 3 + Math.round(Math.sin(T * 3 + v * .7 + q)), ay + rows.length + v, i ? 2 : 1, 1);
+      g.globalAlpha = .4; box('#fff', x + 3, y + 5, 2, 34); box('#fff', x + 3, y + 42, 2, 4); g.globalAlpha = 1;
+      for (const [Y, H2] of [[y - 7, 8], [y + h, 9]]) { box(tone([54, 44, 98]), x - 4, Y, w + 8, H2); box(tone([158, 142, 208]), x - 4, Y, w + 8, 1); box(tone([112, 94, 168]), x - 3, Y + 1, w - 6, H2 - 3); }
+      box(tone([84, 68, 138]), x + 9, y - 11, 16, 4); box(tone([132, 114, 188]), x + 9, y - 11, 16, 1); box(tone([54, 44, 98]), x + 16, y - 16, 2, 5); box(Math.floor(T * 1.5 + k) % 2 ? css(mix(c, [255, 255, 255], .5)) : css(c), x + 15, y - 19, 4, 4);
+      // Consola: pantalla con símbolos inventados y botones
+      const X = x + 52, V = base - 33; box(tone([54, 44, 98]), X + 5, V + 22, 28, 12); box(tone([54, 44, 98]), X - 1, V - 1, 41, 20); box(tone([132, 114, 188]), X - 1, V - 1, 41, 1); box('#14263c', X + 1, V + 1, 37, 16);
+      for (let q = 0; q < 5; q++) { const s = Math.floor(noise(k * 5 + q + Math.floor(T * .5 + q * .37) * 3) * 512); g.fillStyle = q % 3 === 1 ? '#ffd76a' : '#7dffa8'; for (let b = 0; b < 9; b++) if (s >> b & 1) g.fillRect(X + 4 + q * 7 + b % 3 * 2 - (b % 3 === 2 ? 1 : 0), V + 4 + (b / 3 | 0) * 3, 2, 2); }
+      box(tone([112, 94, 168]), X - 3, V + 19, 45, 4); box(tone([158, 142, 208]), X - 3, V + 19, 45, 1); for (let q = 0; q < 6; q++) box((Math.floor(T * 2 + k) + q * 5) % 7 < 3 ? ['#ff7d9c', '#ffd76a', '#7dffa8'][q % 3] : tone([60, 48, 104]), X + 2 + q * 6, V + 20, 3, 2);
+    });
+    // Zócalo y parte baja, lisa, con el reflejo verde de la baba
+    box(tone([132, 114, 188]), 0, base, W, 1); box(tone([70, 54, 120]), 0, base + 1, W, 7); for (let q = 0; q < 7; q++) box(tone(mix([52, 42, 96], [70, 132, 104], q / 6)), 0, base + 8 + q * 7, W, q === 6 ? H : 7);
     return true;
   },
   mill(hz, top, low) { // acería: ventanales, hornos, y cucharas que vuelcan el acero fundido
@@ -1444,18 +1504,6 @@ const BACK = {
     }
     // Resplandor del suelo
     for (let q = 0; q < 4; q++) { g.globalAlpha = .1 * heat; box('#ff7a2e', 0, hz - 4 - q * 6, W, 4 + q * 6); } g.globalAlpha = 1;
-  },
-  ship(hz) { // mamparos, tuberías y ventanales por los que se sigue viendo el cielo
-    g.fillStyle = '#10182ab0'; g.fillRect(0, 0, W, hz);
-    g.fillStyle = '#1b2336'; g.fillRect(0, 0, W, Math.max(0, oy + 22)); g.fillRect(0, oy + 122, W, hz - oy - 122);
-    g.fillStyle = '#35405a'; g.fillRect(0, oy + 22, W, 2); g.fillRect(0, oy + 122, W, 2); g.fillRect(0, oy + 134, W, 4);
-    const span = Math.ceil((W + 90) / 90) * 90;
-    for (let k = 0; k * 90 < span; k++) {
-      const x = Math.floor(mod(k * 90 - S.cam * .18, span)) - 40;
-      g.fillStyle = '#1b2336'; g.fillRect(x, 0, 22, hz); g.fillStyle = '#35405a'; g.fillRect(x, 0, 2, hz); g.fillRect(x + 20, 0, 2, hz);
-      for (let y = oy + 36; y < oy + 118; y += 16) g.fillRect(x + 7, y, 8, 2);
-      g.globalAlpha = .45 + .55 * Math.abs(Math.sin(S.clock * 1.6 + k * 2)); g.fillStyle = k % 2 ? '#ff6b57' : '#ffb347'; g.fillRect(x + 8, oy + 126, 6, 4); g.globalAlpha = 1;
-    }
   }
 };
 
@@ -1485,7 +1533,7 @@ function draw() {
   }
   g.fillStyle = css(far);
   const sp2 = Math.max(W + 240, 800);
-  if (!['desert', 'ice', 'town', 'candy', 'farm', 'heaven', 'stadium', 'pits', 'canyon', 'meadow', 'city'].includes(S.world.back)) for (const h of HILLS) { const x = Math.floor(mod(h.x - S.cam * .22, sp2)) - 120; for (let k = 0; k < h.w; k += 2) { const e = Math.sin(k / h.w * Math.PI); const t = Math.round(h.h * Math.sqrt(e) + Math.sin(k * .5) * 1.5 * e); g.fillRect(x + k, hz - t, 2, t); } }
+  if (!['desert', 'ice', 'town', 'candy', 'farm', 'heaven', 'stadium', 'pits', 'canyon', 'meadow', 'city', 'lab'].includes(S.world.back)) for (const h of HILLS) { const x = Math.floor(mod(h.x - S.cam * .22, sp2)) - 120; for (let k = 0; k < h.w; k += 2) { const e = Math.sin(k / h.w * Math.PI); const t = Math.round(h.h * Math.sqrt(e) + Math.sin(k * .5) * 1.5 * e); g.fillRect(x + k, hz - t, 2, t); } }
   // Si el fondo ya cubre el mar del horizonte, no se pinta.
   if (!(S.world.back && BACK[S.world.back](hz, top, low, stars))) {
     g.fillStyle = css(sea); g.fillRect(0, hz, W, H - hz);
