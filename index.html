@@ -82,10 +82,10 @@ h1{font-weight:700;font-size:clamp(42px,10vmin,84px);line-height:1;margin:0 0 12
 <div id="panel"><h1 id="title">Run Johnny Run</h1><p id="msg">Salta de isla en isla y aguanta sin caer al mar.</p><div id="entry" role="group" aria-label="Tus tres letras" hidden></div><ol id="board" hidden></ol>
 <p id="msg2" role="status"></p><div id="acts"><button id="go">Espacio para jugar</button><button id="alt">Mejores tiempos</button></div></div>
 <div id="toast" hidden></div>
-<div id="foot"><a id="home" href="https://play.mcbridge.pro/" hidden>Volver a Play</a><div id="ver">v1.20</div></div>
+<div id="foot"><a id="home" href="https://play.mcbridge.pro/" hidden>Volver a Play</a><div id="ver">v1.21</div></div>
 <script>
 {
-const VERSION = '1.20';                  // se muestra en la bienvenida y se guarda con cada registro
+const VERSION = '1.21';                  // se muestra en la bienvenida y se guarda con cada registro
 const GAME = 'runjohnnyrun', API = '/api/scores', PLAYS = '/api/plays';
 /* ---------- Ajustes del juego: toca aquí para cambiar la dificultad ---------- */
 const LIVES = 3;
@@ -235,6 +235,12 @@ const WORLDS = [
       ['.y.y.', 'yyyyy', 'yyTyy', 'yTTTy', 'yyTyy', '.yyy.', '..g..', 'g.g..', 'ggg.g', '..ggg', '..g..'],
       ['...G...', '..GG...', '.ooooo.', 'oYooYoo', 'oYooYoo', 'oYooYoo', '.ooooo.']]},
   // back: fondo propio, que se pinta encima del cielo sin ocultar del todo el día y la noche.
+  {id:'ciudad', name:'ciudad', back:'city', depth:(x, e) => e < 2 ? 5 : 24,
+    pixel:(x, y, d) => { if (y < 1) return '#fff6e4'; if (y < 4) return x % 12 === 0 ? '#c9b8a4' : '#ecdcc4'; if (y === 4) return '#8f5a50'; const u = x % 18, k = y >> 2; if (u > 5 && u < 13 && y > 8 && y < 18) return u === 6 || u === 12 || y === 9 || y === 17 ? '#f3e3cb' : (x / 18 | 0) * 7 % 5 < 2 ? '#ffdf86' : u === 9 || y === 13 ? '#3f5f86' : '#79aacb'; return y > d - 3 ? '#7d3a3c' : y % 4 === 3 || (x + k % 2 * 4) % 8 === 0 ? '#9c4a44' : '#bd6250'; },
+    deco:[['.....T.....', '...TTTTT...', '.TTTTTTTTT.', '.tTTtTTtTT.', '.tTTtTTtTT.', '.SSSSSSSSS.', '.tTTtTTtTT.', '.tTTtTTtTT.', '.SSSSSSSSS.', '.S...S...S.', '.S..S.S..S.', '.S.S...S.S.', '.S.......S.'],
+      ['sssssssss', 'sSSSsswws', 'SsssSswws', 'SsSsSswws', 'sSSSsswws', 'sssssssss', 'S.......S'], ['..r..', '..S..', 'S.S.S', 'SSSSS', '..S..', 'SSSSS', '..S..', '..S..', '..S..', '..S..'],
+      ['S................S', 'SssssssssssssssssS', 'S.rrr..ww..bbbb..S', 'S.rrr..ww..bbbb..S', 'S.r.r.wwww.b..b..S', 'S.....wwww.b..b..S', 'S................S', 'S................S'],
+      ['..ww...', '.wwwws.', 'wwwwsr.', 'wwwss..', '.wss...', '..S....', '..S....', '.SSS...'], ['k.k....k.', 'kkk....kk', 'ykyk....k', 'kkkkkkkkk', '..kkkkkk.', '..kkkkkk.', '..k.k.k.k']]},
   {id:'codigo', name:'código', back:'code', depth:(x, e) => 7 + Math.min(Math.floor(e / 4), 2) * 3 + (x % 16 < 4 ? 2 : 0),
     pixel:(x, y, d) => y < 1 ? '#e6fbff' : y < 3 ? '#5ce1ff' : y === 3 ? '#1d1b3a' : y > d - 2 ? '#ff6fb5' : (y === 7 && x % 24 < 15) || (x % 24 === 15 && y > 6 && y < 12) || (y === 11 && x % 24 > 14) ? '#5ce1ff' : x % 24 === 3 && y > 7 && y < 11 ? '#ff6fb5' : '#34307a',
     deco:[['ccccccccccc', 'cnnnnnnnnnc', 'cnpnnnnnnnc', 'cnnpnnnnnnc', 'cnpnnwwwnnc', 'cnnnnnnnnnc', 'ccccccccccc', '....ccc....', '..ccccccc..'],
@@ -682,6 +688,7 @@ const box = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(Math.round(x), Math
 const LIQUID = {
   core:{sea:[[206, 62, 26], [150, 32, 26]], crest:[255, 214, 110], drops:['#ffb347', '#ff6a2a']},
   candy:{sea:[[250, 128, 178], [222, 88, 146]], crest:[255, 236, 244], drops:['#fff0f6', '#ff8fbd'], dusk:[40, 26, 92]},
+  city:{sea:[[176, 184, 220], [152, 162, 206]], crest:[236, 240, 252], drops:['#fff', '#c3cbe8'], dusk:[26, 28, 84], puffy:true},
   heaven:{sea:[[196, 214, 250], [174, 198, 246]], crest:[255, 255, 255], drops:['#fff', '#d5e2ff'], dusk:[34, 38, 104], puffy:true}
 };
 // Espiral de una piruleta de radio r, en tramos [x, y, ancho]; se guarda porque sale muchas veces.
@@ -1349,6 +1356,51 @@ const BACK = {
     for (let k = 0; k < 5; k++) { const s = W + 60, x = Math.round(mod(noise(k + 4) * s + T * (5 + k) - S.cam * .2, s)) - 30, y = Math.round(hz - 34 - noise(k + 9) * 26 + 6 * Math.sin(T * 1.7 + k * 2)), f = Math.floor(T * 7 + k) % 2, c = FL[[0, 3, 1, 4, 2][k]]; box(c, x - (f ? 1 : 2), y - 1, f ? 1 : 2, 3); box(c, x + 1, y - 1, f ? 1 : 2, 3); box('#3a2440', x, y - 1, 1, 3); }
     return true;
   },
+  city(hz, top, low, stars) { // ciudad vista desde las azoteas: rascacielos en varias filas, grúa, rótulos y un metro elevado; las calles se pierden en la bruma
+    const T = S.clock, night = clamp(stars * 1.4, 0, 1), tone = (c, haze) => css(mix(mix(c, low, haze), [22, 24, 74], stars * .62));
+    const row = (gap, p, wide, f) => { const o = S.cam * p; for (let k = Math.floor((o - wide) / gap); k * gap < o + W + wide; k++) f(Math.floor(k * gap - o), k); };
+    const LIGHT = ['#ffd987', '#ffe9b0', '#ffc46a'], lamp = night > .15;
+    // Torre: tiras de cristal cortadas por los forjados; de noche se encienden ventanas sueltas
+    const tower = (x, w, h, col, haze, z, cw, ch) => {
+      const y = hz - h, a = tone(col, haze), d = tone(mix(col, [44, 44, 96], .34), haze), gl = tone(mix(col, [206, 236, 255], .5), haze), l = tone(mix(col, [255, 255, 255], .4), haze), side = Math.round(w * .24);
+      box(a, x, y, w, h); const n = Math.floor((w - side - 3) / cw), m = Math.floor((h - 8) / ch); for (let q = 0; q < n; q++) box(gl, x + 3 + q * cw, y + 5, cw - 2, m * ch); for (let q = 1; q <= m; q++) box(a, x + 2, y + 5 + q * ch - 2, w - side - 3, 2);
+      box(d, x + w - side, y, side, h); box(l, x, y, w, 1);
+      if (lamp) { g.globalAlpha = night; for (let q = 0; q < n; q++) for (let v = 0; v < m; v++) { const r = noise(q * 7 + v * 13 + z * 31); if (r > .56) box(LIGHT[Math.floor(r * 50) % 3], x + 3 + q * cw, y + 5 + v * ch, cw - 2, ch - 2); } g.globalAlpha = 1; }
+      return y;
+    };
+    const mast = (x, y, h, haze, k) => { box(tone([96, 100, 140], haze), x, y - h, 1, h); box(tone([96, 100, 140], haze), x - 2, y - h * .5, 5, 1); if (Math.floor(T * 1.2 + k * .37) % 2) { box('#ff5a6a', x - 1, y - h - 1, 3, 2); if (lamp) { g.globalAlpha = .25; box('#ff5a6a', x - 3, y - h - 3, 7, 6); g.globalAlpha = 1; } } };
+    // Fila lejana
+    const FAR = [[150, 168, 214], [168, 160, 210], [138, 178, 214]]; row(31, .035, 40, (x, k) => { const w = 24 + Math.floor(noise(k) * 14), h = 58 + Math.floor(noise(k + 7) * 52); tower(x, w, h, FAR[mod(k, 3)], .5, k, 4, 5); if (noise(k + 3) > .7) mast(x + (w >> 1), hz - h, 12, .5, k); });
+    // Fila media: algunas torres con escalones, y una grúa
+    const MID = [[112, 132, 196], [142, 122, 186], [96, 154, 188], [176, 136, 168]];
+    row(58, .075, 60, (x, k) => {
+      const c = MID[mod(k * 5, 4)], w = 34 + Math.floor(noise(k + 20) * 14), h = 64 + Math.floor(noise(k + 27) * 46), kind = mod(k, 3);
+      if (kind === 1) { tower(x + 6, w - 12, h + 14, c, .28, k + 50, 5, 6); mast(x + (w >> 1), hz - h - 14, 16, .28, k); } tower(x, w, h, c, .28, k + 80, 5, 6);
+      if (kind === 2) for (let q = 0; q < 9; q++) box(tone(c, .28), x + 2 + q, hz - h - q * .9, w - 4 - q * 2, 2); // remate abombado
+    });
+    row(610, .075, 100, x0 => {
+      const x = x0 + 330, y = hz - 138, c = tone([244, 176, 66], .2), d = tone([190, 120, 60], .2); for (let q = 0; q < 138; q += 6) { box(c, x, y + q, 1, 6); box(c, x + 6, y + q, 1, 6); for (let v = 0; v < 6; v++) box(d, x + (q / 6 % 2 ? v : 6 - v), y + q + v, 1, 1); }
+      box(c, x - 24, y, 100, 1); box(c, x - 24, y + 5, 100, 1); for (let q = 0; q < 100; q += 5) box(d, x - 24 + q, y + 1, 1, 4); box(tone([120, 122, 150], .2), x - 26, y + 3, 12, 8); box(c, x + 1, y - 11, 5, 11); for (let q = 0; q < 66; q += 2) box(d, x + 6 + q, y - 10 + q * .15, 2, 1); box(tone([236, 240, 250], .1), x + 1, y + 6, 6, 6);
+      const u = x + 44 + Math.round(14 * Math.sin(T * .25)), v = 28 + Math.round(8 * Math.sin(T * .4)); box(d, u, y + 6, 1, v); box(tone([150, 154, 180], .2), u - 7, y + 6 + v, 15, 3);
+    });
+    // Edificios cercanos, más bajos y de colores, con rótulos de luz
+    const NEAR = [[222, 126, 104], [92, 160, 164], [232, 178, 112], [134, 116, 178], [206, 108, 130]], NEON = ['#ff5c9e', '#4fe0f0', '#ffd23f', '#7df58c'];
+    row(70, .13, 70, (x, k) => {
+      const w = 56 + Math.floor(noise(k + 40) * 12), h = 34 + Math.floor(noise(k + 44) * 30), c = NEAR[mod(k * 3, 5)], y = tower(x, w, h, c, .12, k + 130, 9, 10), i = mod(k, 4); box(tone(mix(c, [255, 255, 255], .5), .12), x - 1, y - 2, w + 2, 3);
+      if (i === 0) { box(tone([112, 92, 100], .12), x + 9, y - 6, 1, 5); box(tone([112, 92, 100], .12), x + 19, y - 6, 1, 5); box(tone([176, 122, 86], .12), x + 7, y - 17, 15, 11); box(tone([128, 84, 74], .12), x + 17, y - 17, 5, 11); box(tone([112, 92, 100], .12), x + 6, y - 19, 17, 2); box(tone([112, 92, 100], .12), x + 10, y - 21, 9, 2); }
+      if (i === 1 || i === 3) { // rótulo: solo formas, sin letras
+        const n = NEON[mod(k >> 1, 4)], n2 = NEON[mod((k >> 1) + 1, 4)], X = x + w - 20, Y = y - 20, on = Math.floor(T * 3 + k * 5) % 11 ? 1 : .45; box(tone([70, 66, 100], .1), X + 3, Y + 14, 1, 6); box(tone([70, 66, 100], .1), X + 17, Y + 14, 1, 6); box('#26234a', X, Y, 21, 15);
+        if (lamp) for (let q = 1; q < 4; q++) { g.globalAlpha = .1 * night * on; box(n, X - q * 4, Y - q * 4, 21 + q * 8, 15 + q * 8); } g.globalAlpha = (.75 + .25 * night) * on;
+        for (const [a, b_, m, o] of [[1, 1, 19, 1], [1, 13, 19, 1], [1, 1, 1, 13], [19, 1, 1, 13]]) box(n, X + a, Y + b_, m, o); if (i === 1) { for (let q = 0; q < 5; q++) box(n2, X + 4 + q * 3, Y + 10 - [2, 5, 3, 7, 4][q], 2, [2, 5, 3, 7, 4][q]); } else for (let q = -4; q <= 4; q++) { const m = Math.round(Math.sqrt(17 - q * q)); box(n2, X + 10 - m, Y + 7 + q, Math.abs(q) > 2 ? m * 2 : 2, 1); box(n2, X + 8 + m, Y + 7 + q, 2, 1); } g.globalAlpha = 1;
+      }
+    });
+    // Metro elevado
+    const steel = tone([116, 122, 156], .08), sd = tone([80, 84, 122], .08), y = hz - 25; row(74, .18, 20, x => { box(steel, x, y + 6, 6, 24); box(sd, x + 4, y + 6, 2, 24); for (let q = 0; q < 6; q++) { box(steel, x - 6 + q, y + 6, 1, 6 - Math.abs(q - 6)); box(steel, x + 6 + q, y + 6, 1, 6 - q); } }); box(steel, 0, y, W, 6); box(tone([170, 176, 204], .08), 0, y, W, 1); box(sd, 0, y + 5, W, 1); row(12, .18, 12, x => box(sd, x, y + 2, 1, 3));
+    { const s = W + 700, X = Math.round(mod(T * 85 - S.cam * .1 + 420, s)) - 260, body = tone([238, 242, 250], .06), red = tone([236, 92, 84], .05), sh = tone([176, 184, 210], .06); for (let q = 0; q < 4; q++) { const x = X + q * 58; box(body, x, y - 17, 56, 15); box(sh, x + 1, y - 18, 54, 1); box(red, x, y - 6, 56, 2); box(sd, x + 4, y - 2, 12, 2); box(sd, x + 40, y - 2, 12, 2); for (let v = 0; v < 4; v++) { box(lamp ? css(mix([110, 160, 200], [255, 226, 140], night)) : tone([110, 160, 200], .06), x + 4 + v * 13, y - 14, 9, 6); } if (q < 3) box(sd, x + 56, y - 13, 2, 9); } box(tone([70, 110, 150], .05), X + 224, y - 14, 5, 6); if (lamp) { g.globalAlpha = .2 * night; box('#fff3c4', X + 230, y - 9, 34, 6); g.globalAlpha = 1; } box('#fff3c4', X + 229, y - 6, 2, 2); }
+    // Bruma sobre las calles
+    for (let q = 0; q < 6; q++) { g.globalAlpha = .2 + q * .13; box(tone([190, 196, 226], .2), 0, hz - 8 + q * 5, W, q === 5 ? H : 5); } g.globalAlpha = 1;
+    return true;
+  },
   mill(hz, top, low) { // acería: ventanales, hornos, y cucharas que vuelcan el acero fundido
     const box = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
     const T = S.clock, n = 14, bh = Math.ceil(hz / n), heat = .8 + .2 * Math.sin(T * 5) * Math.sin(T * 3.1);
@@ -1433,7 +1485,7 @@ function draw() {
   }
   g.fillStyle = css(far);
   const sp2 = Math.max(W + 240, 800);
-  if (!['desert', 'ice', 'town', 'candy', 'farm', 'heaven', 'stadium', 'pits', 'canyon', 'meadow'].includes(S.world.back)) for (const h of HILLS) { const x = Math.floor(mod(h.x - S.cam * .22, sp2)) - 120; for (let k = 0; k < h.w; k += 2) { const e = Math.sin(k / h.w * Math.PI); const t = Math.round(h.h * Math.sqrt(e) + Math.sin(k * .5) * 1.5 * e); g.fillRect(x + k, hz - t, 2, t); } }
+  if (!['desert', 'ice', 'town', 'candy', 'farm', 'heaven', 'stadium', 'pits', 'canyon', 'meadow', 'city'].includes(S.world.back)) for (const h of HILLS) { const x = Math.floor(mod(h.x - S.cam * .22, sp2)) - 120; for (let k = 0; k < h.w; k += 2) { const e = Math.sin(k / h.w * Math.PI); const t = Math.round(h.h * Math.sqrt(e) + Math.sin(k * .5) * 1.5 * e); g.fillRect(x + k, hz - t, 2, t); } }
   // Si el fondo ya cubre el mar del horizonte, no se pinta.
   if (!(S.world.back && BACK[S.world.back](hz, top, low, stars))) {
     g.fillStyle = css(sea); g.fillRect(0, hz, W, H - hz);
