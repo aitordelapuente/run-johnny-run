@@ -82,10 +82,10 @@ h1{font-weight:700;font-size:clamp(42px,10vmin,84px);line-height:1;margin:0 0 12
 <div id="panel"><h1 id="title">Run Johnny Run</h1><p id="msg">Salta de isla en isla y aguanta sin caer al mar.</p><div id="entry" role="group" aria-label="Tus tres letras" hidden></div><ol id="board" hidden></ol>
 <p id="msg2" role="status"></p><div id="acts"><button id="go">Espacio para jugar</button><button id="alt">Mejores tiempos</button></div></div>
 <div id="toast" hidden></div>
-<div id="foot"><a id="home" href="https://play.mcbridge.pro/" hidden>Volver a Play</a><div id="ver">v1.14</div></div>
+<div id="foot"><a id="home" href="https://play.mcbridge.pro/" hidden>Volver a Play</a><div id="ver">v1.15</div></div>
 <script>
 {
-const VERSION = '1.14';                  // se muestra en la bienvenida y se guarda con cada registro
+const VERSION = '1.15';                  // se muestra en la bienvenida y se guarda con cada registro
 const GAME = 'runjohnnyrun', API = '/api/scores', PLAYS = '/api/plays';
 /* ---------- Ajustes del juego: toca aquí para cambiar la dificultad ---------- */
 const LIVES = 3;
@@ -190,10 +190,11 @@ const WORLDS = [
   {id:'caramelo', name:'caramelo', depth:(x, e) => 6 + Math.min(e * .7, 10),
     pixel:(x, y) => y < 1 ? '#ffe3ef' : y < 5 + Math.round(2 + 2 * Math.sin(x * .5)) ? ((x * 7 + y * 13) % 29 < 2 ? ['#ffffff', '#ffd23f', '#5cd6e8'][x % 3] : '#ff7fb6') : (x + y) % 6 === 0 || (x - y + 60) % 6 === 0 ? '#b46a35' : '#f0b566',
     deco:[['..rrrr..', '.rwwwwr.', 'rwrrrrwr', 'rwrwwrwr', 'rwrrwrwr', '.rwwwwr.', '..rrrr..', '...ww...', '...ww...', '...ww...', '...ww...'], ['.wrrw.', 'wr..rw', 'rw..wr', '....rw', '....wr', '....rw', '....wr', '....rw'], ['..gg..', '.gwgg.', 'gwgggG', 'gggGGG'], ['..oo..', '.owoo.', 'owoooY', 'oooYYY']]},
-  {id:'hielo', name:'hielo', depth:(x, e) => 6 + Math.min(e * .4, 4) + (4 - Math.abs(x % 9 - 4)) * (.5 + (x / 9 | 0) * 7 % 3 * .5),
+  {id:'hielo', name:'hielo', back:'ice', depth:(x, e) => 6 + Math.min(e * .4, 4) + (4 - Math.abs(x % 9 - 4)) * (.5 + (x / 9 | 0) * 7 % 3 * .5),
     pixel:(x, y, d) => y < 3 + (x % 7 < 3) ? '#ffffff' : y > d - 3 ? '#3f9bd6' : (x + y) % 13 < 2 ? '#d8f6ff' : '#86d6f5',
-    deco:[['....w....', '...www...', '...gwG...', '..wgGGw..', '..gggGG..', '.wwgGGww.', '.ggggGGG.', '....T....', '....T....'], ['..c....', '.cwC...', '.cwC.c.', '.cwCcwC', 'ccwCcwC', 'cwwCcCC'], ['.kkk.', 'kkkkk', '.www.', '.kwk.', '.woo.', 'rrrrr', 'wwwww', 'wwkww', 'wwwww']]},
-  {id:'volcan', name:'volcán', depth:(x, e, n) => 6 + Math.min(e * .5, 11) + (e > 4 ? n : 0),
+    deco:[['..kkk..', '.kkkkk.', '.kkwko.', '.kkkkk.', '.kkyyk.', 'kkkwwwk', 'kkwwwwk', 'kkwwwwk', 'kkwwwwk', '.kkwww.', '.oo.oo.'], ['..c....', '.cwC...', '.cwC.c.', '.cwCcwC', 'ccwCcwC', 'cwwCcCC'],
+      ['.kkk.', 'kwkwk', 'kwoww', '.sss.', 'SsssS', 'SsssS', '.sss.', '.o.o.'], ['.kkk......', 'kkkkk.....', 'okwkk.....', 'kkkkk.kkk.', '.kyykkwkwk', 'kwwwkkwoww', 'kwwwwksss.', 'kwwwwSsssS', 'kwwwwSsssS', '.wwwkksss.', '.oo.oo.o.o']]},
+  {id:'volcan', name:'volcán', back:'core', depth:(x, e, n) => 6 + Math.min(e * .5, 11) + (e > 4 ? n : 0),
     pixel:(x, y, d) => y < 1 ? '#d9c6d4' : y < 3 ? '#9c859c' : Math.abs((x + Math.round(3 * Math.sin(y * .8 + (x / 19 | 0)))) % 19 - 9) < 1.2 ? (y < 8 ? '#ffc23d' : '#ff7a2e') : y > d - 2 ? '#ff7a2e' : y > d - 6 ? '#54425c' : '#6f5a75',
     deco:[['..ee..', '.eeEE.', 'eeEEEE'], ['....oyo....', '....ror....', '...eroeE...', '..eeerEEE..', '.eeeeoEEEE.', 'eeeeeEEEEEE'], ['...o...', '..oo...', '..ooo..', '.ooyoo.', 'ooyyyoo', 'oywwwyo', '.oywyo.']]},
   // Guiño a los plataformas clásicos, con dibujos y colores propios.
@@ -614,7 +615,7 @@ function tick(dt) {
   }
   if (S.y > SEA + 16) {
     S.lives--; S.boxes = 0; S.mode = 'sunk'; S.wait = 0; S.moved = false;
-    puff(x, SEA, 26, '#fff', 90, 230); puff(x, SEA, 14, '#7fe3f5', 60, 180);
+    const lava = S.world.back === 'core'; puff(x, SEA, 26, lava ? '#ffb347' : '#fff', 90, 230); puff(x, SEA, 14, lava ? '#ff6a2a' : '#7fe3f5', 60, 180);
     beep(420, 60, .45, 'sawtooth', .05); ui();
   }
 }
@@ -654,6 +655,28 @@ const RAIN = Array.from({length:16}, (_, i) => {
   return c;
 });
 const CAMEL = ['...........##', '....##.....##', '...####...##.', '..##########.', '.#########...', '.#.######....'];
+const noise = n => mod(Math.sin(n * 12.9898) * 43758.5453, 1);
+// Pared de roca que se repite a lo ancho: [piedra, grietas al rojo]. Se calcula una vez, al cargar, para que no dé un tirón en plena partida.
+function rock() {
+  const w = 512, h = 400, cw = 32, ch = 40, cols = w / cw, rows = h / ch, P = [];
+  for (let r = -1; r <= rows; r++) for (let c = 0; c < cols; c++) { const n = (r + 1) * cols + c; P.push([(c + .1 + noise(n) * .8) * cw, (r + .1 + noise(n + 500) * .8) * ch, noise(n + 900)]); }
+  const make = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); return [c, x, x.createImageData(w, h)]; };
+  const [A, a, ad] = make(), [B, b, bd] = make(), put = (d, i, c) => { d.data[i] = c[0]; d.data[i + 1] = c[1]; d.data[i + 2] = c[2]; d.data[i + 3] = 255; };
+  const TONES = [[38, 25, 40], [49, 32, 47], [61, 40, 54], [74, 49, 60]];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let d1 = 1e9, d2 = 1e9, p1, p2; const r0 = Math.floor(y / ch), c0 = Math.floor(x / cw), wx = x + 2 * Math.sin(y * .5), wy = y + 2 * Math.sin(x * .45);
+    for (let r = r0 - 1; r <= r0 + 1; r++) for (let c = c0 - 1; c <= c0 + 1; c++) {
+      const p = P[(r + 1) * cols + mod(c, cols)]; if (!p) continue; const dx = wx - p[0] - (c < 0 ? -w : c >= cols ? w : 0), dy = (wy - p[1]) * .62, d = Math.sqrt(dx * dx + dy * dy);
+      if (d < d1) { d2 = d1; p2 = p1; d1 = d; p1 = [p, dx, dy]; } else if (d < d2) { d2 = d; p2 = [p, dx, dy]; }
+    }
+    const i = (y * w + x) * 4, deep = y / h, gap = d2 - d1, hot = p2 && noise(Math.round((p1[0][2] + p2[0][2]) * 1e4)) < (deep - .45) * 1.15;
+    if (gap < 1.5) { put(ad, i, hot ? [120, 34, 28] : [23, 15, 28]); if (hot) put(bd, i, gap < .9 ? [255, 190, 84] : [255, 112, 40]); continue; }
+    const lit = p1[1] * -.05 + p1[2] * -.05 + p1[0][2] * 1.6 + .7; // cara iluminada arriba a la izquierda
+    put(ad, i, mix(TONES[clamp(Math.floor(lit), 0, 3)], [150, 52, 34], hot && gap < 4 ? .4 : Math.max(0, deep - .55) * .35));
+  }
+  a.putImageData(ad, 0, 0); b.putImageData(bd, 0, 0); return [A, B];
+}
+const ROCK = rock();
 const BACK = {
   code(hz) {
     g.fillStyle = '#17123fc8'; g.fillRect(0, 0, W, hz);
@@ -723,6 +746,96 @@ const BACK = {
         }
       }
     });
+    return true;
+  },
+  ice(hz, top, low, stars) { // Antártida: barrera de hielo, icebergs planos, placas y una colonia de pingüinos; ocupa también el sitio del mar
+    const tone = (c, haze) => css(mix(mix(c, low, haze), [22, 28, 84], stars * .6));
+    const box = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+    // Meseta nevada, muy suave, detrás de la barrera
+    const o0 = Math.floor(S.cam * .03), back = tone([226, 240, 252], .42), rim = tone([255, 255, 255], .3);
+    for (let x = 0; x < W; x += 2) { const u = x + o0, y = Math.round(hz - 50 - 7 * Math.sin(u / 97) - 4 * Math.sin(u / 41 + 1)); box(back, x, y, 2, hz - y); box(rim, x, y, 2, 1); }
+    // Barrera de hielo: borde plano y pared vertical con grietas
+    const o1 = Math.floor(S.cam * .07), snow = tone([255, 255, 255], .06), dent = tone([92, 150, 204], .12), foot = tone([84, 178, 214], .1);
+    const face = [[222, 240, 252], [198, 226, 246], [174, 210, 238], [150, 194, 230]].map(c => tone(c, .14)), deep = [[188, 218, 242], [164, 204, 236], [142, 188, 226], [120, 172, 216]].map(c => tone(c, .14));
+    for (let x = 0; x < W; x++) {
+      const u = x + o1, cell = Math.floor(u / 58), in_ = mod(u, 58), cut = 8 + Math.floor(noise(cell + 5) * 40), h = 34 + Math.floor(noise(cell) * 4) * 3 - (in_ > cut ? 2 : 0);
+      const f = Math.floor((u + 3 * Math.sin(u / 11)) / 7), t = Math.floor(noise(f) * 4), y = hz - h, mid = Math.round(h * (.5 + .16 * noise(f + 9)));
+      box(face[t], x, y, 1, mid); box(deep[t], x, y + mid, 1, h - mid); box(snow, x, y, 1, 3 + (f % 3 === 0 ? 1 : 0));
+      if (in_ === 0 || in_ === cut) box(dent, x, y + 2, 1, h - 2); else if (in_ === 1) box(dent, x, y + h * .4, 1, h * .6);
+      const cave = in_ - 30, r = noise(cell + 2) > .55 ? 7 - Math.abs(cave) : 0; if (r > 0) box(dent, x, hz - 3 - r, 1, r + 3);
+      box(foot, x, hz - 2, 1, 2);
+    }
+    // Mar oscuro, con el reflejo de la barrera
+    const n = 7, bh = Math.ceil((H - hz) / n);
+    for (let k = 0; k < n; k++) box(tone(mix([44, 92, 138], [18, 48, 92], k / (n - 1)), .06), 0, hz + k * bh, W, bh);
+    const shine = tone([150, 196, 226], .1);
+    for (let k = 0; k < 90; k++) { const y = hz + 1 + Math.floor(noise(k) ** 1.6 * 40), p = .07 + (y - hz) * .006, w = 5 + noise(k + 40) * 14, s = W + 40; g.globalAlpha = .5 - (y - hz) * .009; box(shine, mod(noise(k + 80) * s - S.cam * p + Math.sin(S.clock + k) * 2, s) - 20, y, w, 1); } g.globalAlpha = 1;
+    // Placas de hielo sueltas
+    const white = tone([246, 252, 255], .02), side = tone([128, 184, 222], .04), wet = tone([64, 150, 190], .04);
+    const floe = (x, y, w, t) => { for (let q = 0; q < t; q++) box(white, x + (t - 1 - q) * 2, y + q, w - (t - 1 - q) * 3, 1); box(side, x, y + t, w, 1 + (t > 2)); box(wet, x + 1, y + t + 1 + (t > 2), w - 2, 1); };
+    const floes = (gap, p, y, w, t, z) => { const s = Math.ceil((W + 90) / gap) * gap; for (let k = 0; k * gap < s; k++) { const c = noise(k * 7 + z); if (c > .25) floe(Math.floor(mod(k * gap + c * 24 - S.cam * p, s)) - 60, y + Math.round(noise(k + z) * 5), Math.round(w * (.5 + c * .7)), t); } };
+    floes(46, .13, hz + 5, 18, 1, 3);
+    // Icebergs planos: uno alto y otro bajo, con los pingüinos
+    const P = 210, s = Math.ceil((W + P) / P) * P, count = s / P, lit = tone([232, 246, 255], .06), shade = tone([150, 196, 232], .06), line = tone([190, 222, 244], .06), ink = tone([30, 36, 62], .06), belly = tone([255, 255, 255], .04), beak = tone([255, 164, 60], .04);
+    for (let k = 0; k < count; k++) {
+      const X = Math.floor(mod(k * P - S.cam * .18, s)) - P + 70, low_ = k % 2, w = low_ ? 118 : 74, h = low_ ? 29 : 40, y = hz + 11 - h, cut = Math.round(w * .68);
+      for (let q = 0; q < h; q++) {
+        const a = Math.floor(q / 9) % 2, x0 = X - Math.floor(q / 7) + a, x1 = X + w + Math.floor(q / 6) - a, m = X + cut + Math.floor(q / 5);
+        box(q < 3 ? white : lit, x0, y + q, m - x0, 1); box(q < 2 ? white : shade, m, y + q, x1 - m, 1);
+        if (q > 5 && q % 8 === 0) box(line, x0 + 4, y + q, (m - x0) * .7, 1);
+      }
+      if (!low_) { box(shade, X + 21, y + 5, 1, h - 12); box(shade, X + 22, y + 14, 1, h - 18); box(line, X + 40, y + 3, 1, h * .5); }
+      box(wet, X - 6, hz + 10, w + 13, 2); g.globalAlpha = .35; box(shine, X - 2, hz + 13, w * .8, 1); box(shine, X + 8, hz + 16, w * .55, 1); g.globalAlpha = 1;
+      if (low_) for (let i = 0; i < 15; i++) {
+        const walk = i % 5 === 2, x = X + 5 + i * 7.3 + noise(i + k) * 3 + (walk ? Math.sin(S.clock * .5 + i) * 3 : 0), hop = walk && Math.floor(S.clock * 4 + i) % 2 ? 1 : 0, chick = i % 6 === 4, b = y + 1 + (i % 3 === 1 ? 1 : 0), r = i % 2;
+        if (chick) { box(tone([128, 140, 164], .06), x, b - 4, 3, 4); box(ink, x, b - 5, 3, 1); continue; }
+        box(ink, x + 1, b - 9 - hop, 3, 3); box(ink, x, b - 6 - hop, 5, 5); box(belly, x + 1 + r, b - 6 - hop, 3, 5); box(beak, r ? x + 4 : x, b - 8 - hop, 1, 1); box(beak, x + 1, b - 1, 1, 1); box(beak, x + 3, b - 1, 1, 1);
+      }
+    }
+    floes(74, .26, hz + 17, 34, 2, 11); floes(112, .4, hz + 28, 54, 3, 23);
+    return true;
+  },
+  core(hz, top, low, stars) { // interior de un volcán: roca con grietas al rojo, cascadas y lago de lava, y la boca del cráter en lo alto; lo cubre todo
+    const box = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+    const [wall, glow] = ROCK, T = S.clock, y0 = hz + 6 - wall.height, beat = .62 + .38 * Math.sin(T * 1.3);
+    box('#1b1220', 0, 0, W, hz);
+    for (const [im, a] of [[wall, 1], [glow, beat]]) { g.globalAlpha = a; for (let x = -Math.floor(mod(S.cam * .1, im.width)); x < W; x += im.width) g.drawImage(im, x, y0); } g.globalAlpha = 1;
+    // Boca del cráter: el único trozo de cielo, con su día y su noche
+    const rx = Math.min(92, Math.round(W * .4)), cx = Math.round(W * .5), cy = oy + 40, rim = css(mix([150, 96, 92], low, .35)), lip = css(mix([84, 52, 62], low, .12));
+    const jag = (x, z) => Math.floor(noise(Math.floor((x + 200) / 5) + z) * 5) + Math.floor(noise(Math.floor((x + 200) / 2) + z) * 2);
+    // Luz que entra por la boca y embudo de roca alrededor, más claro cuanto más cerca del borde
+    const light = css(mix(low, [255, 240, 220], .3)); for (let q = 0; q < 3; q++) for (let y = cy; y < hz; y += 2) { const m = Math.round(rx * (.62 - q * .17) + (y - cy) * .22); g.globalAlpha = .05 * (1 - stars * .6) * (1 - (y - cy) / (hz - cy)); box(light, cx - m, y, m * 2, 2); } g.globalAlpha = 1;
+    [[26, 15, [30, 19, 33]], [17, 10, [52, 34, 46]], [9, 5, [76, 49, 58]]].forEach(([dx, dy, c], i) => { const R = rx + dx, t = css(mix(c, low, .04 * i)); for (let x = -R; x <= R; x++) { const e = Math.sqrt(1 - (x / R) ** 2), a = Math.round((20 + dy * .7) * e + jag(x, 90 + i * 40) * e), b = Math.round((17 + dy * 1.5) * e + jag(x, 110 + i * 40) * e); box(t, cx + x, cy - a, 1, a + b); } });
+    for (let x = -rx; x <= rx; x++) {
+      const e = Math.sqrt(1 - (x / rx) ** 2), a = Math.round(cy - 20 * e - jag(x, 3) * e), b = Math.round(cy + 17 * e + jag(x, 60) * e);
+      box(lip, cx + x, a - 3, 1, b - a + 9); box(rim, cx + x, a, 1, b - a + 2);
+      for (let y = a; y < b; y += 6) box(css(mix(top, low, clamp((y - cy + 24) / 46, 0, 1))), cx + x, y, 1, Math.min(6, b - y));
+    }
+    if (stars > .05) { for (let k = 0; k < 16; k++) { g.globalAlpha = stars * (.5 + .5 * Math.abs(Math.sin(T * 1.5 + k))); box('#fff', cx + (noise(k) - .5) * rx * 1.3, cy + (noise(k + 30) - .5) * 24, 1, 1); } g.globalAlpha = 1; }
+    // Calor que sube del lago
+    for (let q = 0; q < 6; q++) { g.globalAlpha = .07; box('#ff6a2a', 0, hz - 8 - q * 11, W, 8 + q * 11); } g.globalAlpha = 1;
+    // Cascadas de lava
+    const P = 190, s = Math.ceil((W + P) / P) * P;
+    for (let k = 0; k * P < s; k++) {
+      const X = Math.floor(mod(k * P - S.cam * .14, s)) - P + 60, w = [16, 8, 12][k % 3], y1 = oy + [62, 92, 76][k % 3];
+      for (let q = 1; q < 4; q++) { g.globalAlpha = .1; box('#ff6a2a', X - q * 5, y1 - q * 3, w + q * 10, hz - y1 + q * 3); } g.globalAlpha = 1;
+      for (let x = -7; x < w + 7; x++) { const d = 3 + Math.floor(noise(Math.floor(x / 3) + k * 11) * 4) - (x < -4 || x > w + 3 ? 2 : 0); box('#2c1b2b', X + x, y1 - 3 - d, 1, d + 4); box('#6a4650', X + x, y1 - 3 - d, 1, 1); } box('#ffb347', X - 1, y1 - 3, w + 2, 4);
+      for (let x = 0; x < w; x++) {
+        const edge = x === 0 || x === w - 1; box(edge ? '#c8351a' : '#f0641f', X + x, y1, 1, hz + 2 - y1); if (edge) continue;
+        const v = 34 + noise(x + k * 9) * 22, L = 26; for (let y = y1 - L + mod(T * v + noise(x + k * 5) * L, L); y < hz; y += L) { const a = Math.max(y, y1), b = Math.min(y + 8 + noise(x) * 9, hz + 2); if (b > a) box(x % 3 ? '#ff9a3d' : '#ffe08a', X + x, a, 1, b - a); }
+      }
+      for (let q = 0; q < 10; q++) { const u = mod(T * 1.3 + q * .31, 1); g.globalAlpha = 1 - u; box(q % 2 ? '#ffe08a' : '#ff9a3d', X + w / 2 + (noise(q + k) - .5) * 44 * u, hz - 26 * u + 30 * u * u, 1, 1); } g.globalAlpha = 1;
+    }
+    // Lago: más claro a lo lejos, con placas de costra oscura a la deriva
+    const n = 8, bh = Math.ceil((H - hz) / n);
+    for (let k = 0; k < n; k++) box(css(mix([255, 146, 52], [176, 44, 26], Math.min(1, k / 4))), 0, hz + k * bh, W, bh);
+    box('#ffe08a', 0, hz, W, 1);
+    for (let k = 0; k < 54; k++) {
+      const d = noise(k + 7), y = hz + 3 + Math.floor(d * 40), w = 8 + d * 26 + noise(k + 90) * 12, t = 1 + Math.floor(d * 2.4), r = W + 80, x = mod(noise(k + 50) * r - S.cam * (.14 + d * .4) + T * 2, r) - 50;
+      box('#5c1f26', x + 1, y, w - 2, t); box('#7d2a26', x, y + (t > 1 ? 1 : 0), w, 1); if (k % 3 === 0) box('#ffc25a', x + w + 2, y, 4 + d * 8, 1);
+    }
+    // Pavesas
+    for (let k = 0; k < 22; k++) { const u = mod(T * (.07 + noise(k) * .07) + noise(k + 20), 1); g.globalAlpha = .9 * (1 - u); box(k % 3 ? '#ff9a3d' : '#ffe08a', mod(noise(k + 60) * W - S.cam * .2 + Math.sin(T + k) * 8, W), hz - u * 130, 1, 1); } g.globalAlpha = 1;
     return true;
   },
   mill(hz, top, low) { // acería: ventanales, hornos, y cucharas que vuelcan el acero fundido
@@ -809,7 +922,7 @@ function draw() {
   }
   g.fillStyle = css(far);
   const sp2 = Math.max(W + 240, 800);
-  if (S.world.back !== 'desert') for (const h of HILLS) { const x = Math.floor(mod(h.x - S.cam * .22, sp2)) - 120; for (let k = 0; k < h.w; k += 2) { const e = Math.sin(k / h.w * Math.PI); const t = Math.round(h.h * Math.sqrt(e) + Math.sin(k * .5) * 1.5 * e); g.fillRect(x + k, hz - t, 2, t); } }
+  if (S.world.back !== 'desert' && S.world.back !== 'ice') for (const h of HILLS) { const x = Math.floor(mod(h.x - S.cam * .22, sp2)) - 120; for (let k = 0; k < h.w; k += 2) { const e = Math.sin(k / h.w * Math.PI); const t = Math.round(h.h * Math.sqrt(e) + Math.sin(k * .5) * 1.5 * e); g.fillRect(x + k, hz - t, 2, t); } }
   // Si el fondo ya cubre el mar del horizonte, no se pinta.
   if (!(S.world.back && BACK[S.world.back](hz, top, low, stars))) {
     g.fillStyle = css(sea); g.fillRect(0, hz, W, H - hz);
@@ -856,9 +969,10 @@ function draw() {
     for (const [a, b, c] of STARS) { const z = c > .6 ? 2 : 1; g.fillRect(Math.floor(mod(a * W * 3 - S.cam * (.3 + c * .5) + Math.sin(S.clock + c * 9) * 6, W)), Math.floor(mod(b * H + S.clock * (22 + c * 30), H)), z, z); }
     g.globalAlpha = 1;
   }
-  // Mar en primer plano, con crestas como en el boceto
-  for (const [off, col, amp, sp] of [[0, mix(wave, sea, .55), 5, .8], [6, wave, 6, 1.15]]) {
-    const c = css(col), hi = css(mix(col, [255, 255, 255], .55));
+  // Mar en primer plano, con crestas como en el boceto; dentro del volcán es lava
+  const lava = S.world.back === 'core';
+  for (const [off, col, amp, sp] of [[0, lava ? [206, 62, 26] : mix(wave, sea, .55), 5, .8], [6, lava ? [150, 32, 26] : wave, 6, 1.15]]) {
+    const c = css(col), hi = css(mix(col, lava ? [255, 214, 110] : [255, 255, 255], lava ? .75 : .55));
     for (let x = 0; x < W; x += 1) {
       const u = mod(x + S.cam * sp + S.clock * 14 + off * 3, 20) / 20, y = Math.round(SEA + off + oy - amp * Math.abs(u * 2 - 1) ** 2);
       g.fillStyle = c; g.fillRect(x, y, 1, H - y); g.fillStyle = hi; g.fillRect(x, y, 1, 1);
