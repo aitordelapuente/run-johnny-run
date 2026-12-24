@@ -82,10 +82,10 @@ h1{font-weight:700;font-size:clamp(42px,10vmin,84px);line-height:1;margin:0 0 12
 <div id="panel"><h1 id="title">Run Johnny Run</h1><p id="msg">Salta de isla en isla y aguanta sin caer al mar.</p><div id="entry" role="group" aria-label="Tus tres letras" hidden></div><ol id="board" hidden></ol>
 <p id="msg2" role="status"></p><div id="acts"><button id="go">Espacio para jugar</button><button id="alt">Mejores tiempos</button></div></div>
 <div id="toast" hidden></div>
-<div id="foot"><a id="home" href="https://play.mcbridge.pro/" hidden>Volver a Play</a><div id="ver">v1.18</div></div>
+<div id="foot"><a id="home" href="https://play.mcbridge.pro/" hidden>Volver a Play</a><div id="ver">v1.19</div></div>
 <script>
 {
-const VERSION = '1.18';                  // se muestra en la bienvenida y se guarda con cada registro
+const VERSION = '1.19';                  // se muestra en la bienvenida y se guarda con cada registro
 const GAME = 'runjohnnyrun', API = '/api/scores', PLAYS = '/api/plays';
 /* ---------- Ajustes del juego: toca aquí para cambiar la dificultad ---------- */
 const LIVES = 3;
@@ -219,7 +219,7 @@ const WORLDS = [
       ['.EEEEEE.', 'EeeeeeeE', '.EEEEEE.', 'rwwrrwwr', '.EEEEEE.', 'EeeeeeeE', '.EEEEEE.', 'EeeeeeeE', '.EEEEEE.'],
       ['EEEEEEEEEEEEE', 'ErrErrErrErrE', 'ErrErrErrErrE', 'EEEEEEEEEEEEE', '......S......', '......S......', '......S......', '......S......', '......S......'],
       ['yyyyyyyyy', 'y.yywyy.y', 'y.yywyy.y', '.yyywyyY.', '...yyY...', '....y....', '...yyY...', '..EEEEE..', '..EEEEE..']]},
-  {id:'motocross', name:'motocross', ride:'bike', depth:(x, e, n) => 7 + Math.min(e * .6, 9) + (e > 4 ? n : 0),
+  {id:'motocross', name:'motocross', back:'canyon', ride:'bike', depth:(x, e, n) => 7 + Math.min(e * .6, 9) + (e > 4 ? n : 0),
     pixel:(x, y, d) => y < 1 ? '#f0c98a' : y < 3 + (x % 5 < 2) ? '#d49a5a' : (x * 7 + y * 13) % 41 < 3 ? '#e0b27a' : (x * 5 + y * 3) % 37 < 2 ? '#6b3f22' : y > d - 4 ? '#7a4a2a' : '#a8693a',
     deco:[['yyyyYyyyyYY', 'yyYyYyyyYYY', 'yyyyYyyyyYY', 'yyyyYyYyyYY', 'yYyyYyyyyYY', 'YYYYYYYYYYY'],
       ['.........TTT......', '.......TTTTTTT....', '.....TTTTTTTTTT...', '...TTTTtTTTTTTTT..', '.TTTTTTTTTtTTTTTT.', 'TTtTTTTTTTTTTTTTTT'],
@@ -1263,6 +1263,49 @@ const BACK = {
     box(tone([110, 94, 112], .1), 0, hz - 3, W, 6); box(tone([150, 134, 146], .1), 0, hz - 3, W, 1); box(tone([44, 78, 112]), 0, hz + 3, W, H); box(tone([64, 112, 146]), 0, hz + 3, W, 1);
     return true;
   },
+  canyon(hz, top, low, stars) { // motocross: cañón de rocas rojas de cima plana, con un salto, un puente de madera y cactus; abajo, arena lisa. Ocupa también el sitio del mar
+    const T = S.clock, mist = mix(low, [255, 178, 146], .6), tone = (c, haze) => css(mix(mix(c, mist, haze), [30, 26, 80], stars * .58));
+    const row = (gap, p, wide, f) => { const o = S.cam * p; for (let k = Math.floor((o - wide) / gap); k * gap < o + W + wide; k++) f(Math.floor(k * gap - o), k); };
+    // Roca: cima plana, pared a pique con vetas y un pie de derrubios
+    const STRATA = [[214, 98, 68], [188, 76, 58], [226, 122, 82], [172, 66, 56], [204, 88, 62], [232, 140, 96]];
+    const mesa = (x, w, h, base, haze, z, foot = 10) => {
+      const y = base - h, cols = STRATA.map(c => tone(c, haze)), dark = STRATA.map(c => tone(mix(c, [70, 30, 66], .4), haze)), cap = tone([246, 176, 124], haze), cr = tone([112, 44, 54], haze);
+      for (let q = 0, i = 0; q < h; i++) { // vetas de distinto grosor
+        const t = Math.min(h - q, 3 + Math.floor(noise(i + z * 3) * 6)), slope = q > h * .62 ? Math.round((q - h * .62) / (h * .38) * foot) : 0, jut = Math.floor(noise(i * 5 + z) * 3), a = x - slope - jut, m = w + slope * 2 + jut * 2, n = i % 6;
+        box(cols[n], a, y + q, m, t); box(dark[n], a + m * .7, y + q, m * .3, t); q += t;
+      }
+      box(cap, x - 1, y, w + 2, 2); for (let q = 0; q < w / 13; q++) { const u = noise(q + z * 7); box(cr, x + 4 + u * (w - 8), y + 4 + noise(q + z) * 8, 1, h * (.25 + u * .3)); }
+    };
+    // Rocas lejanas y a media distancia
+    box(tone([232, 150, 112], .5), 0, hz - 26, W, 30); row(112, .04, 90, (x, k) => mesa(x + noise(k) * 40, 34 + noise(k + 3) * 46, 46 + Math.floor(noise(k + 8) * 34), hz - 12, .56, k + 40, 12));
+    box(tone([224, 128, 90], .36), 0, hz - 18, W, 22); row(190, .09, 120, (x, k) => { const w = 48 + noise(k + 5) * 44, h = 62 + Math.floor(noise(k + 1) * 30); mesa(x + 20, w, h, hz - 6, .32, k + 80, 16); if (noise(k + 31) > .4) mesa(x + 20 + w + 24, 13, h * .72, hz - 6, .32, k + 120, 9); });
+    // Suelo: arena lisa
+    box(tone([222, 128, 88], .1), 0, hz - 10, W, H); box(tone([240, 158, 112], .1), 0, hz - 10, W, 2);
+    // Circuito por lo alto de las rocas: rampa, salto y puente
+    const P = 560, wood = tone([176, 112, 70], .06), woodd = tone([118, 70, 56], .06), woodl = tone([222, 160, 104], .06), dirt = tone([250, 190, 132], .08), track = u => u < 100 ? -52 : u < 136 ? -52 - ((u - 100) / 36) ** 2 * 15 : u < 214 ? -67 - 74 * ((u - 136) / 78) * (1 - (u - 136) / 78) * 1.5 + 15 * ((u - 136) / 78) : -52;
+    const BIKE = ['......hhh......', '.....hhhv......', '.....ccc.......', '....ccccccc....', '....cc...kk....', '..aaccaaaak....', '.aaaaaaaa.kk...', '..kkk.ee...kk..', '.kkkkkeee.kkkk.', '.kkwkk...kkkwkk', '.kkkkk...kkkkkk', '..kkk.....kkkk.'];
+    row(P, .16, 60, (x, k) => {
+      const b = hz - 2, y = hz - 52; mesa(x - 40, 176, 50, b, .1, k * 3 + 1, 8); mesa(x + 214, 90, 50, b, .1, k * 3 + 2, 8); mesa(x + 420, 104, 50, b, .1, k * 3 + 3, 8);
+      for (let q = 0; q < 36; q++) box(q % 5 ? wood : woodd, x + 100 + q, b - 50 - (q / 36) ** 2 * 15, 1, (q / 36) ** 2 * 15 + 1); box(woodd, x + 134, b - 65, 2, 16);
+      for (let q = 306; q < 420; q += 19) { box(woodd, x + q, y + 4, 3, 48); for (let v = 0; v < 19; v++) { box(woodd, x + q + v, y + 8 + v, 2, 1); box(woodd, x + q + v, y + 45 - v, 2, 1); } } box(woodd, x + 304, y + 27, 118, 2); // caballetes
+      box(wood, x + 300, y, 124, 4); box(woodl, x + 300, y, 124, 1); for (let q = 300; q < 424; q += 6) box(woodd, x + q, y + 1, 1, 3); for (let q = 302; q < 424; q += 20) box(wood, x + q, y - 8, 2, 8); box(woodl, x + 300, y - 8, 124, 1);
+      for (const q of [84, 222]) { const f = Math.floor(T * 5 + q) % 2; box(woodd, x + q, y - 16, 1, 16); for (let v = 0; v < 2; v++) for (let z = 0; z < 4; z++) box((v + z) % 2 ? tone([250, 246, 240], .04) : tone([58, 48, 74], .04), x + q + 1 + z * 2, y - 16 + v * 2 + (z > 1 ? f : 0), 2, 2); }
+      // Dos motos que lo recorren
+      for (let i = 0; i < 2; i++) {
+        const u = mod(T * 62 + i * 292 + k * 90, P), h = track(u), air = u > 136 && u < 214, tilt = clamp((track(u + 4) - track(u - 4)) / 8, -.26, .26), X = x + u - 8, Y = b + h - 11, M = {h:tone([[250, 246, 240], [255, 206, 74]][i], .03), v:tone([54, 46, 76], .03), c:tone([[70, 136, 220], [240, 96, 150]][i], .03), a:tone([[255, 206, 74], [92, 200, 150]][i], .03), k:tone([44, 38, 60], .03), w:tone([206, 206, 222], .03), e:tone([140, 140, 166], .03)};
+        if (!air) for (let q = 0; q < 6; q++) { const v = mod(T * 1.8 + q / 6, 1); g.globalAlpha = .55 * (1 - v); box(dirt, X - v * 24, Y + 9 - v * 9 - q % 3, 3 + v * 5, 2 + v * 4); } g.globalAlpha = 1;
+        BIKE.forEach((l, q) => { for (let a = 0, e; a < l.length; a = e) { const s = Math.round((a - 7) * tilt); for (e = a + 1; e < l.length && l[e] === l[a] && Math.round((e - 7) * tilt) === s;) e++; if (l[a] !== '.') box(M[l[a]], X + a, Y + q + s, e - a, 1); } });
+      }
+    });
+    // Cactus y matojos
+    const cg = tone([86, 150, 96], .06), cd = tone([54, 112, 84], .06), cl = tone([134, 190, 112], .06), bush = tone([190, 156, 88], .06);
+    row(92, .22, 30, (x0, k) => {
+      const n = noise(k * 3 + 4), x = x0 + Math.floor(n * 40), b = hz + 2; if (n < .22) return;
+      if (n < .75) { const h = 28 + Math.floor(noise(k + 6) * 14), t = (X, Y, w, H_) => { box(cg, X, Y, w, H_); box(cd, X + w - 2, Y, 2, H_); box(cl, X + 1, Y + 1, 1, H_ - 2); box(cg, X + 1, Y - 1, w - 2, 1); }; t(x, b - h, 7, h); t(x - 8, b - h + 8, 4, 10); box(cg, x - 8, b - h + 16, 9, 4); t(x + 11, b - h + 4, 4, 12); box(cd, x + 6, b - h + 14, 9, 4); if (k % 2) box(tone([255, 120, 160], .04), x + 2, b - h - 3, 3, 2); }
+      else for (let q = 0; q < 9; q++) box(bush, x + q * 1.6, b - 3 - Math.round(4 * Math.sin((q + 1) / 10 * Math.PI)) - q % 2, 1, 6 + Math.round(3 * Math.sin((q + 1) / 10 * Math.PI)));
+    });
+    return true;
+  },
   mill(hz, top, low) { // acería: ventanales, hornos, y cucharas que vuelcan el acero fundido
     const box = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
     const T = S.clock, n = 14, bh = Math.ceil(hz / n), heat = .8 + .2 * Math.sin(T * 5) * Math.sin(T * 3.1);
@@ -1347,7 +1390,7 @@ function draw() {
   }
   g.fillStyle = css(far);
   const sp2 = Math.max(W + 240, 800);
-  if (!['desert', 'ice', 'town', 'candy', 'farm', 'heaven', 'stadium', 'pits'].includes(S.world.back)) for (const h of HILLS) { const x = Math.floor(mod(h.x - S.cam * .22, sp2)) - 120; for (let k = 0; k < h.w; k += 2) { const e = Math.sin(k / h.w * Math.PI); const t = Math.round(h.h * Math.sqrt(e) + Math.sin(k * .5) * 1.5 * e); g.fillRect(x + k, hz - t, 2, t); } }
+  if (!['desert', 'ice', 'town', 'candy', 'farm', 'heaven', 'stadium', 'pits', 'canyon'].includes(S.world.back)) for (const h of HILLS) { const x = Math.floor(mod(h.x - S.cam * .22, sp2)) - 120; for (let k = 0; k < h.w; k += 2) { const e = Math.sin(k / h.w * Math.PI); const t = Math.round(h.h * Math.sqrt(e) + Math.sin(k * .5) * 1.5 * e); g.fillRect(x + k, hz - t, 2, t); } }
   // Si el fondo ya cubre el mar del horizonte, no se pinta.
   if (!(S.world.back && BACK[S.world.back](hz, top, low, stars))) {
     g.fillStyle = css(sea); g.fillRect(0, hz, W, H - hz);
