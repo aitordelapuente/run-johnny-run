@@ -82,10 +82,10 @@ h1{font-weight:700;font-size:clamp(42px,10vmin,84px);line-height:1;margin:0 0 12
 <div id="panel"><h1 id="title">Run Johnny Run</h1><p id="msg">Salta de isla en isla y aguanta sin caer al mar.</p><div id="entry" role="group" aria-label="Tus tres letras" hidden></div><ol id="board" hidden></ol>
 <p id="msg2" role="status"></p><div id="acts"><button id="go">Espacio para jugar</button><button id="alt">Mejores tiempos</button></div></div>
 <div id="toast" hidden></div>
-<div id="foot"><a id="home" href="https://play.mcbridge.pro/" hidden>Volver a Play</a><div id="ver">v1.15</div></div>
+<div id="foot"><a id="home" href="https://play.mcbridge.pro/" hidden>Volver a Play</a><div id="ver">v1.16</div></div>
 <script>
 {
-const VERSION = '1.15';                  // se muestra en la bienvenida y se guarda con cada registro
+const VERSION = '1.16';                  // se muestra en la bienvenida y se guarda con cada registro
 const GAME = 'runjohnnyrun', API = '/api/scores', PLAYS = '/api/plays';
 /* ---------- Ajustes del juego: toca aquí para cambiar la dificultad ---------- */
 const LIVES = 3;
@@ -172,7 +172,7 @@ const WORLDS = [
   {id:'pradera', name:'pradera', depth:(x, e, n) => 5 + Math.min(e * .45, 11) + (e > 4 ? n : 0),
     pixel:(x, y, d) => y < 1 ? '#b6f27c' : y < 3 ? '#62d26f' : y < 4 + [0, 1, 2, 2, 1, 0][x % 6] ? '#2f9e5b' : (x * 5 + y * 11) % 47 < 2 ? '#d98a55' : y >= Math.max(5, d - 5) ? '#8a4530' : '#b5653a',
     deco:[['g....', 'g.g..', 'g.g.g'], ['.w.', 'wyw', '.w.', '.g.', '.g.'], ['.p.', 'pyp', '.p.', '.g.', '.g.'], ['..gggg..', '.ggggGG.', 'gggggGGG', 'ggGggGGG', 'gGGGGGGG']]},
-  {id:'navidad', name:'navidad', as:'santa', snow:true, depth:(x, e, n) => 7 + Math.min(e * .5, 9) + (e > 4 ? n : 0),
+  {id:'navidad', name:'navidad', back:'town', as:'santa', snow:true, depth:(x, e, n) => 7 + Math.min(e * .5, 9) + (e > 4 ? n : 0),
     pixel:(x, y, d) => { const c = 9 + Math.round(1.6 * Math.sin(x * .42)); return y < 1 ? '#ffffff' : y < 4 + [0, 1, 2, 1, 0, 0, 1][x % 7] ? '#eef6ff' : y === c && x % 5 === 0 ? ['#ffd23f', '#ff4d6d', '#5ce1ff'][(x / 5 | 0) % 3] : y === c - 1 ? '#123f33' : y > d - 3 ? '#174a3a' : (x * 7 + y * 11) % 37 < 2 ? '#3f9a6e' : '#23705a'; },
     deco:[['.....y.....', '....yyy....', '.....g.....', '....ggG....', '...grggG...', '..wggggGG..', '....ggG....', '...gggyG...', '..gbggggG..', '.wggggrgGG.', '...ggggG...', '..gyggggG..', '.ggggbgggG.', 'wggrggggyGG', '....TTT....', '....TTT....'],
       ['..yy.yy..', '...yyy...', 'rrrryrrrr', 'rrrryrrrr', 'yyyyyyyyy', 'rrrryrrrr', 'rrrryrrrr'], ['.w.w..', '..w...', 'bbwbbb', 'wwwwww', 'bbwbbb', 'bbwbbb'],
@@ -187,7 +187,7 @@ const WORLDS = [
   {id:'nubes', name:'nubes', depth:(x, e) => Math.min(3 + e * 1.1, 8 + 6 * Math.abs(Math.sin(x / 8)) + 2 * Math.sin(x / 19)),
     pixel:(x, y, d) => y > d - 3 ? '#aeb2ee' : y > d - 6 ? '#dcdcff' : '#ffffff',
     deco:[['...www....', '.wwwwwww..', 'wwwwwwwwww'], ['....y....', '...yyy...', 'yyyywyyyy', '.yyyyyyy.', '..yyyyy..', '.yyy.yyy.', '.y.....y.'], ['...rrrrrrrr...', '..ryyyyyyyyr..', '.ryggggggggyr.', 'rygbbbbbbbbgyr', 'rygb......bgyr', 'rygb......bgyr']]},
-  {id:'caramelo', name:'caramelo', depth:(x, e) => 6 + Math.min(e * .7, 10),
+  {id:'caramelo', name:'caramelo', back:'candy', depth:(x, e) => 6 + Math.min(e * .7, 10),
     pixel:(x, y) => y < 1 ? '#ffe3ef' : y < 5 + Math.round(2 + 2 * Math.sin(x * .5)) ? ((x * 7 + y * 13) % 29 < 2 ? ['#ffffff', '#ffd23f', '#5cd6e8'][x % 3] : '#ff7fb6') : (x + y) % 6 === 0 || (x - y + 60) % 6 === 0 ? '#b46a35' : '#f0b566',
     deco:[['..rrrr..', '.rwwwwr.', 'rwrrrrwr', 'rwrwwrwr', 'rwrrwrwr', '.rwwwwr.', '..rrrr..', '...ww...', '...ww...', '...ww...', '...ww...'], ['.wrrw.', 'wr..rw', 'rw..wr', '....rw', '....wr', '....rw', '....wr', '....rw'], ['..gg..', '.gwgg.', 'gwgggG', 'gggGGG'], ['..oo..', '.owoo.', 'owoooY', 'oooYYY']]},
   {id:'hielo', name:'hielo', back:'ice', depth:(x, e) => 6 + Math.min(e * .4, 4) + (4 - Math.abs(x % 9 - 4)) * (.5 + (x / 9 | 0) * 7 % 3 * .5),
@@ -615,7 +615,7 @@ function tick(dt) {
   }
   if (S.y > SEA + 16) {
     S.lives--; S.boxes = 0; S.mode = 'sunk'; S.wait = 0; S.moved = false;
-    const lava = S.world.back === 'core'; puff(x, SEA, 26, lava ? '#ffb347' : '#fff', 90, 230); puff(x, SEA, 14, lava ? '#ff6a2a' : '#7fe3f5', 60, 180);
+    const [drop, drip] = LIQUID[S.world.back]?.drops || ['#fff', '#7fe3f5']; puff(x, SEA, 26, drop, 90, 230); puff(x, SEA, 14, drip, 60, 180);
     beep(420, 60, .45, 'sawtooth', .05); ui();
   }
 }
@@ -677,6 +677,22 @@ function rock() {
   a.putImageData(ad, 0, 0); b.putImageData(bd, 0, 0); return [A, B];
 }
 const ROCK = rock();
+const box = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+// Donde no se cae al mar: color de las dos olas de delante, de sus crestas y de las salpicaduras.
+const LIQUID = {
+  core:{sea:[[206, 62, 26], [150, 32, 26]], crest:[255, 214, 110], drops:['#ffb347', '#ff6a2a']},
+  candy:{sea:[[250, 128, 178], [222, 88, 146]], crest:[255, 236, 244], drops:['#fff0f6', '#ff8fbd'], dusk:true}
+};
+// Espiral de una piruleta de radio r, en tramos [x, y, ancho]; se guarda porque sale muchas veces.
+const SWIRL = [];
+const swirl = r => SWIRL[r] ??= (() => {
+  const out = [];
+  for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) {
+    const d = Math.sqrt(x * x + y * y), l = out[out.length - 1]; if (d > r - 1 || mod(Math.atan2(y, x) / 6.2832 * 3 + d / 7, 1) < .5) continue;
+    if (l && l[1] === y && l[0] + l[2] === x) l[2]++; else out.push([x, y, 1]);
+  }
+  return out;
+})();
 const BACK = {
   code(hz) {
     g.fillStyle = '#17123fc8'; g.fillRect(0, 0, W, hz);
@@ -750,7 +766,6 @@ const BACK = {
   },
   ice(hz, top, low, stars) { // Antártida: barrera de hielo, icebergs planos, placas y una colonia de pingüinos; ocupa también el sitio del mar
     const tone = (c, haze) => css(mix(mix(c, low, haze), [22, 28, 84], stars * .6));
-    const box = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
     // Meseta nevada, muy suave, detrás de la barrera
     const o0 = Math.floor(S.cam * .03), back = tone([226, 240, 252], .42), rim = tone([255, 255, 255], .3);
     for (let x = 0; x < W; x += 2) { const u = x + o0, y = Math.round(hz - 50 - 7 * Math.sin(u / 97) - 4 * Math.sin(u / 41 + 1)); box(back, x, y, 2, hz - y); box(rim, x, y, 2, 1); }
@@ -796,7 +811,6 @@ const BACK = {
     return true;
   },
   core(hz, top, low, stars) { // interior de un volcán: roca con grietas al rojo, cascadas y lago de lava, y la boca del cráter en lo alto; lo cubre todo
-    const box = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
     const [wall, glow] = ROCK, T = S.clock, y0 = hz + 6 - wall.height, beat = .62 + .38 * Math.sin(T * 1.3);
     box('#1b1220', 0, 0, W, hz);
     for (const [im, a] of [[wall, 1], [glow, beat]]) { g.globalAlpha = a; for (let x = -Math.floor(mod(S.cam * .1, im.width)); x < W; x += im.width) g.drawImage(im, x, y0); } g.globalAlpha = 1;
@@ -836,6 +850,120 @@ const BACK = {
     }
     // Pavesas
     for (let k = 0; k < 22; k++) { const u = mod(T * (.07 + noise(k) * .07) + noise(k + 20), 1); g.globalAlpha = .9 * (1 - u); box(k % 3 ? '#ff9a3d' : '#ffe08a', mod(noise(k + 60) * W - S.cam * .2 + Math.sin(T + k) * 8, W), hz - u * 130, 1, 1); } g.globalAlpha = 1;
+    return true;
+  },
+  town(hz, top, low, stars) { // Navidad: plaza de un pueblo nevado, con su árbol, guirnaldas de luces y puestos; ocupa también el sitio del mar
+    const T = S.clock, tone = (c, haze) => css(mix(mix(c, low, haze), [24, 26, 78], stars * .58)), night = clamp(stars * 1.4, 0, 1);
+    const row = (gap, p, wide, f) => { const s = Math.ceil((W + wide * 2) / gap) * gap, o = S.cam * p; for (let k = Math.floor((o - wide) / gap); k * gap < o + W + wide; k++) f(Math.floor(k * gap - o), k); };
+    const snow = tone([250, 253, 255], .04), chill = tone([196, 214, 238], .06), lamp = night > .5 ? '#ffd76a' : tone([255, 214, 120], 0), pane = css(mix([255, 206, 110], [255, 222, 128], night));
+    const halo = (x, y, r, a = 1) => { if (night < .1) return; for (let q = 1; q < 4; q++) { g.globalAlpha = .1 * night * a; const d = Math.round(r * q / 3); box('#ffc862', x - d, y - Math.round(d * .7), d * 2, Math.round(d * 1.4)); } g.globalAlpha = 1; };
+    const BULB = ['#ff4d6d', '#ffd23f', '#5ce1ff', '#7df58c', '#ff9ad5'];
+    // Casas lejanas, casi en silueta
+    for (const [p, dy, haze, z] of [[.05, 14, .58, 0], [.08, 4, .42, 40]]) row(31, p, 40, (x, k) => {
+      const c = noise(k + z), w = 26 + Math.floor(noise(k + z + 9) * 10), h = 34 + dy + Math.floor(c * 16), y = hz - h, wall = tone([[150, 110, 130], [120, 124, 160], [168, 132, 120]][Math.floor(c * 3)], haze);
+      box(wall, x, y, w, h); const white = tone([250, 253, 255], haze * .6); for (let q = 0; q < 8; q++) { const a = Math.round(6 - q * 1.1); box(white, x + a, y - 8 + q, w - a * 2, 1); } box(wall, x + (k % 2 ? 5 : w - 9), y - 13, 4, 6); box(white, x + (k % 2 ? 4 : w - 10), y - 14, 6, 2);
+      g.globalAlpha = .55 + .45 * night; for (let q = 0; q < 3; q++) if (noise(k * 5 + q + z) > .35) box(pane, x + 5 + q % 2 * (w - 14), y + 6 + q * 9, 3, 4); g.globalAlpha = 1;
+    });
+    // Suelo nevado de la plaza
+    const n = 7, bh = Math.ceil((H - hz) / n); for (let k = 0; k < n; k++) box(tone(mix([214, 226, 244], [150, 176, 214], k / (n - 1)), .05), 0, hz - 2 + k * bh, W, bh + 2);
+    // Casas de la plaza
+    const WALL = [[196, 84, 78], [226, 172, 96], [96, 142, 160], [232, 214, 188], [182, 112, 136], [122, 150, 112]], P = 62;
+    row(P, .15, 70, (x, k) => {
+      const c = noise(k * 3 + 1), w = 50 + Math.floor(noise(k + 4) * 9), h = 38 + Math.floor(c * 16), y = hz - h, kind = mod(k, 3), col = WALL[mod(k * 5 + Math.floor(c * 2), 6)], wall = tone(col, .1), dark = tone(mix(col, [40, 28, 60], .35), .1), trim = tone([250, 240, 226], .08), m = x + Math.floor(w / 2);
+      // Chimenea con humo
+      box(dark, x + w - 14, y - 22, 6, 18); box(snow, x + w - 15, y - 24, 8, 2);
+      for (let q = 0; q < 4; q++) { const u = mod(T * .16 + q / 4 + c, 1); g.globalAlpha = .4 * (1 - u); box(chill, x + w - 13 + Math.sin(u * 5 + k) * 3 + u * 5, y - 27 - u * 22, 3 + u * 4, 3 + u * 3); } g.globalAlpha = 1;
+      box(wall, x, y, w, h + 1); box(dark, x + w - 4, y, 4, h + 1); box(dark, x, y + 20, w, 1);
+      // Tejado nevado: a dos aguas, escalonado o abuhardillado
+      if (kind === 1) for (let q = 0; q < 5; q++) { const a = q * 5 + 1; box(wall, x + a, y - (q + 1) * 5, w - a * 2, 5); box(snow, x + a - 1, y - (q + 1) * 5 - 2, 6, 2); box(snow, x + w - a - 5, y - (q + 1) * 5 - 2, 6, 2); if (q === 4) box(snow, x + a, y - 27, w - a * 2, 2); }
+      else { const r = kind ? 17 : 23; for (let q = 0; q < r; q++) { const a = kind ? 9 - q * .7 : (w / 2 - 3) * (1 - q / r), b = Math.max(-4, a); box(snow, x + b, y - r + q, w - b * 2, 1); }
+        for (let q = 0; q < w + 6; q++) box(snow, x - 3 + q, y, 1, 1 + Math.floor(noise(q + k * 7) * 3)); box(chill, x - 3, y - 1, w + 6, 1); }
+      // Ventanas encendidas y puerta con corona
+      const win = (a, b, W1, H1) => { halo(x + a + W1 / 2, y + b + H1 / 2, 11); box(trim, x + a - 1, y + b - 1, W1 + 2, H1 + 2); box(pane, x + a, y + b, W1, H1); box(dark, x + a + (W1 >> 1), y + b, 1, H1); box(dark, x + a, y + b + (H1 >> 1), W1, 1); box(snow, x + a - 1, y + b + H1 + 1, W1 + 2, 1); };
+      for (const a of [7, Math.floor(w / 2) - 3, w - 15]) win(a, 7, 7, 9);
+      if (kind !== 2) win(Math.floor(w / 2) - 3, kind ? -13 : -10, 6, 7);
+      win(6, 25, 11, 9); win(w - 18, 25, 11, 9);
+      box(dark, m - 5, hz - 15, 10, 15); box(tone([110, 62, 50], .08), m - 4, hz - 14, 8, 14); box(tone([50, 140, 84], .04), m - 2, hz - 12, 4, 4); box('#ff4d6d', m - 1, hz - 9, 2, 1);
+      // Luces en el alero
+      for (let q = 0; q < w; q += 5) { const on = Math.floor(T * 2 + q / 5 + k) % 3 !== 0; g.globalAlpha = on ? 1 : .4; box(BULB[mod(q / 5 + k, 5)], x + q + 1, y + 4 + (q / 5 & 1), 2, 2); } g.globalAlpha = 1;
+    });
+    // Farolas y guirnaldas de lado a lado de la plaza
+    const L = 104, iron = tone([44, 42, 70], .06);
+    row(L, .21, L + 10, (x, k) => {
+      const y = hz - 48; box(iron, x, y, 2, 54); box(iron, x - 2, hz + 4, 6, 3); box(iron, x - 3, y - 1, 8, 1); halo(x + 1, y - 6, 16, 1.5); box(iron, x - 3, y - 9, 8, 8); box(lamp, x - 2, y - 8, 6, 6); box(snow, x - 4, y - 11, 10, 2);
+      for (let q = 3; q < L; q += 2) { const u = q / L, v = y + 3 + 40 * u * (1 - u) * 1.5; box(iron, x + q, v, 2, 1); if (q % 8 === 3) { const b = mod((q >> 3) + k, 5), on = Math.floor(T * 2.4 + (q >> 3)) % 4 !== 0; if (on && night > .1) { g.globalAlpha = .25 * night; box(BULB[b], x + q - 2, v - 1, 6, 6); } g.globalAlpha = on ? 1 : .45; box(BULB[b], x + q, v + 1, 2, 3); g.globalAlpha = 1; } }
+    });
+    // Puestos del mercadillo
+    const base = hz + 8;
+    row(156, .26, 60, (x, k) => {
+      if (mod(k, 3) === 1) return; const col = [[214, 62, 74], [58, 148, 98]][mod(k, 2)], cloth = tone(col, .05), cream = tone([255, 246, 232], .05), wood = tone([150, 98, 62], .05), wd = tone([104, 64, 48], .05);
+      box(wd, x + 2, base - 26, 40, 26); halo(x + 22, base - 14, 22, 1.2); box(css(mix([214, 150, 84], [255, 196, 104], night)), x + 4, base - 22, 36, 12);
+      for (let q = 0; q < 6; q++) box([BULB[mod(q + k, 5)], '#f2d08a', '#c98a4a'][q % 3], x + 7 + q * 5.4, base - 13 - q % 2, 3, 3 + q % 2); box(wood, x, base - 10, 44, 10); for (let q = 0; q < 44; q += 7) box(wd, x + q, base - 9, 1, 9); box(snow, x - 1, base - 11, 46, 1);
+      for (let q = 0; q < 8; q++) { const c = q % 2 ? cream : cloth; box(c, x - 2 + q * 6, base - 32, 6, 8); box(c, x - 1 + q * 6, base - 24, 4, 1); } box(snow, x - 3, base - 35, 50, 4); box(snow, x + 1, base - 36, 42, 1);
+    });
+    // El gran árbol, con su estrella
+    row(470, .21, 60, (x0, k) => {
+      const x = x0 + 208, h = 86, y = base - 4 - h; box(tone([112, 70, 50], .05), x - 4, base - 8, 8, 9); box(snow, x - 22, base - 1, 44, 3);
+      for (let t = 0; t < 5; t++) { const a = y + 4 + t * 14, w0 = 4 + t * 5, len = 22; for (let q = 0; q < len; q++) { const w = Math.round(w0 * .5 + (w0 * .5 + 5) * q / len * 1.5) + (q === len - 1 ? -2 : 0); box(tone([38, 126, 82], .04), x - w, a + q, w * 2, 1); box(tone([24, 92, 70], .04), x + w * .35, a + q, w * .65, 1); if (q > len - 4) for (let z = -w; z < w; z += 4) if (noise(z + t * 31 + 200) > .45) box(snow, x + z, a + q, 3, 1); } }
+      for (let q = 0; q < 46; q++) { const v = noise(q + 300), wy = y + 14 + v * 64, half = 3 + v * 21, wx = x + (noise(q + 700) * 2 - 1) * half, on = Math.floor(T * 1.8 + q * .7) % 3 !== 0; if (on && night > .1) { g.globalAlpha = .28 * night; box(BULB[q % 5], wx - 2, wy - 2, 6, 6); } g.globalAlpha = on ? 1 : .5; box(BULB[q % 5], wx, wy, 2, 2); } g.globalAlpha = 1;
+      halo(x, y + 1, 18, 1.6); ['....y....', '....y....', '...yyy...', 'yyyywyyyy', '.yywwwyy.', '..yywyy..', '..yyyyy..', '.yy...yy.'].forEach((l, q) => [...l].forEach((v, z) => { if (v !== '.') box(v === 'w' ? '#fff8d8' : '#ffd23f', x - 4 + z, y - 4 + q, 1, 1); }));
+    });
+    // Huellas y brillos en la nieve
+    for (let k = 0; k < 46; k++) { const d = noise(k + 11), y = hz + 10 + Math.floor(d * 34), s = W + 40; box(k % 3 ? chill : snow, mod(noise(k + 70) * s - S.cam * (.26 + d * .22), s) - 20, y, 4 + d * 14, 1); }
+    return true;
+  },
+  candy(hz, top, low, stars) { // caramelo: circuito de chocolate entre colinas de helado, piruletas y gradas de galleta; ocupa también el sitio del mar
+    const T = S.clock, tone = (c, haze) => css(mix(mix(c, low, haze), [40, 26, 92], stars * .55));
+    const row = (gap, p, wide, f) => { const o = S.cam * p; for (let k = Math.floor((o - wide) / gap); k * gap < o + W + wide; k++) f(Math.floor(k * gap - o), k); };
+    const ball = (c, x, y, r, sq = 1) => { for (let q = -r; q <= r; q++) { const w = Math.round(Math.sqrt(r * r - q * q)); box(c, x - w, y + Math.round(q * sq), w * 2, 1); } };
+    // Colinas de helado con sirope
+    const ICE = [[255, 176, 208], [178, 236, 214], [255, 236, 190], [214, 188, 250]], SYR = [[226, 58, 104], [122, 62, 48], [240, 120, 60], [255, 246, 250]];
+    for (const [gap, p, R, haze, z] of [[86, .05, 58, .42, 3], [128, .09, 62, .2, 17]]) row(gap, p, 90, (x, k) => {
+      const i = mod(k + z, 4), r = R + Math.floor(noise(k + z) * 16), cy = hz + (z > 9 ? 16 : 4), c = tone(ICE[i], haze), hi = tone(mix(ICE[i], [255, 255, 255], .55), haze), sh = tone(mix(ICE[i], [150, 90, 150], .3), haze), sy = tone(SYR[i], haze), sl = tone(mix(SYR[i], [255, 255, 255], .4), haze);
+      const st = z > 9 ? 1 : 2; for (let a = -r; a < r; a += st) {
+        const h = Math.sqrt(r * r - a * a) * .92, y = Math.round(cy - h), u = a / r, drip = h > r * .7 ? Math.round((h - r * .7) * .5 + 5 * noise(Math.floor((a + 200) / 7) + k * 5) * (1 - Math.abs(((a + 200) % 7) - 3) / 4) * 2.2) : 0;
+        box(u > .45 ? sh : c, x + a, y, st, hz + 8 - y); if (u > -.7 && u < -.45) box(hi, x + a, y + 5, st, 9); if (drip > 1) { box(sy, x + a, y, st, drip); if (u > -.35 && u < -.1) box(sl, x + a, y + 3, st, 2); }
+      }
+      for (let q = 0; q < 16; q++) { const a = (noise(q + k * 9) - .5) * r * 1.1, h = Math.sqrt(r * r - a * a) * .92; box(tone([[255, 77, 109], [255, 210, 63], [92, 214, 232], [255, 255, 255]][q % 4], haze), x + a, cy - h + 4 + noise(q + 40 + k) * 12, q % 2 ? 3 : 1, q % 2 ? 1 : 3); }
+      if (i % 2) { const y = Math.round(cy - r * .92) - 4; ball(tone([226, 40, 74], haze), x, y, 5); box(tone([255, 190, 200], haze), x - 3, y - 3, 2, 2); box(tone([90, 140, 60], haze), x + 1, y - 10, 1, 6); box(tone([90, 140, 60], haze), x + 2, y - 11, 3, 1); }
+    });
+    // Suelo de glaseado
+    const n = 7, bh = Math.ceil((H - hz) / n); for (let k = 0; k < n; k++) box(tone(mix([255, 214, 232], [250, 178, 212], k / (n - 1)), .05), 0, hz - 4 + k * bh, W, bh + 4);
+    const cane = (u, a, b) => (Math.floor(u / 5) % 2 ? a : b), red = tone([232, 52, 84], .05), white = tone([255, 252, 250], .03);
+    // Pista: una cinta de chocolate con bordes de bastón de caramelo
+    const road = (p, mid, half, haze, st) => { const o = Math.floor(S.cam * p), choc = tone([112, 66, 52], haze), chd = tone([88, 48, 42], haze), dash = tone([255, 232, 196], haze);
+      for (let x = 0, z; x < W; x = z) { // tramos seguidos con la misma altura
+        const y = Math.round(mid(x + o)), h = half; for (z = x + 1; z < W && z - x < 16 && Math.round(mid(z + o)) === y;) z++;
+        box(choc, x, y - h, z - x, h * 2); box(chd, x, y + h - 1, z - x, 1); box(white, x, y - h - st, z - x, st); box(white, x, y + h, z - x, st);
+        for (let q = x, e; q < z; q = e) { const u = q + o, a = Math.floor(u / 5); e = Math.min(z, (a + 1) * 5 - o); box(red, q, a % 2 ? y - h - st : y + h, e - q, st); }
+        for (let q = x; q < z; q++) if (mod(q + o, 16) === 0 || q === x) { const m = mod(q + o, 16); if (m < 9) box(dash, q, y, Math.min(9 - m, z - q), 1); }
+      } };
+    road(.13, u => hz - 13 + 7 * Math.sin(u / 47) + 3 * Math.sin(u / 21), 3, .16, 1);
+    // Bosque de piruletas y algodón de azúcar
+    const CAN = [[255, 92, 138], [92, 214, 232], [255, 196, 64], [164, 110, 240], [110, 214, 130]];
+    row(38, .17, 40, (x0, k) => {
+      const c = noise(k * 7 + 5), x = x0 + Math.floor(noise(k + 33) * 14), b = hz + 1 + Math.floor(noise(k + 3) * 5); if (c < .16) return;
+      if (c < .62) { // piruleta de espiral
+        const h = 34 + Math.floor(noise(k + 8) * 30), r = 9 + Math.floor(noise(k + 21) * 5), y = b - h, col = tone(CAN[mod(k, 5)], .06), wh = tone([255, 250, 252], .05); box(wh, x - 1, y, 3, h); box(tone([222, 200, 222], .05), x + 1, y, 1, h);
+        ball(col, x, y, r); g.fillStyle = wh; for (const [z, q, n] of swirl(r)) g.fillRect(x + z, y + q, n, 1);
+        box('#ffffff', x - r * .5, y - r * .6, 2, 2);
+      } else { // algodón de azúcar en su cucurucho
+        const h = 24 + Math.floor(noise(k + 8) * 14), y = b - h, col = k % 2 ? [255, 176, 214] : [176, 220, 255], a = tone(col, .06), d = tone(mix(col, [150, 110, 190], .28), .06), l = tone(mix(col, [255, 255, 255], .6), .04); box(tone([240, 222, 200], .05), x - 1, y, 3, h);
+        ball(d, x + 3, y + 1, 10); ball(d, x - 7, y + 2, 8); ball(a, x, y - 3, 10); ball(a, x - 8, y, 7); ball(a, x + 8, y - 1, 7); ball(l, x - 3, y - 7, 5); ball(a, x - 1, y - 5, 5);
+      }
+    });
+    // Gradas de galleta con banderines
+    row(430, .22, 120, (x0, k) => {
+      const x = x0 + 250, b = hz + 6, ck = tone([222, 164, 98], .06), cd = tone([176, 116, 68], .06), cl = tone([246, 204, 142], .05);
+      for (let s = 3; s >= 0; s--) { const y = b - 12 - s * 10, X = x + 3; box(ck, X, y, 95, 12 + s * 10); box(cl, X, y, 95, 2); box(cd, X, y + 9, 95, 1); for (let q = 6; q < 92; q += 9) box(cd, X + q, y + 5, 2, 1);
+        for (let q = 0; q < 10; q++) if (noise(q + s * 13 + 5) > .2) { const jump = Math.max(0, Math.round(2 * Math.sin(T * 5 + q * 1.9 + s))), c = CAN[(q + s * 2) % 5]; box(tone(c, .05), X + 5 + q * 9, y - 5 - jump, 5, 5); box(tone(mix(c, [255, 255, 255], .5), .05), X + 6 + q * 9, y - 5 - jump, 2, 1); box('#3a2440', X + 6 + q * 9, y - 3 - jump, 1, 1); box('#3a2440', X + 8 + q * 9, y - 3 - jump, 1, 1); } } // público de gominolas
+      for (const a of [0, 98]) for (let q = 0; q < 62; q++) box(cane(q + 1, red, white), x + a, b - 62 + q, 3, 1);
+      for (let q = 0; q < 95; q++) { const u = q / 95, y = b - 60 + Math.round(36 * u * (1 - u)); box(white, x + 3 + q, y, 1, 1); if (q % 10 < 7) box(tone(CAN[Math.floor(q / 10) % 5], .03), x + 3 + q, y + 1, 1, 6 - Math.abs(q % 10 - 3) * 2); }
+    });
+    road(.3, u => hz + 15 + 4 * Math.sin(u / 60) + 2 * Math.sin(u / 27), 6, .04, 2);
+    // Río de batido de fresa
+    const o = Math.floor(S.cam * .4), milk = tone([255, 150, 192], .04), foam = tone([255, 232, 242], .03); for (let x = 0; x < W; x++) { const y = hz + 29 + Math.round(1.5 * Math.sin((x + o) / 13) + Math.sin((x + o) / 5 + T)); box(milk, x, y, 1, H - y); box(foam, x, y, 1, 2); }
+    for (let k = 0; k < 26; k++) { const d = noise(k + 7), s = W + 50; box(foam, mod(noise(k + 50) * s - S.cam * (.4 + d * .2) + T * 3, s) - 25, hz + 34 + d * 14, 5 + d * 14, 1); }
     return true;
   },
   mill(hz, top, low) { // acería: ventanales, hornos, y cucharas que vuelcan el acero fundido
@@ -922,7 +1050,7 @@ function draw() {
   }
   g.fillStyle = css(far);
   const sp2 = Math.max(W + 240, 800);
-  if (S.world.back !== 'desert' && S.world.back !== 'ice') for (const h of HILLS) { const x = Math.floor(mod(h.x - S.cam * .22, sp2)) - 120; for (let k = 0; k < h.w; k += 2) { const e = Math.sin(k / h.w * Math.PI); const t = Math.round(h.h * Math.sqrt(e) + Math.sin(k * .5) * 1.5 * e); g.fillRect(x + k, hz - t, 2, t); } }
+  if (!['desert', 'ice', 'town', 'candy'].includes(S.world.back)) for (const h of HILLS) { const x = Math.floor(mod(h.x - S.cam * .22, sp2)) - 120; for (let k = 0; k < h.w; k += 2) { const e = Math.sin(k / h.w * Math.PI); const t = Math.round(h.h * Math.sqrt(e) + Math.sin(k * .5) * 1.5 * e); g.fillRect(x + k, hz - t, 2, t); } }
   // Si el fondo ya cubre el mar del horizonte, no se pinta.
   if (!(S.world.back && BACK[S.world.back](hz, top, low, stars))) {
     g.fillStyle = css(sea); g.fillRect(0, hz, W, H - hz);
@@ -969,10 +1097,10 @@ function draw() {
     for (const [a, b, c] of STARS) { const z = c > .6 ? 2 : 1; g.fillRect(Math.floor(mod(a * W * 3 - S.cam * (.3 + c * .5) + Math.sin(S.clock + c * 9) * 6, W)), Math.floor(mod(b * H + S.clock * (22 + c * 30), H)), z, z); }
     g.globalAlpha = 1;
   }
-  // Mar en primer plano, con crestas como en el boceto; dentro del volcán es lava
-  const lava = S.world.back === 'core';
-  for (const [off, col, amp, sp] of [[0, lava ? [206, 62, 26] : mix(wave, sea, .55), 5, .8], [6, lava ? [150, 32, 26] : wave, 6, 1.15]]) {
-    const c = css(col), hi = css(mix(col, lava ? [255, 214, 110] : [255, 255, 255], lava ? .75 : .55));
+  // Mar en primer plano, con crestas como en el boceto; en algunos mundos no es agua (LIQUID)
+  const liq = LIQUID[S.world.back], tint = k => liq.dusk ? mix(liq.sea[k], [40, 26, 92], stars * .5) : liq.sea[k];
+  for (const [off, col, amp, sp] of [[0, liq ? tint(0) : mix(wave, sea, .55), 5, .8], [6, liq ? tint(1) : wave, 6, 1.15]]) {
+    const c = css(col), hi = css(mix(col, liq ? liq.crest : [255, 255, 255], liq ? .75 : .55));
     for (let x = 0; x < W; x += 1) {
       const u = mod(x + S.cam * sp + S.clock * 14 + off * 3, 20) / 20, y = Math.round(SEA + off + oy - amp * Math.abs(u * 2 - 1) ** 2);
       g.fillStyle = c; g.fillRect(x, y, 1, H - y); g.fillStyle = hi; g.fillRect(x, y, 1, 1);
