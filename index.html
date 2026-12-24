@@ -9,7 +9,7 @@
 <meta property="og:title" content="Run Johnny Run">
 <meta property="og:description" content="Salta de isla en isla y aguanta sin caer al mar. Un juego de plataformas infinito en pixel art, para ordenador y móvil.">
 <meta property="og:url" content="https://play.mcbridge.pro/runjohnnyrun">
-<meta property="og:image" content="https://play.mcbridge.pro/runjohnnyrun/og.png?v=2">
+<meta property="og:image" content="https://play.mcbridge.pro/runjohnnyrun/og.png?v=3">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -85,10 +85,10 @@ h1{font-weight:700;font-size:clamp(42px,10vmin,84px);line-height:1;margin:0 0 12
 <div id="panel"><h1 id="title">Run Johnny Run</h1><p id="msg">Salta de isla en isla y aguanta sin caer al mar.</p><div id="entry" role="group" aria-label="Tus tres letras" hidden></div><ol id="board" hidden></ol>
 <p id="msg2" role="status"></p><div id="acts"><button id="go">Espacio para jugar</button><button id="alt">Mejores tiempos</button></div></div>
 <div id="toast" hidden></div>
-<div id="foot"><a id="home" href="https://play.mcbridge.pro/" hidden>Volver a Play</a><nav id="legal" aria-label="Información legal"><a href="https://play.mcbridge.pro/privacidad#runjohnnyrun">Privacidad</a><a href="https://play.mcbridge.pro/aviso-legal">Aviso legal</a></nav><div id="ver">v1.24</div></div>
+<div id="foot"><a id="home" href="https://play.mcbridge.pro/" hidden>Volver a Play</a><nav id="legal" aria-label="Información legal"><a href="https://play.mcbridge.pro/privacidad#runjohnnyrun">Privacidad</a><a href="https://play.mcbridge.pro/aviso-legal">Aviso legal</a></nav><div id="ver">v1.25</div></div>
 <script>
 {
-const VERSION = '1.24';                  // se muestra en la bienvenida y se guarda con cada registro
+const VERSION = '1.25';                  // se muestra en la bienvenida y se guarda con cada registro
 const GAME = 'runjohnnyrun', API = '/api/scores', PLAYS = '/api/plays';
 /* ---------- Ajustes del juego: toca aquí para cambiar la dificultad ---------- */
 const LIVES = 3;
@@ -129,15 +129,15 @@ resize();
 
 /* ---------- Johnny ---------- */
 const INK = '#1d1b3a';
-const COL = {h:'#5a2d1a', b:'#ff4d6d', s:'#ffc89b', e:INK, m:'#c25b4a', y:'#ffd23f', Y:'#f0a020', n:'#2f4bbd', w:'#ffffff', r:'#ff4d6d'};
-const BODY = ['....hhhhhh....','...hhhhhhhh...','..hhhhhhhhhh..','..bbbbbbbbbb..','..hhssssesse..','..hsssssesse..','...ssssssssss.','...sssssmms...','....ssssss....','...yyyyyyy....','..Yyyyyyyyy...','...Yyyyyyy....','...YYyyyyy....'];
+const COL = {h:'#5a2d1a', b:'#ff4d6d', s:'#ffc89b', e:INK, m:'#c25b4a', y:'#ffd23f', Y:'#f0a020', n:'#2f4bbd', w:'#ffffff', r:'#ff4d6d', c:'#e0283c', C:'#a81a34'};
+const BODY = ['....hhhhhh....','...hhhhhhhh...','..hhhhhhhhhh..','..bbbbbbbbbb..','..hhssssesse..','..hsssssesse..','...ssssssssss.','...sssssmms...','....ssssss....','...ccccccc....','..Ccccccccc...','...Cccwwwc....','...CCcwwwc....'];
 const POSES = {
-  run0:{legs:['..nnnnnnnnn...','.sss....sss...','ssw......ssw..','rr........wrr.','r..........rr.'], arms:[[0,11],[1,11],[1,10],[10,11],[11,11],[12,10]]},
-  run1:{legs:['...nnnnnn.....','....ssss......','...rsswss.....','...rr.wss.....','......rrrr....'], arms:[[5,11],[6,11],[7,12],[8,12]]},
-  run2:{legs:['..nnnnnnnn....','.sss...sss....','.ssw....ssw...','.rr......wr...','.r.......rrr..'], arms:[[3,11],[2,12],[9,11],[10,12],[11,11]]},
-  run3:{legs:['...nnnnnnn....','....ss.sss....','....ss..ss....','....ww.rr.....','....rrr.......'], arms:[[5,11],[6,12],[7,12],[8,11]]},
-  jump:{legs:['..nnnnnnnnnn..','.sss.....sss..','.ssw......ww..','.rr.......rrr.','.r............'], arms:[[1,10],[0,9],[0,8],[11,10],[12,9],[12,8]]},
-  fall:{legs:['...nnnnnnnn...','...ss....ss...','..ss.....sss..','..ww......ww..','..rrr.....rrr.'], arms:[[1,9],[0,8],[0,7],[0,6],[11,9],[13,8],[12,8],[13,7]]}
+  run0:{sleeves:[[1,10],[10,11]], legs:['..nnnnnnnnn...','.sss....sss...','ssw......ssw..','rr........wrr.','r..........rr.'], arms:[[0,11],[1,11],[1,10],[10,11],[11,11],[12,10]]},
+  run1:{sleeves:[[5,11]], legs:['...nnnnnn.....','....ssss......','...rsswss.....','...rr.wss.....','......rrrr....'], arms:[[5,11],[6,11],[7,12],[8,12]]},
+  run2:{sleeves:[[3,11],[9,11]], legs:['..nnnnnnnn....','.sss...sss....','.ssw....ssw...','.rr......wr...','.r.......rrr..'], arms:[[3,11],[2,12],[9,11],[10,12],[11,11]]},
+  run3:{sleeves:[[5,11]], legs:['...nnnnnnn....','....ss.sss....','....ss..ss....','....ww.rr.....','....rrr.......'], arms:[[5,11],[6,12],[7,12],[8,11]]},
+  jump:{sleeves:[[1,10],[11,10]], legs:['..nnnnnnnnnn..','.sss.....sss..','.ssw......ww..','.rr.......rrr.','.r............'], arms:[[1,10],[0,9],[0,8],[11,10],[12,9],[12,8]]},
+  fall:{sleeves:[[1,9],[11,9]], legs:['...nnnnnnnn...','...ss....ss...','..ss.....sss..','..ww......ww..','..rrr.....rrr.'], arms:[[1,9],[0,8],[0,7],[0,6],[11,9],[13,8],[12,8],[13,7]]}
 };
 // En navidad es Papá Noel. Tiene dos filas más, por el gorro. Las piernas son las mismas con otros colores.
 const SANTA = ['...jjjjj......','..jjjjjjjj....','.wwjjjjjjjj...','.wwjjjjjjjj...','..wwwwwwwwwww.','..wwwwwwwwwww.','..wwssssesse..','..wsssssesse..','...wwssssssss.','...wwwwwwwww..','....wwwwwww...','...jjwwwwwj...','..jjjjwwwjj...','...eeeeyyee...','...jjjjjjjj...'];
@@ -148,9 +148,10 @@ const TEAL = {...COL, a:'#35c9b4', A:'#1f8f8a', n:'#1f8f8a', s:'#35c9b4', w:'#35
 // En la granja es un gallo: cresta, pico, barbas y cola de plumas.
 const ROOSTER = ['....q..q..q...', '...qqqqqqqq...', '...wwwwwwww...', '..wwwwwwwwww..', '..wwwwwwwwww..', '..bbbbbbbbbb..', '..wwwwwwweww..', '..wwwwwwwewyy.', '..wwwwwwwwyyyy', 'G..wwwwwwwqq..', 'GG.wwwwwwwqq..', 'GGGwwwwwwwq...', 'GgGwwttttww...', '.GGwwwtttww...', '..Gwwwwwww....'];
 const HEN = {...COL, q:'#e0283c', t:'#e8b46a', g:'#4fc9a0', G:'#23705a', n:'#ffffff', s:'#ffb52e', w:'#ffb52e', r:'#f08a1c'};
-function figure(body, legs, arms, arm, legCol) {
+function figure(body, legs, arms, arm, legCol, sleeves = []) {
   const rows = [...body, ...legs].map(r => [...r]), up = body.length - BODY.length;
   for (const [x, y] of arms) rows[y + up][x] = arm;
+  for (const [x, y] of sleeves) rows[y + up][x] = 'c';
   const c = document.createElement('canvas'); c.width = 16; c.height = rows.length + 2;
   const q = c.getContext('2d'), each = f => rows.forEach((r, y) => r.forEach((v, x) => { if (v !== '.') f(v, x, y); }));
   q.fillStyle = INK; each((v, x, y) => { q.fillRect(x, y + 1, 3, 1); q.fillRect(x + 1, y, 1, 3); });
@@ -159,7 +160,7 @@ function figure(body, legs, arms, arm, legCol) {
 }
 const SPR = {}, SPR_AS = {santa:{}, alien:{}, rooster:{}};
 for (const [name, p] of Object.entries(POSES)) {
-  SPR[name] = figure(BODY, p.legs, p.arms, 's', COL);
+  SPR[name] = figure(BODY, p.legs, p.arms, 's', COL, p.sleeves);
   SPR_AS.santa[name] = figure(SANTA, p.legs, p.arms, 'j', RED);
   SPR_AS.alien[name] = figure(ALIEN, p.legs, p.arms, 'a', TEAL);
   SPR_AS.rooster[name] = figure(ROOSTER, p.legs, p.arms, 't', HEN);
