@@ -2,7 +2,7 @@
 
 ![Run Johnny Run](og.png)
 
-Versión 1.17
+Versión 1.18
 
 Juego de plataformas infinito en pixel art para el navegador. Las islas avanzan de derecha a izquierda y Johnny tiene que saltar de una a otra sin caer al mar. Hay 3 vidas y gana quien más tiempo aguanta.
 
@@ -45,6 +45,7 @@ Con la doble velocidad, el supersalto y las plataformas pequeñas, las islas se 
 
 ## Versiones
 
+- **1.18:** Fórmula 1 con media pantalla de boxes y media de tribuna, y fontanero en una sala de máquinas subterránea.
 - **1.17:** granja con granero y animales, un mar de nubes hasta el horizonte y un estadio con público en la pista de atletismo.
 - **1.16:** navidad es la plaza de un pueblo nevado y caramelo, un circuito de golosinas junto a un río de batido.
 - **1.15:** el mundo hielo transcurre en la Antártida, con pingüinos, y el volcán, por dentro, sobre un lago de lava.

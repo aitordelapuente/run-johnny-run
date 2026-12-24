@@ -82,10 +82,10 @@ h1{font-weight:700;font-size:clamp(42px,10vmin,84px);line-height:1;margin:0 0 12
 <div id="panel"><h1 id="title">Run Johnny Run</h1><p id="msg">Salta de isla en isla y aguanta sin caer al mar.</p><div id="entry" role="group" aria-label="Tus tres letras" hidden></div><ol id="board" hidden></ol>
 <p id="msg2" role="status"></p><div id="acts"><button id="go">Espacio para jugar</button><button id="alt">Mejores tiempos</button></div></div>
 <div id="toast" hidden></div>
-<div id="foot"><a id="home" href="https://play.mcbridge.pro/" hidden>Volver a Play</a><div id="ver">v1.17</div></div>
+<div id="foot"><a id="home" href="https://play.mcbridge.pro/" hidden>Volver a Play</a><div id="ver">v1.18</div></div>
 <script>
 {
-const VERSION = '1.17';                  // se muestra en la bienvenida y se guarda con cada registro
+const VERSION = '1.18';                  // se muestra en la bienvenida y se guarda con cada registro
 const GAME = 'runjohnnyrun', API = '/api/scores', PLAYS = '/api/plays';
 /* ---------- Ajustes del juego: toca aquí para cambiar la dificultad ---------- */
 const LIVES = 3;
@@ -198,7 +198,7 @@ const WORLDS = [
     pixel:(x, y, d) => y < 1 ? '#d9c6d4' : y < 3 ? '#9c859c' : Math.abs((x + Math.round(3 * Math.sin(y * .8 + (x / 19 | 0)))) % 19 - 9) < 1.2 ? (y < 8 ? '#ffc23d' : '#ff7a2e') : y > d - 2 ? '#ff7a2e' : y > d - 6 ? '#54425c' : '#6f5a75',
     deco:[['..ee..', '.eeEE.', 'eeEEEE'], ['....oyo....', '....ror....', '...eroeE...', '..eeerEEE..', '.eeeeoEEEE.', 'eeeeeEEEEEE'], ['...o...', '..oo...', '..ooo..', '.ooyoo.', 'ooyyyoo', 'oywwwyo', '.oywyo.']]},
   // Guiño a los plataformas clásicos, con dibujos y colores propios.
-  {id:'tuberias', name:'fontanero', depth:(x, e) => e < 8 ? 10 : 18,
+  {id:'tuberias', name:'fontanero', back:'works', depth:(x, e) => e < 8 ? 10 : 18,
     pixel:(x, y) => { if (y < 1) return '#d9fff2'; if (y < 3) return '#7fdcc4'; if (y === 3) return '#1f4a66'; const k = (y - 4) >> 2, i = (x + k % 2 * 6) % 12; return (y - 4) % 4 === 3 || i === 0 ? '#1f4a66' : (y - 4) % 4 === 0 || i === 1 ? '#5aa9c9' : '#3a7fa6'; },
     deco:[['owoooooooYYY', 'owoooooooYYY', 'owoooooooYYY', 'YYYYYYYYYYYY', '.owoooooYYY.', '.owoooooYYY.', '.owoooooYYY.', '.owoooooYYY.', '.owoooooYYY.', '.owoooooYYY.'],
       ['owoooooooYYY', 'owoooooooYYY', 'owoooooooYYY', 'YYYYYYYYYYYY', '.owoooooYYY.', '.owoooooYYY.'],
@@ -213,7 +213,7 @@ const WORLDS = [
       ['bbbbbbbbbbb', 'bwwbwbwwwbb', 'bbwbbbwbwbb', 'bbwbwbwwwbb', 'bbbbbbbbbbb', '....s.s....', '....s.s....', '....s.s....'],
       ['......yy', '....yyYY', '..yyYYSS', 'yyYYSSSS', 'SSSSSSSS']]},
   // En estos dos, Johnny va montado (ride): es solo el aspecto, se salta igual.
-  {id:'f1', name:'Fórmula 1', ride:'car', depth:(x, e) => e < 3 ? 10 : 16,
+  {id:'f1', name:'Fórmula 1', back:'pits', ride:'car', depth:(x, e) => e < 3 ? 10 : 16,
     pixel:(x, y) => y < 3 ? (x % 12 < 6 ? (y < 2 ? '#ff4d6d' : '#c42e4c') : (y < 2 ? '#ffffff' : '#c9cfe0')) : y < 10 ? (y === 6 && x % 14 < 8 ? '#ffffff' : (x * 7 + y * 5) % 23 < 2 ? '#6b7088' : '#50546c') : y === 10 ? '#2a2745' : x % 16 === 0 ? '#74819a' : y < 13 ? '#e8edf7' : '#3f8fe0',
     deco:[['wwkkwwkk.', 'wwkkwwkk.', 'kkwwkkwwk', 'kkwwkkwwk', 'wwkkwwkkw', 'wwkkwwkkw', 's.kwwkkww', 's........', 's........', 's........', 's........', 's........'],
       ['.EEEEEE.', 'EeeeeeeE', '.EEEEEE.', 'rwwrrwwr', '.EEEEEE.', 'EeeeeeeE', '.EEEEEE.', 'EeeeeeeE', '.EEEEEE.'],
@@ -711,6 +711,16 @@ const CROWD = [0, 1].map(pose => {
 });
 // Cifras del marcador, por filas de tres puntos.
 const LED = {0:[7, 5, 5, 5, 7], 1:[2, 6, 2, 2, 7], 2:[7, 1, 7, 4, 7], 3:[7, 1, 7, 1, 7], 4:[5, 5, 7, 1, 1], 5:[7, 4, 7, 1, 7], 6:[7, 4, 7, 5, 7], 7:[7, 1, 1, 1, 1], 8:[7, 5, 7, 5, 7], 9:[7, 5, 7, 1, 7], ':':[0, 2, 0, 2, 0]};
+// Pared de ladrillo de fontanero: un tramo que se repite a lo ancho y a lo alto, dibujado una sola vez.
+const BRICK = (() => {
+  const c = document.createElement('canvas'); c.width = 224; c.height = 96; const q = c.getContext('2d'), b = (f, x, y, w, h) => { q.fillStyle = f; q.fillRect(x, y, w, h); };
+  b('#2f2236', 0, 0, 224, 96);
+  for (let r = 0; r < 12; r++) for (let k = -1; k < 14; k++) {
+    const n = noise(mod(k, 14) + r * 17 + 3), x = k * 16 + r % 2 * 8, col = n < .12 ? '#5a3a4c' : n < .3 ? '#452c40' : n > .93 ? '#3a4552' : '#4c3246';
+    b(col, x, r * 8, 15, 7); b('#ffffff0d', x, r * 8, 15, 1); b('#00000022', x, r * 8 + 6, 15, 1); if (n > .5 && n < .56) b('#2f2236', x + 5, r * 8 + 2, 4, 1);
+  }
+  return c;
+})();
 const BACK = {
   code(hz) {
     g.fillStyle = '#17123fc8'; g.fillRect(0, 0, W, hz);
@@ -1133,6 +1143,126 @@ const BACK = {
     row(118, .4, 30, x => hurdle(x, hz + 38, 2));
     return true;
   },
+  pits(hz, top, low, stars) { // circuito: media pantalla de boxes y media de tribuna, que se van turnando. Abajo, solo césped liso, para que se vea bien dónde se cae; ocupa también el sitio del mar
+    const T = S.clock, night = clamp(stars * 1.4, 0, 1), tone = (c, haze) => css(mix(mix(c, low, haze), [26, 28, 80], stars * .55)), lit = c => css(mix(c, [26, 28, 80], stars * .14)); // dentro de los boxes siempre hay luz
+    const row = (gap, p, wide, f) => { const o = S.cam * p; for (let k = Math.floor((o - wide) / gap); k * gap < o + W + wide; k++) f(Math.floor(k * gap - o), k); };
+    const ball = (c, x, y, r) => { for (let q = -r; q <= r; q++) { const w = Math.round(Math.sqrt(r * r - q * q)); box(c, x - w, y + q, w * 2 + 1, 1); } };
+    // Escuderías inventadas: color, segundo color y dibujo del rótulo
+    const TEAM = [[[222, 62, 70], [255, 236, 226]], [[52, 118, 206], [255, 206, 74]], [[40, 158, 132], [232, 250, 240]], [[244, 146, 48], [58, 52, 86]], [[126, 84, 196], [176, 244, 226]], [[236, 236, 244], [222, 72, 120]]];
+    const wheel = (x, y, r, spin, f) => { ball(f([38, 36, 54]), x, y, r); ball(f([196, 202, 220]), x, y, r - 3); box(f([90, 96, 124]), x + (spin ? 0 : -1), y + (spin ? -1 : 0), spin ? 1 : 3, spin ? 3 : 1); };
+    const car = (x, b, t, spin, f, bare) => {
+      const [a, z] = TEAM[t], c = f(a), d = f(mix(a, [30, 24, 60], .4)), e = f(z), k = f([44, 42, 62]);
+      box(k, x + 9, b - 4, 29, 2); box(d, x + 10, b - 6, 24, 2); for (let q = 0; q < 6; q++) box(c, x + 6 + (5 - q), b - 12 + q, 10 + q * 3, 1); box(c, x + 14, b - 14, 5, 3); box(k, x + 17, b - 14, 2, 2);
+      box(c, x + 24, b - 8, 14, 3); box(c, x + 34, b - 6, 11, 2); box(e, x + 12, b - 8, 14, 2); box(e, x + 38, b - 6, 5, 1); box(d, x + 42, b - 3, 7, 2); box(e, x + 46, b - 5, 3, 2);
+      box(c, x, b - 15, 9, 3); box(d, x, b - 12, 2, 5); box(d, x + 5, b - 12, 2, 5); box(e, x + 1, b - 15, 7, 1); box(e, x + 22, b - 12, 4, 3); box(k, x + 24, b - 11, 2, 1); box(k, x + 21, b - 9, 9, 1); box(k, x + 28, b - 11, 1, 3);
+      if (bare !== 0) wheel(x + 9, b - 4, 4, spin, f); if (bare !== 1) wheel(x + 38, b - 4, 4, spin, f);
+    };
+    const man = (x, b, t, f, arm, crouch) => { const [a, z] = TEAM[t], c = f(a), h = crouch ? 8 : 12; box(f([48, 44, 66]), x + 1, b - 4, 2, 4); box(f([48, 44, 66]), x + 4, b - 4, 2, 4); box(c, x + 1, b - h + 2, 5, h - 5); box(f(z), x + 1, b - h - 2, 5, 4); box(f([48, 44, 66]), x + 3, b - h - 1, 3, 1); if (arm) box(c, arm > 0 ? x + 6 : x - 3, b - h + 3, 4, 2); };
+    const steel = tone([150, 160, 190], .16), sd = tone([98, 106, 142], .16), white = tone([250, 250, 255], .08), wall = tone([214, 220, 236], .1), shade = tone([164, 172, 200], .1);
+    // Cada tramo mide media pantalla, así que siempre se ve la misma parte de boxes que de tribuna
+    const half = Math.round(W / 2), y = hz - 74, b = hz - 16, count = Math.max(1, Math.round(half / 104)), P = half / count;
+    const tree = tone([92, 160, 100], .3), treed = tone([70, 134, 92], .3);
+    row(22, .08, 20, (x, k) => { const q = 9 + Math.floor(noise(k) * 7); ball(k % 2 ? tree : treed, x, hz - 14 - Math.floor(q * .6), q); }); box(treed, 0, hz - 16, W, 20);
+    box(tone([112, 178, 100], .1), 0, b, W, H - b);
+    // Tribuna
+    const stand = (x, k) => {
+      const x1 = x + 8, w = half - 16, t0 = hz - 88;
+      box(sd, x1 + 3, t0 - 18, 3, 80); box(sd, x1 + w - 6, t0 - 18, 3, 80); box(tone([70, 78, 114], .14), x1, t0 - 8, w, 10);
+      for (let q = 0; q < w; q += 24) { const n = Math.min(24, w - q), wave = Math.sin(T * 1.7 - q * .03) > .4; g.drawImage(CROWD[wave ? 1 : 0], q % 240, 0, n, 56, Math.round(x1 + q), t0, n, 56); }
+      g.globalAlpha = .14 + .3 * stars; box(css(mix(low, [30, 30, 86], stars)), x1, t0, w, 56); g.globalAlpha = .25; box('#1d1b3a', x1, t0, w, 6); g.globalAlpha = 1;
+      box(tone([84, 92, 130], .12), x1 - 6, t0 - 20, w + 12, 9); box(white, x1 - 6, t0 - 22, w + 12, 2); for (let q = 0; q < w; q += 26) { const f = Math.floor(T * 4 + q) % 2; box(sd, x1 + 4 + q, t0 - 33, 1, 11); box(tone(TEAM[(q / 26 + mod(k, 6)) % 6][0], .1), x1 + 5 + q, t0 - 33 + f, 8, 5); }
+      if (night > .1) for (let q = 12; q < w - 16; q += 40) { box('#fff3c4', x1 + q, t0 - 11, 12, 2); g.globalAlpha = .12 * night; box('#fff3c4', x1 + q - 6, t0 - 9, 24, 40); g.globalAlpha = 1; }
+      box(wall, x1 - 2, t0 + 56, w + 4, 18); box(shade, x1 - 2, t0 + 72, w + 4, 2); for (let q = 0; q < Math.floor(w / 30); q++) { const [a, z] = TEAM[(q + mod(k, 6) + 1) % 6]; box(tone(a, .06), x1 + 2 + q * 30, t0 + 59, 27, 10); for (let v = 0; v < 3; v++) box(tone(z, .06), x1 + 6 + q * 30 + v * 7, t0 + 62 + (q + v) % 2 * 2, 4, 3); }
+    };
+    // Edificio de boxes
+    const glass = night > .3 ? css([255, 222, 140]) : tone([120, 176, 214], .1);
+    const block = (x0, sec) => {
+      box(wall, x0, y - 22, half, b - y + 24); box(white, x0 - 2, y - 24, half + 4, 2); box(shade, x0, y - 9, half, 1);
+      const m = Math.floor(half / 26); for (let q = 0; q < m; q++) { const x = x0 + q * half / m + 1; box(shade, x, y - 19, 24, 9); box(glass, x + 1, y - 18, 22, 7); if (noise(q + sec * 9) > .45) { box(tone([70, 66, 100], .08), x + 8, y - 15, 4, 4); box(tone([70, 66, 100], .08), x + 9, y - 17, 2, 2); } }
+      for (let i = 0; i < count; i++) garage(x0 + i * P, sec * count + i);
+    };
+    const garage = (x, k) => {
+      const t = mod(k, 6), [a, z] = TEAM[t], w = P - 10, x1 = x + 5, big = w > 84;
+      // Rótulo de la escudería: solo colores y formas
+      box(tone(a, .04), x1 - 2, y - 7, w + 4, 11); box(tone(z, .04), x1 - 2, y + 3, w + 4, 1); const c = x1 + 8;
+      if (t % 3 === 0) for (let q = 0; q < 4; q++) box(tone(z, .02), c + q * 6, y - 5 + q % 2, 4, 6); else if (t % 3 === 1) { ball(tone(z, .02), c + 5, y - 2, 3); box(tone(z, .02), c + 12, y - 3, 26, 3); } else for (let q = 0; q < 6; q++) { box(tone(z, .02), c + q * 5 + (q % 2), y - 5 + q % 2 * 3, 4, 3); }
+      const no = String(mod(k * 7 + 3, 90) + 10); [...no].forEach((ch, i) => LED[ch].forEach((m, q) => { for (let s = 0; s < 3; s++) if (m >> (2 - s) & 1) box(tone(z, .02), x1 + w - 14 + i * 5 + s, y - 5 + q, 1, 1); }));
+      // Garaje abierto e iluminado
+      box(lit([92, 100, 130]), x1, y + 5, w, b - y - 5); box(lit([116, 124, 154]), x1, y + 5, w, 24); box(lit([70, 76, 106]), x1, b - 6, w, 6); box(lit([150, 156, 180]), x1, b - 1, w, 1);
+      for (const q of [.06, .4, .74].map(v => v * w)) { box(lit([255, 252, 232]), x1 + q, y + 7, 18, 2); if (night > .1) { g.globalAlpha = .1 * night; box('#fff3c4', x1 + q - 5, y + 7, 28, 30); g.globalAlpha = 1; } }
+      box(lit(mix(a, [40, 36, 70], .25)), x1, y + 30, w, 2); box(lit([54, 50, 78]), x1 + 5, y + 14, 15, 11); box(lit([92, 226, 190]), x1 + 6, y + 15, 13, 9); for (let q = 0; q < 6; q++) box(lit([54, 50, 78]), x1 + 6 + q * 2, y + 20 - Math.round(3 * noise(q + Math.floor(T * 2) + k)), 1, 2);
+      if (big) box(lit([60, 58, 88]), x1 + 26, y + 13, 24, 13); if (big) for (let q = 0; q < 6; q++) box(lit([[210, 214, 230], [255, 190, 80], [226, 90, 90]][q % 3]), x1 + 28 + q * 4, y + 15, 2, 4 + q * 5 % 6);
+      // Neumáticos apilados, con la banda de color de cada compuesto
+      for (let s = 0; s < 2; s++) for (let q = 0; q < 4 - s; q++) { const X = x1 + w - 22 + s * 11, Y = (big ? b - 5 : y + 29) - q * 5; box(lit([40, 38, 56]), X, Y, 9, 4); box(lit([[232, 72, 78], [250, 206, 72], [240, 240, 246]][mod(s + k, 3)]), X + 1, Y + 1, 7, 1); }
+      // Coche y mecánicos: en un box sí y otro no, le cambian las ruedas
+      const cx = x1 + (big ? 15 : Math.round((w - 49) / 2)), work = mod(k, 2) === 0, cyc = mod(T + k * 1.7, 5), off = work && cyc > 1.6 && cyc < 3.2, up = work && cyc > .8 && cyc < 4 ? 2 : 0;
+      man(x1 + 34, b - 2, t, lit, work ? 0 : Math.floor(T * 1.5 + k) % 2 ? 1 : 0); car(cx, b - 1 - up, t, 0, lit, off ? 1 : undefined);
+      if (work) { if (up) { box(lit([200, 206, 222]), cx + 24, b - 3, 10, 2); }
+        man(cx + 45, b, t, lit, -1, true); if (off) wheel(cx + 45, b - 4 + Math.round(Math.abs(cyc - 2.4)), 4, 0, lit); else if (cyc > .8 && cyc < 4) for (let q = 0; q < 5; q++) { const u = mod(T * 3 + q * .2, 1); g.globalAlpha = 1 - u; box('#ffe08a', cx + 39 + (noise(q + k) - .3) * 14 * u, b - 7 - 8 * u + 12 * u * u, 1, 1); } g.globalAlpha = 1;
+        man(cx - 8, b, t, lit, 1, true); }
+      else man(cx + 48, b, t, lit, 0);
+      box(wall, x, y + 4, 5, b - y); box(shade, x + 3, y + 4, 2, b - y); box(wall, x + P - 5, y + 4, 5, b - y);
+    };
+    { const o = Math.floor(S.cam * .15) - half; for (let k = Math.floor(o / (half * 2)) - 1; k * half * 2 < o + W + half; k++) { const x = k * half * 2 - o; if (x < W && x + half > 0) block(x, k); if (x + half < W + 12 && x + half * 2 > -12) stand(x + half, k); box(tone([150, 156, 178], .08), x, b, half, 5); } }
+    return true;
+  },
+  works(hz, top, low, stars) { // fontanero: sala de máquinas subterránea, con tuberías de cobre, caldera, válvulas, vapor y un desagüe; lo cubre todo
+    const T = S.clock, tone = (c, a = 0) => css(mix(mix(c, [48, 32, 62], a), [22, 20, 58], stars * .22));
+    const row = (gap, p, wide, f) => { const o = S.cam * p; for (let k = Math.floor((o - wide) / gap); k * gap < o + W + wide; k++) f(Math.floor(k * gap - o), k); };
+    const disc = (c, x, y, r) => { for (let q = -r; q <= r; q++) { const w = Math.round(Math.sqrt(r * r - q * q)); box(c, x - w, y + q, w * 2 + 1, 1); } };
+    // Cobre: borde oscuro, brillo arriba y sombra abajo; `far` lo apaga
+    const metal = (far, base = [204, 120, 74]) => [[62, 34, 48], mix(base, [255, 226, 180], .62), mix(base, [255, 210, 150], .25), base, mix(base, [92, 40, 52], .45), mix(base, [70, 32, 52], .72)].map(c => tone(c, far));
+    const BAND = [1, 2, 2, 3, 3, 3, 4, 4, 5];
+    const hpipe = (M, x, y, w, d) => { box(M[0], x, y - 1, w, d + 2); for (let q = 0; q < d; q++) box(M[BAND[Math.floor(q / d * 9)]], x, y + q, w, 1); };
+    const vpipe = (M, x, y, d, h) => { box(M[0], x - 1, y, d + 2, h); for (let q = 0; q < d; q++) box(M[BAND[Math.floor(q / d * 9)]], x + q, y, 1, h); };
+    const hring = (M, x, y, d) => { hpipe(M, x, y - 2, 5, d + 4); box(M[0], x - 1, y - 2, 1, d + 4); box(M[0], x + 5, y - 2, 1, d + 4); };
+    const vring = (M, x, y, d) => { vpipe(M, x - 2, y, d + 4, 5); box(M[0], x - 2, y - 1, d + 4, 1); box(M[0], x - 2, y + 5, d + 4, 1); };
+    const steam = (x, y, dx, dy, k) => { for (let q = 0; q < 9; q++) { const u = mod(T * .55 + q / 9 + k * .3, 1), r = 2 + Math.round(u * 7); g.globalAlpha = .34 * (1 - u) * clamp(Math.sin(T * .9 + k * 2) + .75, 0, 1); disc(tone([226, 232, 244], .05), Math.round(x + dx * u * 34 + Math.sin(q * 2.1) * 3 * u), Math.round(y + dy * u * 30 - 8 * u * u), r); } g.globalAlpha = 1; };
+    // Pared, más oscura hacia el techo
+    const o = Math.floor(mod(S.cam * .08, 224)), y0 = hz - Math.ceil(hz / 96) * 96; for (let y = y0; y < hz; y += 96) for (let x = -o; x < W; x += 224) g.drawImage(BRICK, x, y);
+    for (let q = 0; q < 5; q++) { g.globalAlpha = .13 + .05 * stars; box('#150f24', 0, 0, W, Math.max(0, hz - 60 - q * 26)); } g.globalAlpha = 1;
+    // Rejas redondas en lo alto: por ellas se sabe si es de día o de noche
+    row(236, .08, 40, x0 => {
+      const x = x0 + 150, y = hz - 122, sky = css(mix(top, low, .6)); disc(tone([124, 104, 122], .2), x, y, 17); disc(tone([78, 62, 86], .2), x, y, 15); disc(sky, x, y, 13);
+      g.globalAlpha = .07 * (1 - stars * .7); for (let q = 0; q < 90; q += 2) box(css(mix(low, [255, 246, 220], .5)), x - 12 - q * .55, y + 6 + q, 24 + q * .35, 2); g.globalAlpha = 1; for (const q of [-7, 0, 7]) { const h = Math.round(Math.sqrt(169 - q * q)); box(tone([58, 46, 70]), x + q, y - h, 2, h * 2); } box(tone([58, 46, 70]), x - 13, y, 27, 2);
+    });
+    // Desagüe: un arco de piedra del que cae agua
+    const P = 480, wa = tone([86, 176, 204], .06), wl = tone([186, 234, 244], .04), wd = tone([48, 122, 162], .08);
+    row(P, .12, 70, x0 => {
+      const x = x0 + 92, r = 36, y = hz - 34;
+      for (let q = -r - 9; q <= 0; q++) { const a = Math.round(Math.sqrt((r + 9) ** 2 - q * q)); box(tone([132, 118, 134], .16), x - a, y + q, a * 2, 1); } box(tone([132, 118, 134], .16), x - r - 9, y, (r + 9) * 2, 36);
+      for (let q = 0; q <= 12; q++) { const a = Math.PI * q / 12, c = tone([84, 70, 92], .16); for (let d = r; d < r + 9; d++) box(c, x + Math.cos(a) * d, y - Math.sin(a) * d, 1, 1); } for (let q = 8; q < 34; q += 9) { box(tone([84, 70, 92], .16), x - r - 9, y + q, 9, 1); box(tone([84, 70, 92], .16), x + r, y + q, 9, 1); }
+      [[r, [34, 24, 44]], [r - 9, [24, 17, 36]], [r - 17, [14, 10, 26]]].forEach(([a, c], i) => { for (let q = -a; q <= 0; q++) { const m = Math.round(Math.sqrt(a * a - q * q)); box(tone(c), x - m, y + q + i * 3, m * 2, 1); } box(tone(c), x - a, y + i * 3, a * 2, 34 - i * 3); });
+      box(tone([112, 98, 116], .1), x - 24, y + 2, 48, 5); box(tone([74, 60, 82], .1), x - 24, y + 6, 48, 1); // repisa y cortina de agua
+      box(wa, x - 19, y + 1, 38, 2); for (let q = -19; q < 19; q++) { const e = Math.abs(q) > 17; box(e ? wd : wa, x + q, y + 3, 1, hz - y); if (!e && q % 3 === 0) { const L = 17, v = mod(T * 40 + noise(q + 40) * L, L); for (let z = y + 3 - L + v; z < hz; z += L) { const a = Math.max(z, y + 3), h = Math.min(z + 7, hz) - a; if (h > 0) box(q % 2 ? wl : wd, x + q, a, 1, h); } } }
+    });
+    // Tuberías del fondo, apagadas
+    const F = metal(.42); hpipe(F, 0, hz - 62, W, 7); row(118, .12, 20, (x, k) => { vpipe(F, x + 30, 0, 6, hz - 62); vring(F, x + 30, hz - 98 - mod(k, 3) * 12, 6); hring(F, x + 27, hz - 62, 7); });
+    // Caldera, con su mirilla encendida
+    const A = metal(.1), R = metal(.08, [196, 86, 70]), brass = tone([240, 190, 92], .05), iron = tone([70, 60, 86], .05), paper = tone([250, 244, 226], .04);
+    const gauge = (x, y, r, k) => { disc(tone([62, 34, 48]), x, y, r + 2); disc(brass, x, y, r + 1); disc(paper, x, y, r - 1); const a = Math.PI * (1.15 - .95 * clamp(.5 + .32 * Math.sin(T * .9 + k) + .1 * Math.sin(T * 5 + k * 3), 0, 1)); for (const q of [.1, .5, .9]) { const z = Math.PI * q; box(q < .2 ? '#e0484f' : iron, x + Math.cos(z) * (r - 2), y - Math.sin(z) * (r - 2), 1, 1); } for (let d = 0; d < r - 1; d++) box('#e0484f', x + Math.cos(a) * d, y - Math.sin(a) * d, 1, 1); box(iron, x, y, 1, 1); };
+    row(P, .16, 80, (x0, k) => {
+      const x = x0 + 330, w = 62, y = hz - 78, glow = .75 + .25 * Math.sin(T * 6 + k) * Math.sin(T * 3.7);
+      vpipe(A, x + 24, hz - 114, 12, 30); for (let q = 0; q < w; q++) { const u = (q + .5) / w * 2 - 1, h = Math.round(13 * (1 - Math.sqrt(1 - u * u))); box(R[BAND[Math.floor(q / w * 9)]], x + q, y - 8 + h, 1, 86 - h); }
+      for (const q of [6, 36, 66]) { box(R[5], x, y + q, w, 4); box(R[2], x, y + q, w, 1); for (let z = 4; z < w; z += 8) box(brass, x + z, y + q + 1, 2, 2); }
+      for (let q = 1; q < 4; q++) { g.globalAlpha = .12 * glow; disc('#ff9a3d', x + 31, y + 54, 10 + q * 5); } g.globalAlpha = 1; disc(tone([62, 34, 48]), x + 31, y + 54, 12); disc(brass, x + 31, y + 54, 11); disc('#b8351f', x + 31, y + 54, 8); g.globalAlpha = glow; disc('#ff8a2e', x + 31, y + 55, 6); disc('#ffe08a', x + 31, y + 57, 3); g.globalAlpha = 1; box(iron, x + 23, y + 53, 17, 1);
+      gauge(x + 31, y + 22, 8, k);
+    });
+    // Tubería principal, con bajantes, válvulas y manómetros
+    const m = hz - 114; hpipe(A, 0, m, W, 14);
+    const wheel = (x, y, r, a) => { const c = tone([232, 66, 72], .03), d = tone([160, 34, 56], .03); for (let q = 0; q < 40; q++) { const z = q / 40 * 6.2832; box(Math.sin(z) > .3 ? d : c, x + Math.cos(z) * r - 1, y + Math.sin(z) * r - 1, 3, 3); } for (let q = 0; q < 4; q++) for (let e = 0; e < r; e++) box(c, x + Math.cos(a + q * 1.5708) * e, y + Math.sin(a + q * 1.5708) * e, 2, 2); disc(brass, x, y, 2); };
+    row(160, .16, 60, (x0, k) => {
+      const i = mod(k, 3), x = x0 + 20; for (const q of [0, 78]) hring(A, x + q, m, 14);
+      if (i === 0) { vpipe(A, x + 34, m + 14, 11, hz - m - 14); vring(A, x + 34, m + 15, 11); vring(A, x + 34, hz - 34, 11); wheel(x + 39, hz - 52, 9, Math.sin(T * .5 + k) * 2.2); }
+      else if (i === 1) { vpipe(A, x + 34, m + 14, 11, 34); vring(A, x + 34, m + 15, 11); hpipe(A, x + 34, m + 46, 66, 11); vpipe(A, x + 89, m + 46, 11, hz - m - 46); hring(A, x + 62, m + 46, 11); vring(A, x + 89, hz - 40, 11); gauge(x + 52, m + 36, 7, k); steam(x + 101, hz - 38, .9, -.7, k); }
+      else { gauge(x + 39, m - 11, 8, k); box(A[3], x + 37, m - 3, 5, 3); steam(x + 80, m - 2, .3, -1, k); }
+    });
+    // Lámparas enrejadas
+    row(196, .16, 40, (x0, k) => { const x = x0 + 118, y = hz - 84, a = .85 + .15 * Math.sin(T * 9 + k * 5) * Math.sin(T * 1.3 + k); box(iron, x, m + 14, 1, y - m - 14); for (let q = 1; q < 5; q++) { g.globalAlpha = .07 * a; disc('#ffc862', x, y + 6, q * 9); } g.globalAlpha = 1; box(iron, x - 6, y - 2, 13, 3); box('#ffd76a', x - 3, y + 1, 7, 8); box('#fff6d0', x - 1, y + 3, 3, 4); box(iron, x - 4, y + 5, 9, 1); box(iron, x - 3, y + 9, 7, 1); });
+    // Canal de agua oscura, liso
+    box(tone([110, 94, 112], .1), 0, hz - 3, W, 6); box(tone([150, 134, 146], .1), 0, hz - 3, W, 1); box(tone([44, 78, 112]), 0, hz + 3, W, H); box(tone([64, 112, 146]), 0, hz + 3, W, 1);
+    return true;
+  },
   mill(hz, top, low) { // acería: ventanales, hornos, y cucharas que vuelcan el acero fundido
     const box = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
     const T = S.clock, n = 14, bh = Math.ceil(hz / n), heat = .8 + .2 * Math.sin(T * 5) * Math.sin(T * 3.1);
@@ -1217,7 +1347,7 @@ function draw() {
   }
   g.fillStyle = css(far);
   const sp2 = Math.max(W + 240, 800);
-  if (!['desert', 'ice', 'town', 'candy', 'farm', 'heaven', 'stadium'].includes(S.world.back)) for (const h of HILLS) { const x = Math.floor(mod(h.x - S.cam * .22, sp2)) - 120; for (let k = 0; k < h.w; k += 2) { const e = Math.sin(k / h.w * Math.PI); const t = Math.round(h.h * Math.sqrt(e) + Math.sin(k * .5) * 1.5 * e); g.fillRect(x + k, hz - t, 2, t); } }
+  if (!['desert', 'ice', 'town', 'candy', 'farm', 'heaven', 'stadium', 'pits'].includes(S.world.back)) for (const h of HILLS) { const x = Math.floor(mod(h.x - S.cam * .22, sp2)) - 120; for (let k = 0; k < h.w; k += 2) { const e = Math.sin(k / h.w * Math.PI); const t = Math.round(h.h * Math.sqrt(e) + Math.sin(k * .5) * 1.5 * e); g.fillRect(x + k, hz - t, 2, t); } }
   // Si el fondo ya cubre el mar del horizonte, no se pinta.
   if (!(S.world.back && BACK[S.world.back](hz, top, low, stars))) {
     g.fillStyle = css(sea); g.fillRect(0, hz, W, H - hz);
